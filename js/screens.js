@@ -1,6 +1,6 @@
 // SCREENS: the questions, the main view and the settings list. The website and the iPhone app both use this file.
 // Inside Scriptable, BOOT holds what was saved last time, and tell() passes news back to the phone.
-const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunder';
+const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunDER';
 const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, home: .5, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});
 let W = START.W || null, day = -1, stale = !!W, turn = 0;
 // Passing news to the phone: we "visit" a made-up web address with the message in it. phone/scriptable.js reads the address and blocks the visit, so the page stays put.

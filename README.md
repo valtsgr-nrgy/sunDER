@@ -21,7 +21,7 @@ Tells you which hours your solar panels will have enough spare sun to charge you
 Plenty of people with solar and an EV would like to charge on their own sun. Apps can control the charging for you, but you have to hand over access to your car. This one only gives you the hours, and you set the car yourself.
 
 ## Try it
-Open **https://valtsgr-nrgy.github.io/sunder/**. If you don't have solar, tap "Use an example home".
+Open **https://valtsgr-nrgy.github.io/sunDER/**. If you don't have solar, tap "Use an example home".
 
 Or download this project and double-click `index.html`. There's nothing to install.
 
