@@ -13,12 +13,15 @@ async function load(name) {
   for (let d = 0; d < real.length / 24; d++) { const cut = a => a.slice(d * 24, d * 24 + 25), r = cut(real), ms = m.map(cut); if ([r, ...ms].some(x => x.slice(6, 20).some(v => v == null))) continue; days.push({ r, ms, avg: r.map((_, h) => ms.reduce((t, x) => t + (x[h] || 0), 0) / ms.length) }); }
   return days;
 }
-function judge(days, me) {
+// What if the person's answers are wrong? We plan with what they said, then check against what's true
+const SLIPS = { 'answers right': {}, 'house uses 1 kW': { home: 1 }, 'house uses 1.5 kW': { home: 1.5 }, 'panels make 15% less': { kw: 6.6 * .85 }, 'both, with a 1 kW house': { kw: 6.6 * .85, home: 1 } };
+function judge(days, me, real = me) {
   let sun = 0, all = 0, kept = 0, planned = 0, half = 0; const agree = { 1: [0, 0], 2: [0, 0], 3: [0, 0] };
-  for (const d of days) { const w = Plan.day(d.avg, me).best, left = Plan.day(d.r, me).left; if (!w) continue; const x = Plan.score(left, w.from, w.to, me.rate), ok = Plan.holds(left, w, me.min), n = Math.max(1, d.ms.filter(m => Plan.holds(Plan.day(m, me).left, w, me.min)).length); sun += x.sun; all += x.all; half += w.to - w.from; planned++; kept += ok; agree[n][0] += ok; agree[n][1]++; }
+  for (const d of days) { const w = Plan.day(d.avg, me).best, left = Plan.day(d.r, real).left; if (!w) continue; const x = Plan.score(left, w.from, w.to, me.rate), ok = Plan.holds(left, w, me.min), n = Math.max(1, d.ms.filter(m => Plan.holds(Plan.day(m, me).left, w, me.min)).length); sun += x.sun; all += x.all; half += w.to - w.from; planned++; kept += ok; agree[n][0] += ok; agree[n][1]++; }
   const len = Math.max(2, Math.round(half / days.length)); let best = [0, 1, 0]; // the best same-every-day hours, about as long as our average window, picked with hindsight
-  for (let a = 14; a + len <= 38; a++) { let s = 0, t = 0; for (const d of days) { const x = Plan.score(Plan.day(d.r, me).left, a, a + len, me.rate); s += x.sun; t += x.all; } if (s > best[0]) best = [s, t, a]; }
+  for (let a = 14; a + len <= 38; a++) { let s = 0, t = 0; for (const d of days) { const x = Plan.score(Plan.day(d.r, real).left, a, a + len, me.rate); s += x.sun; t += x.all; } if (s > best[0]) best = [s, t, a]; }
   const p = (a, b) => Math.round(a / b * 100) + '%';
   return { days: days.length, windows: planned, held: p(kept, planned), solarShare: p(sun, all), kWhADay: +(sun / days.length).toFixed(1), fixedFrom: best[2] / 2, fixedHours: len / 2, fixedShare: p(best[0], best[1]), fixedKWhADay: +(best[0] / days.length).toFixed(1), heldWhen3Agree: agree[3].join('/'), heldWhen2Agree: agree[2].join('/') };
 }
-(async () => { for (const c in CITIES) { const d = await load(c); console.log(c); console.table(Object.fromEntries(Object.entries(HOMES).map(([k, m]) => [k, judge(d, m)]))); } })();
+(async () => { const every = []; for (const c in CITIES) { const d = await load(c); every.push(...d); console.log(c); console.table(Object.fromEntries(Object.entries(HOMES).map(([k, m]) => [k, judge(d, m)]))); }
+  for (const h of Object.keys(HOMES).slice(0, 2)) { console.log('Wrong answers, all cities: ' + h); console.table(Object.fromEntries(Object.entries(SLIPS).map(([k, x]) => [k, judge(every, HOMES[h], { ...HOMES[h], ...x })]))); } })();

@@ -8,7 +8,8 @@ Think of your roof as a tap.
 1. **How much comes out?** We ask Open-Meteo how much sun will hit a roof at your angle, hour by hour. Your panel size turns that into power.
 2. **The house drinks first**, then the home battery or the car, whichever you picked.
 3. **What's left?** We go through the day in half hours and find the longest useful stretch with more left over than your limit. That's the window.
-4. **How sure are we?** We ask three weather services. If the window works in all three forecasts, it says "9 in 10 sure".
+4. **How sure are we?** We ask three weather services. If the window works in all three forecasts, it says "Weather 9 in 10". That's only about the weather.
+5. **What if the house uses more?** People guess this one, so we work the day out again with 0.5 kW more. If that takes an hour or more off the window, the screen shows the new hours. We skip it if you've added a meter file.
 
 ## Where things are
 | File | What it does |
@@ -39,11 +40,12 @@ node --test                # runs the checks
 If you change the maths in `plan.js`, run `build/backtest.js` again. The steps are at the top of that file. Then update the numbers in the README, on the page and in `HELD` in `week.js`.
 
 ## Guesses you might want to change
-All three are at the top of `js/plan.js`.
+The first three are at the top of `js/plan.js`. `MORE` is in `js/week.js`.
 
 - `LOSS`: panels lose about a fifth of their rated power to heat, dirt and wiring. If your panels do better, raise it.
 - `KM`: 6 km from each kWh. Check your own car.
 - `VOLTS`: 230.
+- `MORE`: the extra 0.5 kW we try for the house.
 
 ## Use it in another country
 The maths and the forecast work anywhere. Four things are Australian:
@@ -65,7 +67,7 @@ The maths and the forecast work anywhere. Four things are Australian:
 | 2 days before | 90% | 66% |
 | 3 days before | 89% | 63% |
 
-These are the windows that held, across four types of home. Looking earlier barely matters. Agreement does. You'd hear about 78% to 86% of the days that had a window, depending on the home.
+These are the windows that held, across four types of home, if the answers about the home are right. The README shows what happens when they aren't. Looking earlier barely matters. Agreement does. You'd hear about 78% to 86% of the days that had a window, depending on the home.
 
 ## What it learns from a meter file
 Your meter only sees what crosses it: power you bought, minus solar you sold. When the sun comes out, that number drops.

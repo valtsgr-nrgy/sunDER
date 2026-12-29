@@ -31,7 +31,7 @@ async function app() { // load, show, then only listen. Calling evaluateJavaScri
 const c = (hex, a = 1) => new Color(hex, a), WHITE = c('#ffffff'), PALE = c('#ffffff', .82);
 const put = (to, t, size, weight = 'bold', col = WHITE) => { const x = to.addText(t); x.font = Font[weight + 'SystemFont'](size); x.textColor = col; x.lineLimit = 1; x.minimumScaleFactor = .6; return x; };
 function next() { const l = Week.plans(box.W, box.S, Date.now()), first = Math.max(0, l[0].now); let i = l.findIndex(p => p.win && !p.past && p.agree >= 2); if (i < 0) i = l.findIndex(p => p.win && !p.past); return { l, first, i, p: l[i] }; }
-const short = w => `${Week.clock(w.from)} – ${Week.clock(w.to)}`, how = p => p.of < 3 ? '' : p.agree === 3 ? '9 in 10 sure' : p.agree === 2 ? '6 in 10 sure' : 'Not sure yet';
+const short = w => `${Week.clock(w.from)} – ${Week.clock(w.to)}`, how = Week.sure;
 const speed = p => { const v = CarSpeed(CARS.find(x => x.id === box.S.car) || CARS[CARS.length - 1], p.win, box.S.rate).say; return v === 'Full speed' ? `About ${Math.max(5, Math.round(p.win.km / 5) * 5)} km` : `Set to ${v}`; }; // what to set the car to. If it can go flat out, how far that gets you is more use
 const mix = (a, b, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - t) + parseInt(b.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const paper = (W, H) => { const d = new DrawContext(); d.size = new Size(W, H); d.opaque = false; d.respectScreenScale = true; return d; };

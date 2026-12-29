@@ -36,15 +36,18 @@ const Plan = (() => {
 
 // WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.
 const Week = (() => {
-  // How often a window held in our year-long test, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.
+  // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.
   const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };
+  const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more
+  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house
   const me = S => ({ kw: S.kw, home: S.home, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
   function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds
     const M = me(S), t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
     return W.days.map((d, i) => {
       const p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;
       const swap = S.has === 'yes' && S.first === 'battery' ? Plan.day(d.sun, { ...M, first: 'car' }) : null;
-      return { ...p, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,
+      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, home: M.home + MORE }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;
+      return { ...p, more: p.best && !away && !S.learn && lost >= 2 ? { win: thirsty } : null, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,
         swap: swap && swap.best && swap.battery >= .97 && swap.best.sun > (p.best ? p.best.sun : 0) + 1.5 ? swap.best : null,
         past: i < at || (i === at && !!p.best && half >= p.best.to - 1), on: i === at && !!p.best && half >= p.best.from && half < p.best.to - 1 };
     });
@@ -54,7 +57,7 @@ const Week = (() => {
   const name = (p, i) => p.now === i ? 'Today' : p.now >= 0 && p.now + 1 === i ? 'Tomorrow' : weekday(p.date);
   const n1 = x => x < 9.95 ? x.toFixed(1).replace('.0', '') : String(Math.round(x));
   const real = (W, date, half) => date + half * 18e5 - W.off * 1000; // a time on the wall at your roof, as a real moment
-  return { me, plans, clock, weekday, name, n1, real, HELD };
+  return { me, plans, sure, MORE, clock, weekday, name, n1, real, HELD };
 })();
 
 // LIVE: fetches the week's sunshine for your roof from three weather models. Free, no key, and only your rough location is sent.
@@ -3600,15 +3603,18 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "</script>",
 "<script>// WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.",
 "const Week = (() => {",
-"  // How often a window held in our year-long test, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.",
+"  // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.",
 "  const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };",
+"  const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more",
+"  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house",
 "  const me = S => ({ kw: S.kw, home: S.home, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });",
 "  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds",
 "    const M = me(S), t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);",
 "    return W.days.map((d, i) => {",
 "      const p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;",
 "      const swap = S.has === 'yes' && S.first === 'battery' ? Plan.day(d.sun, { ...M, first: 'car' }) : null;",
-"      return { ...p, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,",
+"      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, home: M.home + MORE }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;",
+"      return { ...p, more: p.best && !away && !S.learn && lost >= 2 ? { win: thirsty } : null, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,",
 "        swap: swap && swap.best && swap.battery >= .97 && swap.best.sun > (p.best ? p.best.sun : 0) + 1.5 ? swap.best : null,",
 "        past: i < at || (i === at && !!p.best && half >= p.best.to - 1), on: i === at && !!p.best && half >= p.best.from && half < p.best.to - 1 };",
 "    });",
@@ -3618,7 +3624,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  const name = (p, i) => p.now === i ? 'Today' : p.now >= 0 && p.now + 1 === i ? 'Tomorrow' : weekday(p.date);",
 "  const n1 = x => x < 9.95 ? x.toFixed(1).replace('.0', '') : String(Math.round(x));",
 "  const real = (W, date, half) => date + half * 18e5 - W.off * 1000; // a time on the wall at your roof, as a real moment",
-"  return { me, plans, clock, weekday, name, n1, real, HELD };",
+"  return { me, plans, sure, MORE, clock, weekday, name, n1, real, HELD };",
 "})();",
 "</script>",
 "<script>// LIVE: fetches the week's sunshine for your roof from three weather models. Free, no key, and only your rough location is sent.",
@@ -3799,7 +3805,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  { id: 'has', group: 'Your home', cap: 'A battery takes sun the car could use', q: 'Do you have a home battery?', why: '', html: () => opts('has', [['no', 'No'], ['yes', 'Yes']], true) + `<div id=\"batt\" class=\"more\" ${S.has === 'yes' ? '' : 'hidden'}>${fill('size', 'Size you can use', 3, 50, .5)}${fill('full', 'Usually this full in the morning', 0, 100, 5)}<p class=\"sub\">What gets the sun first?</p>${opts('first', [['battery', 'Battery'], ['car', 'Car']], true)}</div>`, ok: () => !!S.has, rows: () => [['Home battery', S.has === 'yes' ? `${S.size} kWh, ${S.first === 'car' ? 'after the car' : 'fills first'}` : 'None']] },",
 "  { id: 'rate', group: 'Your car', cap: 'We light up the hours above your line', q: 'How do you charge the car?', why: '', html: () => opts('rate', PLUGS) + `<div id=\"minBox\" class=\"more\" ${S.rate ? '' : 'hidden'}><p class=\"sub\">How much spare sun is worth plugging in for?</p>${fill('min', 'At least', 1.4, 10, .1)}<p id=\"minN\" class=\"why\">${cover()}</p></div>`, ok: () => !!S.rate, rows: () => [['Charger', (PLUGS.find(p => p[0] === S.rate) || ['', ''])[1]], ['Worth plugging in for', S.min + ' kW']] },",
 "  { id: 'days', group: 'Your car', cap: 'We\\'ll skip the days it\\'s out', q: 'When\\'s the car home around midday?', why: '', html: () => `<div class=\"wk\">${WEEK.map(d => `<label><input type=\"checkbox\" name=\"in\" value=\"${d}\" aria-label=\"${WK[d]}\" ${S.away.includes(d) ? '' : 'checked'}><span>${WK[d]}</span></label>`).join('')}</div>`, ok: () => S.away.length < 7, rows: () => [['Car\\'s home', S.away.length ? WEEK.filter(d => !S.away.includes(d)).map(d => WK[d]).join(', ') : 'Every day']] },",
-"  { id: 'alerts', group: 'Notifications', cap: 'What you\\'ll get', q: 'When should we tell you?', why: 'The evening before, so you can set the car. If the forecasts only settle overnight, we\\'ll tell you at 7am.', html: () => fill('hour', 'Tell me at', 16, 22, 1) + `<p class=\"sub\">How sure should we be?</p>` + opts('level', [[3, 'All three forecasts agree', 'Right about 9 times in 10'], [2, 'At least two agree', 'More days, and less certain'], [0, 'Don\\'t notify me']]) + `<label class=\"tog\" id=\"nud\" ${S.alerts ? '' : 'hidden'}><input type=\"checkbox\" name=\"nudge\" ${S.nudge ? 'checked' : ''}><span>Remind me when it starts<small>15 minutes before</small></span><i></i></label>`, rows: () => [['Tell me', S.alerts ? `${hourName(S.hour)}, ${S.level === 3 ? 'when all agree' : 'when two agree'}` : 'Off']] }",
+"  { id: 'alerts', group: 'Notifications', cap: 'What you\\'ll get', q: 'When should we tell you?', why: 'The evening before, so you can set the car. If the forecasts only settle overnight, we\\'ll tell you at 7am.', html: () => fill('hour', 'Tell me at', 16, 22, 1) + `<p class=\"sub\">How sure should we be?</p>` + opts('level', [[3, 'All three forecasts agree', 'The weather holds about 9 times in 10'], [2, 'At least two agree', 'More days, and less certain'], [0, 'Don\\'t notify me']]) + `<label class=\"tog\" id=\"nud\" ${S.alerts ? '' : 'hidden'}><input type=\"checkbox\" name=\"nudge\" ${S.nudge ? 'checked' : ''}><span>Remind me when it starts<small>15 minutes before</small></span><i></i></label>`, rows: () => [['Tell me', S.alerts ? `${hourName(S.hour)}, ${S.level === 3 ? 'when all agree' : 'when two agree'}` : 'Off']] }",
 "];",
 "if (!inApp) Q.pop(); // a web page can't send notifications later, so the website offers a calendar file instead",
 "const STEPS = Q.length; // set-up stops here. The next one is only in the settings, for people who want better numbers",
@@ -3911,8 +3917,8 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  $('home').dataset.sky = !w ? 'grey' : !W.saved && (hour < 6 || hour >= 20) ? 'night' : 'day'; $('nm').textContent = Week.name(p, day); $('big').className = w ? '' : 'txt';",
 "  if (w) { const start = Week.real(W, p.date, w.from) - now, end = Week.real(W, p.date, w.to) - now, dur = ms => { const h = ms / 36e5; return h < 1 ? `${Math.max(1, Math.round(h * 60))} minutes` : h < 1.75 ? 'about an hour' : h < 36 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`; }, amount = `${n1(w.sun)} kWh of spare sun, about ${Math.max(5, Math.round(w.km / 5) * 5)} km`;",
 "    $('big').innerHTML = `${big(w.from)}<br>to ${big(w.to)}`; $('when').textContent = W.saved ? amount : end < 0 ? 'That one\\'s finished' : start <= 0 ? `Plug in now, ${dur(end)} left` : `Starts in ${dur(start)}`;",
-"    $('sure').innerHTML = p.of === 3 ? `<span>${p.agree === 3 ? 'All three forecasts agree' : p.agree === 2 ? 'Two of three forecasts agree' : 'The forecasts disagree'}</span><b>${p.agree === 3 ? '9 in 10 sure' : p.agree === 2 ? '6 in 10 sure' : 'Not sure yet'}</b>` : '';",
-"    $('tip').innerHTML = (W.saved ? '' : amount + '. ') + (w.share < .93 ? w.amps >= 6 && S.rate < 11 ? `<strong>Set the car to ${Math.min(32, w.amps)} amps</strong> if you can, or ${Math.round((1 - w.share) * 100)}% will come from the grid.` : `At full speed, ${Math.round((1 - w.share) * 100)}% would come from the grid.` : p.swap ? `<strong>You could start at ${clock(p.swap.from)}</strong> and the battery should still fill.` : '');",
+"    $('sure').innerHTML = p.of === 3 ? `<span>${p.agree === 3 ? 'All 3 forecasts agree' : p.agree === 2 ? '2 of 3 forecasts agree' : 'The forecasts disagree'}</span><b>${Week.sure(p)}</b>` : '';",
+"    $('tip').innerHTML = (W.saved ? '' : amount + '. ') + (w.share < .93 ? w.amps >= 6 && S.rate < 11 ? `<strong>Set the car to ${Math.min(32, w.amps)} amps</strong> if you can, or ${Math.round((1 - w.share) * 100)}% will come from the grid.` : `At full speed, ${Math.round((1 - w.share) * 100)}% would come from the grid.` : p.swap ? `<strong>You could start at ${clock(p.swap.from)}</strong> and the battery should still fill.` : '') + (p.more ? ` Using ${Week.MORE} kW more at home? ${p.more.win ? `Make it ${clock(p.more.win.from)} to ${clock(p.more.win.to)}` : 'There\\'s no window'}.` : '');",
 "  } else { const nx = l.findIndex((x, i) => i > day && x.win); $('big').textContent = p.away ? 'Car\\'s out' : 'No window'; $('when').textContent = p.away ? 'You said it\\'s not home around midday.' : `Spare sun peaks at ${n1(Math.max(...p.left))} kW, and you asked for ${S.min}.`; $('sure').innerHTML = nx > 0 ? `<span>Next is ${Week.weekday(l[nx].date)}, ${clock(l[nx].win.from)} to ${clock(l[nx].win.to)}</span>` : '<span>Nothing else in this forecast</span>'; $('tip').innerHTML = p.away ? '' : 'Need to charge before then? Use your cheapest hours.'; }",
 "  const most = Math.max(1, ...l.map(x => x.win ? x.win.sun : 0));",
 "  $('days').innerHTML = l.map((x, i) => i < first ? '' : `<li><button type=\"button\" data-d=\"${i}\" aria-pressed=\"${i === day}\" aria-label=\"${Week.name(x, i)}, ${x.win ? `${clock(x.win.from)} to ${clock(x.win.to)}, ${n1(x.win.sun)} kWh` : x.away ? 'car is out' : 'no window'}\"><span class=\"col\"><i style=\"height:${x.win ? Math.max(16, x.win.sun / most * 100) : 0}%\"></i></span>${Week.weekday(x.date).slice(0, 3)}</button></li>`).join('');",
@@ -3973,7 +3979,7 @@ async function app() { // load, show, then only listen. Calling evaluateJavaScri
 const c = (hex, a = 1) => new Color(hex, a), WHITE = c('#ffffff'), PALE = c('#ffffff', .82);
 const put = (to, t, size, weight = 'bold', col = WHITE) => { const x = to.addText(t); x.font = Font[weight + 'SystemFont'](size); x.textColor = col; x.lineLimit = 1; x.minimumScaleFactor = .6; return x; };
 function next() { const l = Week.plans(box.W, box.S, Date.now()), first = Math.max(0, l[0].now); let i = l.findIndex(p => p.win && !p.past && p.agree >= 2); if (i < 0) i = l.findIndex(p => p.win && !p.past); return { l, first, i, p: l[i] }; }
-const short = w => `${Week.clock(w.from)} – ${Week.clock(w.to)}`, how = p => p.of < 3 ? '' : p.agree === 3 ? '9 in 10 sure' : p.agree === 2 ? '6 in 10 sure' : 'Not sure yet';
+const short = w => `${Week.clock(w.from)} – ${Week.clock(w.to)}`, how = Week.sure;
 const speed = p => { const v = CarSpeed(CARS.find(x => x.id === box.S.car) || CARS[CARS.length - 1], p.win, box.S.rate).say; return v === 'Full speed' ? `About ${Math.max(5, Math.round(p.win.km / 5) * 5)} km` : `Set to ${v}`; }; // what to set the car to. If it can go flat out, how far that gets you is more use
 const mix = (a, b, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - t) + parseInt(b.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const paper = (W, H) => { const d = new DrawContext(); d.size = new Size(W, H); d.opaque = false; d.respectScreenScale = true; return d; };

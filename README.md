@@ -65,7 +65,21 @@ We took forecasts made the day before and compared them with satellite readings 
 
 **It helps most if you have a home battery.** Without one, a midday timer gets most of the way there.
 
-It asks three weather services. When all three agreed, about 9 windows in 10 held. When two agreed, about 6 in 10 did.
+It asks three weather services. When all three agreed, about 9 windows in 10 held. When two agreed, about 6 in 10 did. **That's how sure the weather is, not how sure we are about your home.** It counts on your answers being right.
+
+So we ran it again with wrong answers. The person says their house uses 0.5 kW, but something else is true. This is how many windows held when all three forecasts agreed:
+
+| What's really true | No home battery | Battery fills first |
+|---|---|---|
+| Your answers are right | 91% | 92% |
+| The house uses 1 kW | 81% | 71% |
+| The house uses 1.5 kW | 57% | 23% |
+| The panels make 15% less | 82% | 75% |
+| The panels make 15% less and the house uses 1 kW | 54% | 15% |
+
+A window that doesn't hold still gives you some sun. With a battery and a house using 1.5 kW, about 61% of the charge across all the windows came from the roof.
+
+That's why the main screen shows what the hours would be if your house used 0.5 kW more.
 
 ### What it doesn't know
 - Shade, dirt or a panel that's stopped working

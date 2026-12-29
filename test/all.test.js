@@ -33,6 +33,13 @@ test('it says it is less sure when the forecasts disagree', () => {
   const [a, b] = Week.plans(week(0, ['s', '2']), S, at(0, 5)); ok.equal(a.agree, 3); ok.ok(b.agree < 3);
 });
 
+test('it says when a thirstier house would change the hours', () => {
+  const at0 = at(0, 5), [a] = Week.plans(week(0, ['s']), { ...S, has: 'yes' }, at0), hours = w => w ? w.to - w.from : 0; ok.ok(a.more); ok.ok(hours(a.win) - hours(a.more.win) >= 2);
+  const learn = { use: Array(48).fill(.5), gain: null, cap: null }; ok.equal(Week.plans(week(0, ['s']), { ...S, has: 'yes', learn }, at0)[0].more, null); // a meter file already knows what the house uses
+});
+
+test('how sure it is only ever describes the weather', () => { for (const agree of [0, 1, 2, 3]) ok.match(Week.sure({ of: 3, agree }), /^Weather/); ok.equal(Week.sure({ of: 2, agree: 2 }), ''); });
+
 test('days the car is out have no window', () => ok.equal(Week.plans(week(0, ['s']), { ...S, away: [1] }, at(0, 5))[0].win, null));
 
 test('it tells you the evening before', () => {
