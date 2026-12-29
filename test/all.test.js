@@ -1,0 +1,98 @@
+// Quick checks. Run from the project folder: node --test
+const test = require('node:test'), ok = require('node:assert'), fs = require('fs'), vm = require('vm'), path = require('path');
+process.chdir(path.join(__dirname, '..'));
+const T = vm.createContext({ console, Intl }), read = f => fs.readFileSync(f, 'utf8');
+vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn };', T);
+const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn } = T.all;
+
+const HOUR = 36e5, DAY = 24 * HOUR, MELB = 11 * HOUR, D0 = Date.UTC(2026, 11, 28);
+const at = (day, hour) => D0 + day * DAY + hour * HOUR - MELB; // a time on the wall in Melbourne
+const home = { kw: 6.6, home: .5, battery: 0, full: .2, first: 'car', rate: 2.3, min: 2.3 };
+const S = { kw: 6.6, home: .5, has: 'no', size: 13.5, full: 20, first: 'battery', rate: 2.3, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false };
+const sunny = EXAMPLE.m.map(l => l.slice(0, 24)), dull = sunny.map(l => l.map(v => v * .25));
+const week = (from, days) => ({ off: 39600, days: days.map((k, i) => { // s: all three say sun, d: all say dull, 2: one disagrees
+  const each = k === 's' ? sunny : k === 'd' ? dull : [sunny[0], sunny[1], dull[2]];
+  return { date: D0 + (from + i) * DAY, each, sun: each[0].map((_, h) => (each[0][h] + each[1][h] + each[2][h]) / 3) };
+}) });
+
+test('no sun means no window', () => ok.equal(Plan.day(Array(24).fill(0), home).best, null));
+
+test('every half hour in a window has enough spare sun', () => {
+  const p = Plan.day(sunny[0], home); ok.ok(p.best);
+  for (let i = p.best.from; i < p.best.to; i++) ok.ok(p.left[i] >= home.min - 1e-6);
+});
+
+test('a home battery that fills first makes the window start later', () => {
+  const none = Plan.day(sunny[0], home).best, batt = Plan.day(sunny[0], { ...home, battery: 13.5, first: 'battery' }).best;
+  ok.ok(batt.from > none.from); ok.ok(batt.sun < none.sun);
+});
+
+test('the panels never make more than their size', () => ok.ok(Math.max(...Plan.day(sunny[0], home).made) <= home.kw));
+
+test('it says it is less sure when the forecasts disagree', () => {
+  const [a, b] = Week.plans(week(0, ['s', '2']), S, at(0, 5)); ok.equal(a.agree, 3); ok.ok(b.agree < 3);
+});
+
+test('days the car is out have no window', () => ok.equal(Week.plans(week(0, ['s']), { ...S, away: [1] }, at(0, 5))[0].win, null));
+
+test('it tells you the evening before', () => {
+  const { out } = Notify.decide(week(0, ['s', 's', 's']), S, at(0, 12), {}, true);
+  ok.equal(out[0].at, at(0, 19)); ok.match(out[0].title, /^Plug in tomorrow/);
+});
+
+test('it stays quiet when the forecasts disagree, or when notifications are off', () => {
+  ok.equal(Notify.decide(week(0, ['2', '2', '2']), S, at(0, 12), {}, true).out.length, 0);
+  ok.equal(Notify.decide(week(0, ['s', 's', 's']), { ...S, alerts: false }, at(0, 12)).out.length, 0);
+});
+
+test('a year of random checks: never at night, and never twice for one day', () => {
+  let seed = 5, mem = {}, queue = [], sent = 0; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, seen = new Set();
+  const sky = Array.from({ length: 400 }, () => rnd() < .6 ? 's' : rnd() < .5 ? '2' : 'd');
+  for (let t = at(0, 0); t < at(370, 0); t += (.3 + rnd() * 9) * HOUR) {
+    for (const n of queue.filter(n => n.at <= t)) { const h = new Date(n.at + MELB).getUTCHours(); ok.ok(h >= 6 && h <= 21, 'sent at night'); ok.ok(!seen.has(n.id), 'sent twice'); seen.add(n.id); sent++; }
+    const d = Math.floor((t + MELB - D0) / DAY), r = Notify.decide(week(d, sky.slice(d, d + 7).map(s => rnd() < .1 ? 'd' : s)), S, t, mem); queue = r.out; mem = r.mem;
+  }
+  ok.ok(sent > 100);
+});
+
+test('the calendar file is valid and one event per window', () => {
+  const l = Week.plans(week(0, ['s', 'd', 's']), S, at(0, 5)).filter(p => p.win), t = Calendar.text(l, false, at(0, 5));
+  ok.equal(t.match(/BEGIN:VEVENT/g).length, l.length); ok.match(t, /DTSTART:20261228T\d{6}\r\n/); ok.match(t, /change\\, so/);
+});
+
+test('only a rough location leaves the phone', () => ok.match(Live.url({ la: -37.76629, lo: 144.96011, tilt: 20, face: 180 }), /latitude=-37\.77&longitude=144\.96&/));
+
+test('it never suggests more amps than the spare sun can run', () => {
+  for (const car of CARS) for (const rate of [2.3, 7.4, 11]) for (let low = 1.4; low < 12; low += .1) {
+    const share = Math.min(1, low / rate), { say } = CarSpeed(car, { low, share }, rate), amps = +(/^(\d+) amps$/.exec(say) || [])[1];
+    if (amps > 6) ok.ok(amps * (rate >= 11 ? .69 : .23) <= low + .05, `${car.name} ${rate} ${low.toFixed(1)} ${say}`);
+  }
+});
+
+test('every car has steps, and says where they came from', () => { for (const c of CARS) { ok.ok(c.time.length && c.speed.length); if (c.id !== 'other') ok.ok(c.source && /^https:/.test(c.url)); } });
+
+test('postcodes sit inside Australia', () => {
+  ok.ok(Object.keys(POSTCODES).length > 3000); ok.equal(POSTCODES['3056'].name, 'Brunswick');
+  for (const p of Object.values(POSTCODES)) ok.ok(p.la < -9 && p.la > -44 && p.lo > 112 && p.lo < 154);
+});
+
+test('the iPhone file is up to date', () => { const { all, OUT } = require('../build/make_phone.js'); ok.ok(read(OUT) === all, 'Run: node build/make_phone.js'); });
+
+test('it never runs code inside the screens while they open, which left them black on an iPhone', () => ok.ok(!/view\.evaluateJavaScript/.test(read('phone/scriptable.js'))));
+
+// A made-up home with a known answer: a 10 kW roof that loses a fifth, a 5 kW inverter, and a house using 0.6 kW all day
+function pretend(sells, days = 60) {
+  const t0 = Date.UTC(2026, 6, 1), at = (d, h) => t0 + d * DAY + h * 18e5 - 10 * HOUR, sun = new Map(); let seed = 9; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, sky = Array.from({ length: days + 2 }, () => .2 + .8 * rnd());
+  for (let h = -24; h < days * 24 + 24; h++) sun.set(t0 + h * HOUR - 10 * HOUR, Math.max(0, Math.sin(((h + 24) % 24 - 6.5) / 12 * Math.PI)) * ((h + 24) % 24 > 18 ? 0 : 1) * sky[Math.floor((h + 24) / 24)]);
+  const rows = { E1: [], B1: [] }; for (let d = 0; d < days; d++) { const net = Array.from({ length: 48 }, (_, h) => { const g = Learn.shine([{ at: at(d, h) }], sun)[0].g; return (.6 - Math.min(5, 8 * g)) / 2; }), day = new Date(t0 + d * DAY).toISOString().slice(0, 10).replace(/-/g, ''); rows.E1.push(`300,${day},${net.map(v => Math.max(0, v).toFixed(3)).join()},A`); rows.B1.push(`300,${day},${net.map(v => Math.max(0, -v).toFixed(3)).join()},A`); }
+  return { sun, text: ['100,NEM12,1,a,b', ...Object.keys(rows).filter(r => sells || r === 'E1').flatMap(r => [`200,N,E1B1,${r},${r},,S,KWH,30,`, ...rows[r]]), '900'].join('\n') };
+}
+test('it finds the inverter limit, the panels and the house from a meter file', () => {
+  const { sun, text } = pretend(true), f = Learn.read(text), r = Learn.fit(Learn.shine(Learn.moments(f, 'QLD'), sun), { kw: 10, home: .5 }, f.sells, Plan.LOSS);
+  ok.ok(Math.abs(r.cap - 5) < .3, 'limit ' + r.cap); ok.ok(Math.abs(r.gain[24] - 8) < .6, 'panels ' + r.gain[24]); ok.ok(Math.abs(r.use[24] - .6) < .15, 'house ' + r.use[24]); ok.ok(r.after < r.before);
+  const p = Plan.day(Array(24).fill(1000), { ...home, ...r }); ok.ok(Math.max(...p.made) <= r.cap);
+});
+
+test('a file with no solar exports only changes what the house uses', () => { const f = Learn.read(pretend(false).text), r = Learn.fit(Learn.moments(f, 'QLD'), {}, f.sells, Plan.LOSS); ok.equal(r.sells, false); ok.equal(r.gain, undefined); });
+
+test('files it can\'t use get a plain message', () => { ok.throws(() => Learn.read('a,b,c\n1,2,3'), /don't know that layout/); const f = Learn.read(pretend(true, 10).text); ok.throws(() => Learn.fit(Learn.shine(Learn.moments(f, 'QLD'), pretend(true, 10).sun), { kw: 6, home: 1 }, true, .8), /three weeks/); });

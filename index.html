@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SunDER, when to charge your EV on solar</title>
+<meta name="description" content="Find the hours when your solar panels have enough spare sun to charge your electric car, without connecting the car.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Crect width='38' height='38' rx='10' fill='%231d56f0'/%3E%3Cpath d='M4 28C12 28 13 11 19 11s7 17 15 17Z' fill='%23ffc933'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body><div class="page">
+<!--web--><section id="side"><h1>SunDER</h1>
+  <p>When to charge your electric car on your own solar. It finds the hours when your roof has enough spare sun to charge, and you never connect the car.</p>
+  <div class="key"><span><i style="background:#ffc933"></i>Hours worth charging</span><span><i style="background:#7ea6f5"></i>Spare sun outside those hours</span></div>
+  <p>In a year-long test, 9 in 10 of the windows it was sure about held up.</p>
+  <p><a id="code" href="#">See how it works, or build your own</a></p>
+  <p><a href="cars.html">Steps for every car</a></p></section><!--/web-->
+<div id="app">
+<main id="home" hidden>
+  <section id="top" class="sky"><div class="head"><span id="spot"></span><div><!--web--><button class="round" id="cal" type="button" aria-label="Add these times to my calendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM5 10h14M9 3v3M15 3v3" stroke-linejoin="round"/></svg></button><!--/web--><button class="round" id="change" type="button" aria-label="Change my set-up"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.600"/><circle cx="8" cy="16" r="2.600"/></svg></button></div></div>
+    <p id="late" role="status" hidden></p><div id="say" aria-live="polite"><p id="nm"></p><h1 id="big"></h1><p id="when"></p></div><svg id="hill" role="img"></svg></section>
+  <section id="low"><p id="sure"></p><p id="tip"></p><button type="button" id="how" hidden>How to set your car</button><ol id="days" aria-label="Pick a day"></ol></section>
+</main>
+<div id="ask" class="sheet" hidden><div id="stage" class="sky"><div id="steps" aria-hidden="true"></div><p id="cap"></p><div id="pre" aria-hidden="true"></div></div>
+  <div class="body"><form id="q"></form><div class="foot"><button class="back" type="button" id="back" aria-label="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button class="go" type="button" id="next">Next</button></div></div></div>
+<div id="list" class="sheet" hidden><div class="in"><h2>Your set-up</h2><p class="why" id="listWhy">Change anything here and your times and notifications follow.</p><div id="rows"></div><p id="testNote" class="why" role="status"></p></div><div class="foot"><button class="go" type="button" id="done">Done</button></div></div>
+<div id="guide" class="sheet" hidden><div class="in"><h2 tabindex="-1">Set your car</h2><p class="why" id="gDay"></p><dl id="gSet"></dl><p class="sub" id="gWhich">What do you drive?</p><div id="makes" role="radiogroup" aria-labelledby="gWhich"></div><div id="gSteps" aria-live="polite"></div></div><div class="foot"><button class="go" type="button" id="gDone">Done</button></div></div>
+<i id="foot0" aria-hidden="true"></i>
+<p id="note" role="status" hidden></p>
+</div></div>
+<script>/*BOOT*/</script>
+<script src="js/postcodes.js"></script>
+<script src="js/example.js"></script>
+<script src="js/plan.js"></script>
+<script src="js/week.js"></script>
+<script src="js/live.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/cars.js"></script>
+<script src="js/calendar.js"></script>
+<script src="js/screens.js"></script>
+</body>
+</html>

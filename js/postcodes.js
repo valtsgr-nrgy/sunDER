@@ -1,0 +1,3309 @@
+// POSTCODES: postcode, latitude, longitude, a place in it, state. Made by build/make_postcodes.py, so don't edit it by hand.
+// Data: GeoNames (geonames.org), Creative Commons Attribution 4.0. We took the middle of each postcode's places and rounded it.
+const POSTCODES = Object.fromEntries(`0200|-35.28|149.12|Australian National University|ACT
+0221|-35.30|149.14|Barton|ACT
+0800|-12.46|130.84|Darwin|NT
+0801|-12.46|130.84|Darwin|NT
+0803|-12.43|130.74|Wagait Beach|NT
+0804|-12.43|130.84|Parap|NT
+0810|-12.38|130.88|Alawa|NT
+0811|-12.37|130.88|Casuarina|NT
+0812|-12.39|130.90|Wulagi|NT
+0813|-12.39|130.90|Karama|NT
+0814|-12.38|130.85|Nightcliff|NT
+0815|-12.38|130.88|Charles Darwin University|NT
+0820|-12.43|130.86|The Narrows|NT
+0821|-12.43|130.89|Winnellie|NT
+0822|-12.70|130.97|Southport|NT
+0828|-12.43|130.93|Berrimah|NT
+0829|-12.46|130.97|Holtze|NT
+0830|-12.49|130.98|Driver|NT
+0831|-12.49|130.98|Palmerston|NT
+0832|-12.50|130.99|Bakewell|NT
+0834|-12.54|131.03|Virginia|NT
+0835|-12.52|131.04|Coolalinga|NT
+0836|-12.54|131.12|Girraween|NT
+0837|-12.73|131.13|Noonamah|NT
+0838|-12.72|131.02|Berry Springs|NT
+0839|-12.52|131.04|Coolalinga|NT
+0840|-12.77|130.45|Dundee Forest|NT
+0841|-12.81|130.97|Darwin River|NT
+0845|-13.05|131.03|Batchelor|NT
+0846|-13.22|131.12|Adelaide River|NT
+0847|-13.82|131.83|Pine Creek|NT
+0850|-14.46|132.26|Katherine|NT
+0851|-14.47|132.26|Katherine|NT
+0852|-15.00|132.94|Elsey|NT
+0853|-14.54|132.47|Tindal|NT
+0854|-15.48|134.73|King Ash Bay|NT
+0860|-19.65|134.19|Tennant Creek|NT
+0861|-23.70|133.88|Tennant Creek|NT
+0862|-18.32|133.87|Renner Springs|NT
+0870|-23.70|133.87|Connellan|NT
+0871|-23.70|133.88|Alice Springs|NT
+0872|-23.33|133.06|Mutitjulu|NT
+0873|-23.53|133.50|Heavitree Gap Cpa|NT
+0875|-23.70|133.84|Larapinta|NT
+0880|-12.24|136.74|Gunyangara|NT
+0881|-12.18|136.78|Nhulunbuy|NT
+0885|-13.85|136.42|Alyangula|NT
+0886|-12.68|132.84|Jabiru|NT
+0906|-12.43|130.89|Winnellie|NT
+0907|-12.43|130.89|Winnellie|NT
+0909|-12.37|130.87|Charles Darwin University|NT
+1001|-33.87|151.21|Sydney|NSW
+1002|-33.87|151.21|Sydney|NSW
+1003|-33.87|151.21|Sydney|NSW
+1004|-33.87|151.21|Sydney|NSW
+1005|-33.87|151.21|Sydney|NSW
+1006|-33.87|151.21|Sydney|NSW
+1007|-33.87|151.21|Sydney|NSW
+1008|-33.87|151.21|Sydney|NSW
+1009|-33.87|151.21|Sydney|NSW
+1010|-33.87|151.21|Sydney|NSW
+1011|-33.87|151.21|Sydney|NSW
+1020|-33.87|151.21|Sydney|NSW
+1021|-33.87|151.21|Sydney|NSW
+1022|-33.87|151.21|Sydney|NSW
+1023|-33.87|151.21|Sydney|NSW
+1025|-33.87|151.21|Sydney|NSW
+1026|-33.87|151.21|Sydney|NSW
+1027|-33.87|151.21|Sydney|NSW
+1028|-33.87|151.21|Sydney|NSW
+1029|-33.87|151.21|Sydney|NSW
+1030|-33.87|151.21|Sydney|NSW
+1031|-33.87|151.21|Sydney|NSW
+1032|-33.87|151.21|Sydney|NSW
+1033|-33.87|151.21|Sydney|NSW
+1034|-33.87|151.21|Sydney|NSW
+1035|-33.87|151.21|Sydney|NSW
+1036|-33.87|151.21|Sydney|NSW
+1037|-33.87|151.21|Sydney|NSW
+1038|-33.87|151.21|Sydney|NSW
+1039|-33.87|151.21|Sydney|NSW
+1040|-33.87|151.21|Sydney|NSW
+1041|-33.87|151.21|Sydney|NSW
+1042|-33.87|151.21|Sydney|NSW
+1043|-33.87|151.21|Sydney|NSW
+1044|-33.87|151.21|Sydney|NSW
+1045|-33.87|151.21|Sydney|NSW
+1046|-33.87|151.21|Sydney|NSW
+1100|-33.87|151.21|Sydney|NSW
+1101|-33.87|151.21|Sydney|NSW
+1105|-33.87|151.21|Sydney|NSW
+1106|-33.87|151.21|Sydney|NSW
+1107|-33.87|151.21|Sydney|NSW
+1108|-33.87|151.21|Sydney|NSW
+1109|-33.87|151.21|Sydney|NSW
+1110|-33.87|151.21|Sydney|NSW
+1112|-33.87|151.21|Sydney|NSW
+1113|-33.87|151.21|Sydney|NSW
+1114|-33.87|151.21|Sydney|NSW
+1115|-33.87|151.21|Sydney|NSW
+1116|-33.87|151.21|Sydney|NSW
+1117|-33.87|151.21|Sydney|NSW
+1118|-33.87|151.21|Sydney|NSW
+1119|-33.87|151.21|Sydney|NSW
+1120|-33.87|151.21|Sydney|NSW
+1121|-33.87|151.21|Sydney|NSW
+1122|-33.87|151.21|Sydney|NSW
+1123|-33.87|151.21|Sydney|NSW
+1124|-33.87|151.21|Sydney|NSW
+1125|-33.87|151.21|Sydney|NSW
+1126|-33.87|151.21|Sydney|NSW
+1127|-33.87|151.21|Sydney|NSW
+1128|-33.87|151.21|Sydney|NSW
+1129|-33.87|151.21|Sydney|NSW
+1130|-33.87|151.21|Sydney|NSW
+1131|-33.87|151.21|Sydney|NSW
+1132|-33.87|151.21|Sydney|NSW
+1133|-33.87|151.21|Sydney|NSW
+1134|-33.87|151.21|Sydney|NSW
+1135|-33.87|151.21|Sydney|NSW
+1136|-33.87|151.21|Sydney|NSW
+1137|-33.87|151.21|Sydney|NSW
+1138|-33.87|151.21|Sydney|NSW
+1139|-33.87|151.21|Sydney|NSW
+1140|-33.87|151.21|Sydney|NSW
+1141|-33.87|151.21|Sydney|NSW
+1142|-33.87|151.21|Sydney|NSW
+1143|-33.87|151.21|Sydney|NSW
+1144|-33.87|151.21|Sydney|NSW
+1145|-33.87|151.21|Sydney|NSW
+1146|-33.87|151.21|Sydney|NSW
+1147|-33.87|151.21|Sydney|NSW
+1148|-33.87|151.21|Sydney|NSW
+1149|-33.87|151.21|Sydney|NSW
+1150|-33.87|151.21|Sydney|NSW
+1151|-33.87|151.21|Sydney|NSW
+1152|-33.87|151.21|Sydney|NSW
+1153|-33.87|151.21|Sydney|NSW
+1154|-33.87|151.21|Sydney|NSW
+1155|-33.87|151.21|Sydney|NSW
+1156|-33.87|151.21|Sydney|NSW
+1157|-33.87|151.21|Sydney|NSW
+1158|-33.87|151.21|Sydney|NSW
+1159|-33.87|151.21|Sydney|NSW
+1160|-33.87|151.21|Sydney|NSW
+1161|-33.87|151.21|Sydney|NSW
+1162|-33.87|151.21|Sydney|NSW
+1163|-33.87|151.21|Sydney|NSW
+1164|-33.87|151.21|Sydney|NSW
+1165|-33.87|151.21|Sydney|NSW
+1166|-33.87|151.21|Sydney|NSW
+1167|-33.87|151.21|Sydney|NSW
+1168|-33.87|151.21|Sydney|NSW
+1169|-33.87|151.21|Sydney|NSW
+1170|-33.87|151.21|Sydney|NSW
+1171|-33.87|151.21|Sydney|NSW
+1172|-33.87|151.21|Sydney|NSW
+1173|-33.87|151.21|Sydney|NSW
+1174|-33.87|151.21|Sydney|NSW
+1175|-33.87|151.21|Sydney|NSW
+1176|-33.87|151.21|Sydney|NSW
+1177|-33.87|151.21|Sydney|NSW
+1178|-33.87|151.21|Sydney|NSW
+1179|-33.87|151.21|Sydney|NSW
+1180|-33.87|151.21|Sydney|NSW
+1181|-33.87|151.21|Sydney|NSW
+1182|-33.87|151.21|Sydney|NSW
+1183|-33.87|151.21|Sydney|NSW
+1184|-33.87|151.21|Sydney|NSW
+1185|-33.87|151.21|Sydney|NSW
+1186|-33.87|151.21|Sydney|NSW
+1187|-33.87|151.21|Sydney|NSW
+1188|-33.87|151.21|Sydney|NSW
+1189|-33.87|151.21|Sydney|NSW
+1190|-33.87|151.21|Sydney|NSW
+1191|-33.87|151.21|Sydney|NSW
+1192|-33.87|151.21|Sydney|NSW
+1193|-33.87|151.21|Sydney|NSW
+1194|-33.87|151.21|Sydney|NSW
+1195|-33.87|151.21|Sydney|NSW
+1196|-33.87|151.21|Sydney|NSW
+1197|-33.87|151.21|Sydney|NSW
+1198|-33.87|151.21|Sydney|NSW
+1199|-33.87|151.21|Sydney|NSW
+1200|-33.87|151.21|Sydney|NSW
+1201|-33.87|151.21|Sydney|NSW
+1202|-33.87|151.21|Sydney|NSW
+1203|-33.87|151.21|Sydney|NSW
+1204|-33.87|151.21|Sydney|NSW
+1205|-33.87|151.21|Sydney|NSW
+1206|-33.87|151.21|Sydney|NSW
+1207|-33.87|151.21|Sydney|NSW
+1208|-33.88|151.21|Haymarket|NSW
+1209|-33.87|151.21|Australia Square|NSW
+1210|-33.87|151.21|Australia Square|NSW
+1211|-33.87|151.21|Australia Square|NSW
+1212|-33.87|151.21|Australia Square|NSW
+1213|-33.87|151.21|Australia Square|NSW
+1214|-33.87|151.21|Australia Square|NSW
+1215|-33.87|151.21|Australia Square|NSW
+1216|-33.87|151.21|Grosvenor Place|NSW
+1217|-33.87|151.21|Grosvenor Place|NSW
+1218|-33.87|151.21|Grosvenor Place|NSW
+1219|-33.87|151.21|Grosvenor Place|NSW
+1220|-33.87|151.21|Grosvenor Place|NSW
+1221|-33.87|151.21|Royal Exchange|NSW
+1222|-33.87|151.21|Royal Exchange|NSW
+1223|-33.87|151.21|Royal Exchange|NSW
+1224|-33.87|151.21|Royal Exchange|NSW
+1225|-33.87|151.21|Royal Exchange|NSW
+1226|-33.87|151.21|Queen Victoria Building|NSW
+1227|-33.87|151.21|Queen Victoria Building|NSW
+1228|-33.87|151.21|Queen Victoria Building|NSW
+1229|-33.87|151.21|Queen Victoria Building|NSW
+1230|-33.88|151.21|Queen Victoria Building|NSW
+1231|-33.88|151.21|Sydney South|NSW
+1232|-33.88|151.21|Sydney South|NSW
+1233|-33.88|151.21|Sydney South|NSW
+1234|-33.88|151.21|Sydney South|NSW
+1235|-33.88|151.21|Sydney South|NSW
+1236|-33.88|151.21|Haymarket|NSW
+1237|-33.88|151.21|Haymarket|NSW
+1238|-33.88|151.21|Haymarket|NSW
+1239|-33.88|151.21|Haymarket|NSW
+1240|-33.88|151.21|Haymarket|NSW
+1291|-33.87|151.21|Sydney|NSW
+1292|-33.87|151.21|Sydney|NSW
+1293|-33.87|151.21|Sydney|NSW
+1294|-33.87|151.21|Sydney|NSW
+1295|-33.87|151.21|Sydney|NSW
+1296|-33.87|151.21|Sydney|NSW
+1297|-33.87|151.21|Sydney|NSW
+1298|-33.87|151.21|Sydney|NSW
+1299|-33.87|151.21|Sydney|NSW
+1300|-33.88|151.22|Darlinghurst|NSW
+1311|-33.88|151.23|Eastern Suburbs Mc|NSW
+1312|-33.88|151.23|Eastern Suburbs Mc|NSW
+1313|-33.88|151.23|Eastern Suburbs Mc|NSW
+1314|-33.88|151.23|Eastern Suburbs Mc|NSW
+1315|-33.88|151.23|Eastern Suburbs Mc|NSW
+1316|-33.88|151.23|Eastern Suburbs Mc|NSW
+1317|-33.88|151.23|Eastern Suburbs Mc|NSW
+1318|-33.88|151.23|Eastern Suburbs Mc|NSW
+1319|-33.88|151.23|Eastern Suburbs Mc|NSW
+1320|-33.88|151.23|Eastern Suburbs Mc|NSW
+1321|-33.88|151.23|Eastern Suburbs Mc|NSW
+1322|-33.88|151.23|Eastern Suburbs Mc|NSW
+1323|-33.88|151.23|Eastern Suburbs Mc|NSW
+1324|-33.88|151.23|Eastern Suburbs Mc|NSW
+1325|-33.88|151.23|Eastern Suburbs Mc|NSW
+1326|-33.88|151.23|Eastern Suburbs Mc|NSW
+1327|-33.88|151.23|Eastern Suburbs Mc|NSW
+1328|-33.88|151.23|Eastern Suburbs Mc|NSW
+1329|-33.88|151.23|Eastern Suburbs Mc|NSW
+1330|-33.87|151.22|Eastern Suburbs Mc|NSW
+1331|-33.87|151.22|Eastern Suburbs Mc|NSW
+1332|-33.87|151.22|Eastern Suburbs Mc|NSW
+1333|-33.87|151.22|Eastern Suburbs Mc|NSW
+1334|-33.87|151.22|Eastern Suburbs Mc|NSW
+1335|-33.87|151.22|Potts Point|NSW
+1340|-33.88|151.22|Kings Cross|NSW
+1350|-33.89|151.24|Woollahra|NSW
+1355|-33.89|151.25|Bondi Junction|NSW
+1360|-33.88|151.24|Double Bay|NSW
+1363|-33.90|151.21|Moore Park|NSW
+1391|-33.88|151.23|Eastern Suburbs Mc|NSW
+1401|-33.95|151.15|Broadway|NSW
+1416|-33.95|151.15|Southern Suburbs Mc|NSW
+1419|-33.95|151.15|Southern Suburbs Mc|NSW
+1420|-33.95|151.15|Strawberry Hills|NSW
+1421|-33.95|151.15|Strawberry Hills|NSW
+1422|-33.95|151.15|Strawberry Hills|NSW
+1423|-33.95|151.15|Strawberry Hills|NSW
+1424|-33.95|151.15|Strawberry Hills|NSW
+1425|-33.95|151.15|Strawberry Hills|NSW
+1426|-33.95|151.15|Strawberry Hills|NSW
+1427|-33.95|151.15|Strawberry Hills|NSW
+1428|-33.95|151.15|Strawberry Hills|NSW
+1429|-33.95|151.15|Strawberry Hills|NSW
+1430|-33.90|151.19|Eveleigh|NSW
+1435|-33.90|151.20|Alexandria|NSW
+1440|-33.92|151.20|Waterloo|NSW
+1445|-33.92|151.20|Rosebery|NSW
+1450|-33.89|151.18|Camperdown|NSW
+1455|-33.95|151.20|Botany|NSW
+1460|-33.93|151.19|Mascot|NSW
+1465|-33.92|151.22|Kensington|NSW
+1466|-33.92|151.21|Unsw Sydney|NSW
+1470|-33.85|151.15|Drummoyne|NSW
+1475|-33.90|151.15|Marrickville|NSW
+1480|-33.94|151.10|Kingsgrove|NSW
+1481|-33.97|151.11|Hurstville Bc|NSW
+1484|-33.97|151.11|Kingsgrove DC|NSW
+1485|-33.98|151.12|Kogarah|NSW
+1487|-33.98|151.12|Kogarah|NSW
+1490|-34.04|151.10|Miranda|NSW
+1493|-33.98|151.09|Hurstville|NSW
+1495|-34.05|151.12|Caringbah|NSW
+1499|-34.03|151.06|Sutherland|NSW
+1515|-33.79|151.16|West Chatswood|NSW
+1560|-33.81|151.22|Northbridge|NSW
+1565|-33.85|151.21|Milsons Point|NSW
+1570|-33.82|151.18|Artarmon|NSW
+1582|-33.83|151.20|Crows Nest|NSW
+1585|-33.83|151.20|Crows Nest|NSW
+1590|-33.82|151.20|St Leonards|NSW
+1595|-33.82|151.17|Lane Cove|NSW
+1597|-33.82|151.17|Lane Cove|NSW
+1602|-33.76|151.20|Lane Cove DC|NSW
+1630|-33.70|151.10|Hornsby|NSW
+1635|-33.70|151.10|Hornsby Westfield|NSW
+1639|-33.75|151.22|Frenchs Forest|NSW
+1640|-33.75|151.22|Frenchs Forest|NSW
+1655|-33.80|151.29|Manly|NSW
+1658|-33.68|151.30|Mona Vale|NSW
+1660|-33.68|151.30|Mona Vale|NSW
+1670|-33.82|151.13|North Ryde Bc|NSW
+1671|-33.80|151.12|North Ryde|NSW
+1675|-33.83|151.13|Gladesville|NSW
+1680|-33.82|151.11|Ryde|NSW
+1685|-33.81|151.07|West Ryde|NSW
+1690|-33.76|151.20|Northern Suburbs Mc|NSW
+1691|-33.76|151.20|Northern Suburbs Mc|NSW
+1692|-33.76|151.20|Northern Suburbs Mc|NSW
+1693|-33.76|151.20|Northern Suburbs Mc|NSW
+1694|-33.76|151.20|Northern Suburbs Mc|NSW
+1695|-33.76|151.20|Northern Suburbs Mc|NSW
+1696|-33.76|151.20|Northern Suburbs Mc|NSW
+1697|-33.76|151.20|Northern Suburbs Mc|NSW
+1698|-33.76|151.20|Northern Suburbs Mc|NSW
+1699|-33.76|151.20|Northern Suburbs Mc|NSW
+1700|-33.81|151.05|Ermington|NSW
+1701|-33.76|151.03|Rydalmere Bc|NSW
+1710|-33.77|151.08|Epping|NSW
+1712|-33.77|151.08|Epping|NSW
+1715|-33.74|151.07|Pennant Hills|NSW
+1730|-33.78|150.93|Seven Hills|NSW
+1740|-33.76|151.03|Parramatta|NSW
+1741|-33.76|151.03|Parramatta|NSW
+1750|-33.79|151.00|North Parramatta|NSW
+1755|-33.76|150.99|Baulkham Hills|NSW
+1765|-33.73|151.00|Castle Hill|NSW
+1771|-33.74|151.07|Pennant Hills|NSW
+1781|-33.76|151.03|Seven Hills Mc|NSW
+1790|-33.76|151.03|St Marys|NSW
+1797|-33.76|151.03|Penrith South DC|NSW
+1800|-33.89|151.12|Ashfield|NSW
+1805|-33.88|151.10|Burwood|NSW
+1811|-33.83|151.05|Silverwater|NSW
+1825|-33.86|151.04|Lidcombe|NSW
+1826|-33.86|151.04|Lidcombe|NSW
+1830|-33.83|151.02|Granville|NSW
+1831|-33.83|151.02|Granville|NSW
+1835|-33.85|151.03|Auburn|NSW
+1848|-33.86|150.98|Guildford|NSW
+1851|-33.89|151.01|Wetherill Park Dc|NSW
+1860|-33.87|150.95|Fairfield|NSW
+1871|-33.90|150.93|Liverpool|NSW
+1875|-33.94|150.94|Moorebank|NSW
+1885|-33.92|151.03|Bankstown|NSW
+1888|-33.92|151.03|Bankstown|NSW
+1890|-34.00|150.87|Ingleburn|NSW
+1891|-33.94|150.98|Milperra|NSW
+1900|-33.88|150.98|Leightonfield Mc|NSW
+1902|-33.88|150.98|Leightonfield Mc|NSW
+2000|-33.86|151.20|Sydney|NSW
+2001|-33.87|151.21|Sydney|NSW
+2002|-33.87|151.20|World Square|NSW
+2004|-33.87|151.20|Alexandria Mc|NSW
+2006|-33.87|151.20|The University Of Sydney|NSW
+2007|-33.88|151.20|Ultimo|NSW
+2008|-33.89|151.20|Darlington|NSW
+2009|-33.87|151.19|Pyrmont|NSW
+2010|-33.88|151.22|Surry Hills|NSW
+2011|-33.87|151.22|Potts Point|NSW
+2012|-33.90|150.97|Strawberry Hills|NSW
+2015|-33.91|151.19|Beaconsfield|NSW
+2016|-33.89|151.21|Redfern|NSW
+2017|-33.90|151.21|Zetland|NSW
+2018|-33.92|151.21|Rosebery|NSW
+2019|-33.95|151.21|Botany|NSW
+2020|-33.94|151.19|Mascot|NSW
+2021|-33.89|151.23|Moore Park|NSW
+2022|-33.89|151.25|Bondi Junction|NSW
+2023|-33.88|151.26|Bellevue Hill|NSW
+2024|-33.90|151.26|Waverley|NSW
+2025|-33.89|151.24|Woollahra|NSW
+2026|-33.89|151.27|Bondi|NSW
+2027|-33.87|151.24|Darling Point|NSW
+2028|-33.88|151.24|Double Bay|NSW
+2029|-33.87|151.27|Rose Bay|NSW
+2030|-33.86|151.28|Rose Bay North|NSW
+2031|-33.92|151.24|Clovelly|NSW
+2032|-33.93|151.23|Kingsford|NSW
+2033|-33.91|151.22|Kensington|NSW
+2034|-33.93|151.25|South Coogee|NSW
+2035|-33.94|151.23|Maroubra|NSW
+2036|-33.97|151.23|Chifley|NSW
+2037|-33.88|151.18|Forest Lodge|NSW
+2038|-33.88|151.17|Annandale|NSW
+2039|-33.86|151.17|Rozelle|NSW
+2040|-33.88|151.16|Lilyfield|NSW
+2041|-33.86|151.18|Balmain|NSW
+2042|-33.90|151.17|Enmore|NSW
+2043|-33.90|151.19|Erskineville|NSW
+2044|-33.92|151.17|Sydenham|NSW
+2045|-33.88|151.14|Haberfield|NSW
+2046|-33.86|151.13|Wareemba|NSW
+2047|-33.85|151.15|Drummoyne|NSW
+2048|-33.88|151.16|Stanmore|NSW
+2049|-33.89|151.15|Petersham|NSW
+2050|-33.89|151.18|Camperdown|NSW
+2052|-33.84|151.19|Unsw Sydney|NSW
+2055|-33.84|151.21|North Sydney|NSW
+2057|-33.80|151.18|Chatswood|NSW
+2058|-33.84|151.19|Northern Suburbs Mc|NSW
+2059|-33.84|151.21|North Sydney|NSW
+2060|-33.84|151.20|Hmas Waterhen|NSW
+2061|-33.85|151.21|Milsons Point|NSW
+2062|-33.82|151.21|Cammeray|NSW
+2063|-33.81|151.22|Northbridge|NSW
+2064|-33.83|151.20|Artarmon|NSW
+2065|-33.82|151.20|St Leonards|NSW
+2066|-33.82|151.16|Riverview|NSW
+2067|-33.80|151.17|Chatswood|NSW
+2068|-33.80|151.21|Willoughby|NSW
+2069|-33.78|151.20|Castle Cove|NSW
+2070|-33.78|151.17|Lindfield|NSW
+2071|-33.76|151.17|East Killara|NSW
+2072|-33.76|151.15|Gordon|NSW
+2073|-33.75|151.14|West Pymble|NSW
+2074|-33.73|151.13|Warrawee|NSW
+2075|-33.72|151.16|St Ives|NSW
+2076|-33.71|151.11|Wahroonga|NSW
+2077|-33.69|151.10|Hornsby|NSW
+2079|-33.67|151.12|Mount Colah|NSW
+2080|-33.65|151.13|Mount Kuring-Gai|NSW
+2081|-33.61|151.16|Berowra|NSW
+2082|-33.60|151.14|Berowra Heights|NSW
+2083|-33.52|151.20|Mooney Mooney|NSW
+2084|-33.67|151.20|Duffys Forest|NSW
+2085|-33.73|151.22|Belrose|NSW
+2086|-33.75|151.23|Frenchs Forest|NSW
+2087|-33.77|151.21|Killarney Heights|NSW
+2088|-33.83|151.24|Mosman|NSW
+2089|-33.84|151.22|Neutral Bay|NSW
+2090|-33.83|151.23|Cremorne|NSW
+2091|-33.78|151.27|Hmas Penguin|NSW
+2092|-33.79|151.24|Seaforth|NSW
+2093|-33.81|151.26|Clontarf|NSW
+2094|-33.80|151.27|Fairlight|NSW
+2095|-33.80|151.29|Manly|NSW
+2096|-33.78|151.28|Freshwater|NSW
+2097|-33.73|151.29|Collaroy|NSW
+2099|-33.75|151.28|Narraweena|NSW
+2100|-33.76|151.26|Warringah Mall|NSW
+2101|-33.70|151.29|North Narrabeen|NSW
+2102|-33.68|151.29|Warriewood|NSW
+2103|-33.68|151.30|Mona Vale|NSW
+2104|-33.66|151.30|Bayview|NSW
+2105|-33.64|151.29|Scotland Island|NSW
+2106|-33.66|151.32|Newport|NSW
+2107|-33.63|151.32|Careel Bay|NSW
+2108|-33.60|151.30|Currawong Beach|NSW
+2109|-33.77|151.11|Macquarie University|NSW
+2110|-33.83|151.15|Woolwich|NSW
+2111|-33.83|151.13|Boronia Park|NSW
+2112|-33.81|151.11|Ryde|NSW
+2113|-33.79|151.13|Blenheim Road|NSW
+2114|-33.81|151.09|West Ryde|NSW
+2115|-33.81|151.06|Ermington|NSW
+2116|-33.81|151.04|Rydalmere|NSW
+2117|-33.79|151.04|Telopea|NSW
+2118|-33.78|151.04|Carlingford|NSW
+2119|-33.75|151.07|Cheltenham|NSW
+2120|-33.73|151.07|Westleigh|NSW
+2121|-33.77|151.08|North Epping|NSW
+2122|-33.78|151.09|Marsfield|NSW
+2123|-33.82|151.00|Parramatta|NSW
+2124|-33.82|151.00|Parramatta|NSW
+2125|-33.75|151.03|West Pennant Hills|NSW
+2126|-33.74|151.03|Cherrybrook|NSW
+2127|-33.84|151.07|Sydney Olympic Park|NSW
+2128|-33.84|151.04|Silverwater|NSW
+2129|-33.78|151.06|Sydney Markets|NSW
+2130|-33.90|151.14|Summer Hill|NSW
+2131|-33.89|151.13|Ashfield|NSW
+2132|-33.87|151.12|Croydon|NSW
+2133|-33.90|151.10|Enfield South|NSW
+2134|-33.88|151.10|Burwood|NSW
+2135|-33.88|151.08|Strathfield|NSW
+2136|-33.89|151.09|Enfield|NSW
+2137|-33.85|151.11|Mortlake|NSW
+2138|-33.84|151.09|Liberty Grove|NSW
+2139|-33.87|151.10|Concord Repatriation Hospital|NSW
+2140|-33.86|151.08|Homebush|NSW
+2141|-33.87|151.05|Lidcombe|NSW
+2142|-33.83|151.02|Blaxcell|NSW
+2143|-33.89|151.02|Birrong|NSW
+2144|-33.85|151.03|Auburn|NSW
+2145|-33.81|150.97|Wentworthville|NSW
+2146|-33.79|150.96|Toongabbie|NSW
+2147|-33.76|150.94|Seven Hills|NSW
+2148|-33.79|150.90|Blacktown|NSW
+2150|-33.82|151.01|Parramatta|NSW
+2151|-33.79|151.01|North Parramatta|NSW
+2152|-33.78|151.00|Northmead|NSW
+2153|-33.75|150.97|Baulkham Hills|NSW
+2154|-33.73|151.02|Castle Hill|NSW
+2155|-33.70|150.93|Beaumont Hills|NSW
+2156|-33.66|150.98|Kenthurst|NSW
+2157|-33.55|151.02|Forest Glen|NSW
+2158|-33.68|151.03|Round Corner|NSW
+2159|-33.62|151.05|Arcadia|NSW
+2160|-33.84|150.98|Merrylands|NSW
+2161|-33.86|150.97|Yennora|NSW
+2162|-33.88|151.01|Chester Hill|NSW
+2163|-33.89|150.97|Lansdowne|NSW
+2164|-33.84|150.93|Smithfield|NSW
+2165|-33.87|150.95|Fairfield|NSW
+2166|-33.89|150.94|Cabramatta|NSW
+2167|-33.97|150.90|Glenfield|NSW
+2168|-33.92|150.88|Sadleir|NSW
+2170|-33.93|150.92|Liverpool|NSW
+2171|-33.92|150.85|Middleton Grange|NSW
+2172|-33.97|150.98|Pleasure Point|NSW
+2173|-34.00|150.96|Holsworthy|NSW
+2174|-33.96|150.85|Edmondson Park|NSW
+2175|-33.84|150.84|Horsley Park|NSW
+2176|-33.87|150.89|Greenfield Park|NSW
+2177|-33.89|150.88|Bonnyrigg|NSW
+2178|-33.88|150.81|Cecil Park|NSW
+2179|-33.95|150.82|Austral|NSW
+2190|-33.90|151.05|Greenacre|NSW
+2191|-33.91|151.09|Belfield|NSW
+2192|-33.92|151.09|Belmore|NSW
+2193|-33.91|151.12|Ashbury|NSW
+2194|-33.91|151.10|Campsie|NSW
+2195|-33.92|151.07|Lakemba|NSW
+2196|-33.93|151.06|Punchbowl|NSW
+2197|-33.90|151.00|Bass Hill|NSW
+2198|-33.91|150.99|Georges Hall|NSW
+2199|-33.90|151.02|Yagoona|NSW
+2200|-33.92|151.02|Bankstown|NSW
+2203|-33.90|151.14|Dulwich Hill|NSW
+2204|-33.91|151.15|Marrickville|NSW
+2205|-33.93|151.14|Turrella|NSW
+2206|-33.93|151.11|Clemton Park|NSW
+2207|-33.94|151.12|Bardwell Park|NSW
+2208|-33.94|151.11|Kingsway West|NSW
+2209|-33.95|151.07|Beverly Hills|NSW
+2210|-33.97|151.05|Peakhurst|NSW
+2211|-33.96|151.03|Padstow|NSW
+2212|-33.95|151.01|Revesby|NSW
+2213|-33.96|151.00|Panania|NSW
+2214|-33.94|150.98|Milperra|NSW
+2216|-33.95|151.15|Banksia|NSW
+2217|-33.98|151.14|Beverley Park|NSW
+2218|-33.97|151.12|Allawah|NSW
+2219|-33.99|151.14|Sans Souci|NSW
+2220|-33.96|151.10|Hurstville|NSW
+2221|-33.99|151.11|Kyle Bay|NSW
+2222|-33.97|151.09|Penshurst|NSW
+2223|-33.98|151.08|Oatley|NSW
+2224|-34.01|151.10|Sylvania|NSW
+2225|-34.00|151.08|Oyster Bay|NSW
+2226|-34.01|151.06|Jannali|NSW
+2227|-34.04|151.09|Gymea|NSW
+2228|-34.05|151.10|Miranda|NSW
+2229|-34.06|151.12|Dolans Bay|NSW
+2230|-34.06|151.15|Cronulla|NSW
+2231|-34.03|151.16|Kurnell|NSW
+2232|-34.03|151.07|Kirrawee|NSW
+2233|-34.06|151.01|Engadine|NSW
+2234|-34.01|151.01|Menai|NSW
+2250|-33.41|151.29|Somersby|NSW
+2251|-33.48|151.39|Kincumber|NSW
+2252|-33.34|151.38|Central Coast Mc|NSW
+2256|-33.49|151.31|Horsfield Bay|NSW
+2257|-33.52|151.35|Hardys Bay|NSW
+2258|-33.33|151.37|Palmdale|NSW
+2259|-33.22|151.46|Frazer Park|NSW
+2260|-33.43|151.44|Wamberal|NSW
+2261|-33.35|151.47|Bay Village|NSW
+2262|-33.21|151.54|Colongra|NSW
+2263|-33.26|151.54|Toukley|NSW
+2264|-33.11|151.54|Yarrawonga Park|NSW
+2265|-33.07|151.43|Cooranbong|NSW
+2267|-33.07|151.59|Wangi Wangi|NSW
+2278|-32.94|151.56|Killingworth|NSW
+2280|-33.02|151.66|Floraville|NSW
+2281|-33.11|151.63|Pinny Beach|NSW
+2282|-32.97|151.65|Warners Bay|NSW
+2283|-33.03|151.59|Kilaben Bay|NSW
+2284|-32.96|151.62|Teralba|NSW
+2285|-32.93|151.65|Glendale|NSW
+2286|-32.91|151.58|West Wallsend|NSW
+2287|-32.90|151.66|Wallsend|NSW
+2289|-32.95|151.70|Kotara|NSW
+2290|-32.98|151.69|Gateshead|NSW
+2291|-32.94|151.75|Merewether|NSW
+2292|-32.92|151.74|Broadmeadow|NSW
+2293|-32.92|151.76|Maryville|NSW
+2294|-32.91|151.77|Carrington|NSW
+2295|-32.89|151.79|Stockton|NSW
+2296|-32.92|151.75|Islington|NSW
+2297|-32.91|151.75|Tighes Hill|NSW
+2298|-32.90|151.72|Waratah|NSW
+2299|-32.90|151.70|North Lambton|NSW
+2300|-32.93|151.78|The Hill|NSW
+2302|-32.93|151.76|Newcastle West|NSW
+2303|-32.93|151.75|Hamilton|NSW
+2304|-32.89|151.74|Mayfield|NSW
+2305|-32.93|151.70|Kotara East|NSW
+2306|-32.99|151.68|Windale|NSW
+2307|-32.88|151.69|Shortland|NSW
+2308|-32.89|151.71|Callaghan|NSW
+2309|-33.54|151.24|Dangar|NSW
+2310|-32.59|151.90|Hunter Region Mc|NSW
+2311|-32.36|151.53|Allynbrook|NSW
+2312|-32.12|152.36|Nabiac|NSW
+2314|-32.59|151.90|Williamtown Raaf|NSW
+2315|-32.72|152.16|Nelson Bay|NSW
+2316|-32.77|152.09|Anna Bay|NSW
+2317|-32.72|152.08|Soldiers Point|NSW
+2318|-32.77|151.85|Campvale|NSW
+2319|-32.73|152.02|Mallabula|NSW
+2320|-32.71|151.54|Maitland|NSW
+2321|-32.70|151.62|Phoenix Park|NSW
+2322|-32.82|151.65|Beresfield|NSW
+2323|-32.87|151.52|Richmond Vale|NSW
+2324|-32.67|151.87|Twelve Mile Creek|NSW
+2325|-32.88|151.31|Olney|NSW
+2326|-32.80|151.45|Weston|NSW
+2327|-32.82|151.48|Pelaw Main|NSW
+2328|-32.41|150.65|Denman|NSW
+2329|-32.04|150.02|Borambil|NSW
+2330|-32.55|151.15|Mcdougalls Hill|NSW
+2331|-32.69|151.19|Singleton Military Area|NSW
+2333|-32.28|150.79|Bengalla|NSW
+2334|-32.68|151.39|Greta|NSW
+2335|-32.63|151.37|Branxton|NSW
+2336|-32.15|150.94|Rouchel|NSW
+2337|-31.96|150.95|Gundy|NSW
+2338|-31.76|150.96|Scotts Creek|NSW
+2339|-31.74|150.64|Big Jacks Creek|NSW
+2340|-31.13|150.92|Hillvue|NSW
+2341|-31.35|150.65|Werris Creek|NSW
+2342|-31.20|150.65|Currabubula|NSW
+2343|-31.52|150.41|Pine Ridge|NSW
+2344|-31.15|150.78|Winton|NSW
+2345|-30.90|150.87|Attunga|NSW
+2346|-30.73|150.66|Wimborne|NSW
+2347|-30.34|150.61|Barraba|NSW
+2348|-31.19|150.72|New England Mc|NSW
+2350|-30.49|151.76|Argyle|NSW
+2351|-30.85|151.06|University Of New England|NSW
+2352|-31.07|151.10|Kootingal|NSW
+2353|-31.01|151.07|Moonbi|NSW
+2354|-30.98|151.44|Walcha|NSW
+2355|-30.71|151.07|Watsons Creek|NSW
+2356|-30.60|148.98|Gwabegar|NSW
+2357|-31.35|149.38|Ulamambri|NSW
+2358|-30.62|151.49|Rocky River|NSW
+2359|-30.32|151.03|Bakers Creek|NSW
+2360|-29.74|151.12|Inverell|NSW
+2361|-29.21|151.10|Limestone|NSW
+2365|-30.11|151.68|Llangothlin|NSW
+2369|-29.90|151.21|Old Mill|NSW
+2370|-29.73|151.82|Morven|NSW
+2371|-29.38|151.72|Wellington Vale|NSW
+2372|-29.01|152.09|Black Swamp|NSW
+2379|-31.15|149.76|Nombi|NSW
+2380|-30.95|150.23|Gunnedah|NSW
+2381|-31.25|150.26|Curlewis|NSW
+2382|-30.74|150.13|Boggabri|NSW
+2386|-30.09|149.02|Burren Junction|NSW
+2387|-29.74|149.12|Rowena|NSW
+2388|-30.30|149.34|Wee Waa|NSW
+2390|-30.33|149.97|Eulah Creek|NSW
+2395|-31.56|149.54|Ropers Road|NSW
+2396|-30.98|149.00|Baradine|NSW
+2397|-29.85|149.61|Millie|NSW
+2398|-29.74|149.83|Gurley|NSW
+2399|-29.51|150.18|Biniguy|NSW
+2400|-29.45|149.93|Moree|NSW
+2401|-29.75|150.26|Gravesend|NSW
+2402|-29.52|150.57|Warialda|NSW
+2403|-29.62|150.75|Koloona|NSW
+2404|-29.87|150.57|Bingara|NSW
+2405|-28.88|149.61|Boomi|NSW
+2406|-28.93|149.18|Weemelah|NSW
+2408|-29.06|150.51|Yallaroi|NSW
+2409|-28.70|150.46|Boonal|NSW
+2410|-28.81|150.74|Yetman|NSW
+2411|-29.07|150.24|Croppa Creek|NSW
+2415|-32.27|151.89|Weismantels|NSW
+2420|-32.42|151.73|Tabbil Creek|NSW
+2421|-32.54|151.54|Trevallyn|NSW
+2422|-31.96|151.90|Baxters Ridge|NSW
+2423|-32.32|152.27|Yagon|NSW
+2424|-31.82|152.07|Knorrit Forest|NSW
+2425|-32.48|151.96|Booral|NSW
+2426|-31.82|152.57|Moto|NSW
+2427|-31.86|152.71|Harrington|NSW
+2428|-32.28|152.50|Sandbar|NSW
+2429|-31.82|152.30|Marlee|NSW
+2430|-31.93|152.51|Pampoolah|NSW
+2431|-30.90|153.04|South West Rocks|NSW
+2439|-31.64|152.68|Swans Crossing|NSW
+2440|-31.02|152.80|Greenhill|NSW
+2441|-31.08|152.84|Bril Bril|NSW
+2442|-31.14|152.74|Mid North Coast Msc|NSW
+2443|-31.69|152.73|North Brother|NSW
+2444|-31.40|152.85|Riverside|NSW
+2445|-31.58|152.84|Bonny Hills|NSW
+2446|-31.43|152.61|Werrikimbe|NSW
+2447|-30.73|152.88|Congarinni|NSW
+2448|-30.60|153.00|Hyland Park|NSW
+2449|-30.64|152.79|Killiekrankie|NSW
+2450|-30.22|153.04|Coramba|NSW
+2452|-30.36|153.09|Toormina|NSW
+2453|-30.28|152.62|Bostobrick|NSW
+2454|-30.45|152.90|Bellingen|NSW
+2455|-30.50|153.01|Urunga|NSW
+2456|-30.07|153.19|Arrawarra|NSW
+2460|-29.62|152.88|Bookram|NSW
+2462|-29.69|153.11|Tucabia|NSW
+2463|-29.46|153.22|Townsend|NSW
+2464|-29.46|153.34|Wooloweyah|NSW
+2465|-29.42|153.24|Harwood|NSW
+2466|-29.40|153.35|Iluka|NSW
+2469|-28.93|152.69|Mallanganee|NSW
+2470|-28.83|152.95|Woodview|NSW
+2471|-29.01|153.25|West Coraki|NSW
+2472|-29.08|153.34|Esk|NSW
+2473|-29.12|153.43|Bundjalung|NSW
+2474|-28.54|152.96|West Wiangaree|NSW
+2475|-28.55|152.46|Tooloom|NSW
+2476|-28.41|152.51|Muli Muli|NSW
+2477|-28.88|153.44|Lynwood|NSW
+2478|-28.86|153.54|Pimlico|NSW
+2479|-28.71|153.51|Binna Burra|NSW
+2480|-28.77|153.29|Tullera|NSW
+2481|-28.66|153.58|Skinners Shoot|NSW
+2482|-28.55|153.41|Koonyum Range|NSW
+2483|-28.49|153.51|Yelgun|NSW
+2484|-28.35|153.35|Mebbin|NSW
+2485|-28.18|153.52|Tweed Heads|NSW
+2486|-28.23|153.47|Bilambil|NSW
+2487|-28.27|153.55|Cudgen|NSW
+2488|-28.33|153.57|Bogangar|NSW
+2489|-28.39|153.57|Pottsville|NSW
+2490|-28.27|153.46|North Tumbulgum|NSW
+2500|-34.42|150.87|West Wollongong|NSW
+2502|-34.48|150.88|Warrawong|NSW
+2505|-34.49|150.90|Kemblawarra|NSW
+2506|-34.48|150.85|Berkeley|NSW
+2508|-34.22|150.98|Stanwell Tops|NSW
+2515|-34.28|150.95|Coledale|NSW
+2516|-34.33|150.91|Bulli|NSW
+2517|-34.35|150.90|Woonona|NSW
+2518|-34.38|150.91|Corrimal|NSW
+2519|-34.39|150.88|Mount Ousley|NSW
+2520|-34.42|150.89|Wollongong|NSW
+2521|-34.53|150.85|South Coast Mc|NSW
+2522|-34.53|150.85|University Of Wollongong|NSW
+2525|-34.43|150.85|Figtree|NSW
+2526|-34.44|150.82|Cordeaux|NSW
+2527|-34.58|150.75|Tullimbar|NSW
+2528|-34.55|150.86|Warilla|NSW
+2529|-34.58|150.84|Shellharbour|NSW
+2530|-34.50|150.77|Cleveland|NSW
+2533|-34.65|150.85|Bombo|NSW
+2534|-34.74|150.80|Willow Vale|NSW
+2535|-34.76|150.68|Bundewallah|NSW
+2536|-35.71|150.21|Surfside|NSW
+2537|-35.92|150.11|Moruya|NSW
+2538|-35.40|150.36|Morton|NSW
+2539|-35.32|150.44|Narrawallee|NSW
+2540|-35.01|150.62|Boolijah|ACT
+2541|-34.87|150.60|Nowra|NSW
+2545|-36.14|149.95|Cadgee|NSW
+2546|-36.30|150.07|Central Tilba|NSW
+2548|-36.87|149.91|Mirador|NSW
+2549|-36.94|149.87|South Pambula|NSW
+2550|-36.71|149.81|Kingswood|NSW
+2551|-37.21|149.82|Wonboyn|NSW
+2555|-33.88|150.75|Badgerys Creek|NSW
+2556|-33.95|150.74|Bringelly|NSW
+2557|-34.00|150.77|Gledswood Hills|NSW
+2558|-34.03|150.81|Eschol Park|NSW
+2559|-34.05|150.81|Blairmount|NSW
+2560|-34.09|150.81|Macarthur Square|NSW
+2563|-34.10|150.75|Menangle Park|NSW
+2564|-34.00|150.90|Glenquarie|NSW
+2565|-33.98|150.86|Bardia|NSW
+2566|-34.02|150.83|St Andrews|NSW
+2567|-34.04|150.75|Smeaton Grange|NSW
+2568|-34.14|150.73|Menangle|NSW
+2569|-34.19|150.71|Douglas Park|NSW
+2570|-34.06|150.66|Grasmere|NSW
+2571|-34.23|150.55|Couridjah|NSW
+2572|-34.19|150.55|Thirlmere|NSW
+2573|-34.22|150.59|Tahmoor|NSW
+2574|-34.31|150.61|Bargo|NSW
+2575|-34.42|150.45|Mount Lindsey|NSW
+2576|-34.53|150.48|Glenquarry|NSW
+2577|-34.62|150.47|Avoca|NSW
+2578|-34.65|150.30|Bundanoon|NSW
+2579|-34.67|150.10|Wingello|NSW
+2580|-34.68|149.75|Goulburn|NSW
+2581|-34.78|149.27|Gunning|NSW
+2582|-34.89|148.88|Good Hope|NSW
+2583|-34.36|149.35|Binda|NSW
+2584|-34.67|148.64|Binalong|NSW
+2585|-34.59|148.55|Galong|NSW
+2586|-34.27|148.86|Frogmore|NSW
+2587|-34.55|148.32|Murrumburrah|NSW
+2588|-34.52|148.14|Wallendbeen|NSW
+2590|-34.76|147.85|Bethungra|NSW
+2594|-34.24|148.15|Memagong|NSW
+2600|-35.31|149.13|Canberra|ACT
+2601|-35.28|149.12|Canberra|ACT
+2602|-35.25|149.14|Downer|ACT
+2603|-35.32|149.13|Forrest|ACT
+2604|-35.32|149.15|Kingston|ACT
+2605|-35.33|149.10|Hughes|ACT
+2606|-35.35|149.09|Swinger Hill|ACT
+2607|-35.37|149.10|Mawson|ACT
+2608|-35.31|149.19|Civic Square|ACT
+2609|-35.31|149.18|Pialligo|ACT
+2610|-35.26|149.04|Canberra Bc|ACT
+2611|-35.34|149.04|Duffy|ACT
+2612|-35.28|149.14|Braddon|ACT
+2614|-35.25|149.05|Weetangera|ACT
+2615|-35.21|149.03|Kippax|ACT
+2616|-35.22|149.08|Belconnen|ACT
+2617|-35.23|149.09|Lawson|ACT
+2618|-35.11|149.08|Springrange|ACT
+2619|-35.39|149.20|Jerrabomberra|NSW
+2620|-35.39|149.22|Karabar|ACT
+2621|-35.43|149.44|Hoskinstown|NSW
+2622|-35.42|149.84|Bulee|NSW
+2623|-35.59|149.45|Captains Flat|NSW
+2624|-36.41|148.41|Perisher Valley|NSW
+2625|-36.51|148.31|Thredbo|NSW
+2626|-35.86|149.16|Colinton|NSW
+2627|-36.43|148.52|Pilot Wilderness|NSW
+2628|-36.36|148.72|Hill Top|NSW
+2629|-35.94|148.65|Providence Portal|NSW
+2630|-36.21|149.11|Binjura|NSW
+2631|-36.61|149.30|Holts Flat|NSW
+2632|-36.91|149.22|Bombala|NSW
+2633|-36.91|148.92|Tombong|NSW
+2640|-36.05|146.94|North Albury|NSW
+2641|-36.03|146.94|Lavington|NSW
+2642|-35.89|147.20|Jagumba|NSW
+2643|-35.93|146.58|Howlong|NSW
+2644|-35.77|147.41|Wantagong|NSW
+2645|-35.29|146.42|Cullivel|NSW
+2646|-35.81|146.31|Lowesdale|NSW
+2647|-35.92|145.95|Mulwala|NSW
+2648|-33.67|141.98|Ellerslie|NSW
+2649|-35.70|148.18|Laurel Hill|NSW
+2650|-35.12|147.36|Turvey Park|NSW
+2651|-35.15|147.46|Forest Hill|NSW
+2652|-34.87|147.09|Marrar|NSW
+2653|-35.77|148.00|Tumbarumba|NSW
+2655|-35.26|147.00|Tootool|NSW
+2656|-35.28|146.73|Lockhart|NSW
+2658|-35.48|146.92|Munyabla|NSW
+2659|-35.68|146.85|Alma Park|NSW
+2660|-35.66|147.08|Morven|NSW
+2661|-35.15|147.29|Kapooka|NSW
+2663|-34.87|147.63|Junee|NSW
+2665|-34.27|147.01|Beckom|NSW
+2666|-34.42|147.59|Temora|NSW
+2668|-34.16|147.56|Barmedman|NSW
+2669|-33.71|146.64|Kikoira|NSW
+2671|-33.88|147.23|Wyalong|NSW
+2672|-33.28|146.40|Curlew Waters|NSW
+2675|-33.45|145.89|Wallanthery|NSW
+2678|-34.32|147.01|Riverina Mc|NSW
+2680|-34.28|146.04|Griffith|NSW
+2681|-34.12|146.16|Yenda|NSW
+2700|-34.78|146.45|Gillenbah|NSW
+2701|-34.65|147.22|Berry Jerry|NSW
+2702|-34.88|147.02|Ganmain|NSW
+2703|-34.60|146.41|Yanco|NSW
+2705|-34.52|146.34|Wamoon|NSW
+2706|-34.58|145.99|Darlington Point|NSW
+2707|-34.90|145.82|Coleambally|NSW
+2708|-34.67|146.40|Murray Region Mc|NSW
+2710|-35.43|144.96|Stud Park|NSW
+2711|-34.49|144.35|Maude|NSW
+2712|-35.72|145.81|Boomanoomana|NSW
+2713|-35.58|145.45|Myrtle Park|NSW
+2714|-35.74|145.39|Tuppal|NSW
+2715|-34.64|143.56|Balranald|NSW
+2716|-34.98|145.73|Gala Vale|NSW
+2717|-34.09|142.05|Dareton|NSW
+2720|-35.32|148.29|Bogong Peaks Wilderness|NSW
+2721|-34.03|147.70|Bland|NSW
+2722|-35.06|148.11|Gundagai|NSW
+2725|-34.49|147.88|Stockinbingal|NSW
+2726|-34.79|148.31|Jugiong|NSW
+2727|-34.98|148.32|Gobarralong|NSW
+2729|-35.31|148.03|Black Creek|NSW
+2730|-35.56|148.05|Green Hills|NSW
+2731|-35.84|144.61|Bunnaloo|NSW
+2732|-35.48|144.14|Tullakool|NSW
+2733|-35.20|144.12|Dhuragoon|NSW
+2734|-35.15|143.75|Mallan|NSW
+2735|-35.18|143.48|Koraleigh|NSW
+2736|-34.99|143.34|Tooleybuc|NSW
+2737|-34.57|142.75|Euston|NSW
+2738|-34.29|142.28|Monak|NSW
+2739|-34.15|142.17|Mourquong|NSW
+2745|-33.86|150.66|Mulgoa|NSW
+2747|-33.75|150.73|Werrington|NSW
+2748|-33.79|150.73|Orchard Hills|NSW
+2749|-33.70|150.70|Cranebrook|NSW
+2750|-33.76|150.67|Penrith|NSW
+2751|-33.75|150.70|Penrith|NSW
+2752|-33.90|150.61|Warragamba|NSW
+2753|-33.60|150.70|Grose Wold|NSW
+2754|-33.53|150.72|The Slopes|NSW
+2755|-33.60|150.77|Richmond|NSW
+2756|-33.54|150.84|Wilberforce|NSW
+2757|-33.55|150.70|Kurmond|NSW
+2758|-33.51|150.66|The Devils Wilderness|NSW
+2759|-33.80|150.79|Erskine Park|NSW
+2760|-33.76|150.79|St Marys|NSW
+2761|-33.74|150.85|Oakhurst|NSW
+2762|-33.70|150.88|Schofields|NSW
+2763|-33.73|150.90|Acacia Gardens|NSW
+2765|-33.65|150.89|Vineyard|NSW
+2766|-33.78|150.85|Rooty Hill|NSW
+2767|-33.76|150.87|Doonside|NSW
+2768|-33.73|150.93|Parklea|NSW
+2769|-33.71|150.91|The Ponds|NSW
+2770|-33.75|150.81|Mount Druitt|NSW
+2773|-33.77|150.63|Lapstone|NSW
+2774|-33.73|150.61|Blaxland|NSW
+2775|-33.37|150.99|Lower Macdonald|NSW
+2776|-33.69|150.54|Faulconbridge|NSW
+2777|-33.70|150.60|Sun Valley|NSW
+2778|-33.73|150.49|Linden|NSW
+2779|-33.72|150.46|Hazelbrook|NSW
+2780|-33.71|150.31|Katoomba|NSW
+2782|-33.71|150.37|Wentworth Falls|NSW
+2783|-33.72|150.43|Lawson|NSW
+2784|-33.73|150.41|Bullaburra|NSW
+2785|-33.72|150.25|Megalong|NSW
+2786|-33.51|150.28|Bell|NSW
+2787|-33.78|149.88|Kanangra|NSW
+2790|-33.48|150.14|Bowenfels|NSW
+2791|-33.57|149.09|Errowanbang|NSW
+2792|-33.61|148.95|Mandurama|NSW
+2793|-33.85|148.86|Darbys Falls|NSW
+2794|-33.88|148.68|Noonbinna|NSW
+2795|-33.45|149.57|South Bathurst|NSW
+2797|-33.71|149.03|Garland|NSW
+2798|-33.44|149.12|Tallwood|NSW
+2799|-33.53|149.27|Blayney|NSW
+2800|-33.30|149.10|Orange|NSW
+2803|-34.12|148.45|Wirrimah|NSW
+2804|-33.56|148.64|Canowindra|NSW
+2805|-33.58|148.45|Gooloogong|NSW
+2806|-33.43|148.38|Eugowra|NSW
+2807|-34.04|148.55|Koorawatha|NSW
+2808|-34.00|148.93|Wyangala|NSW
+2809|-34.01|148.40|Greenethorpe|NSW
+2810|-33.80|147.94|Piney Range|NSW
+2818|-32.46|148.76|Terrabella|NSW
+2820|-32.61|149.01|Dripstone|NSW
+2821|-32.16|148.28|Narromine|NSW
+2823|-31.96|147.97|Trangie|NSW
+2824|-31.57|147.84|Tenandra|NSW
+2825|-31.76|147.15|Bogan|NSW
+2826|-31.95|147.59|Nevertire|NSW
+2827|-31.67|148.66|Gilgandra|NSW
+2828|-31.25|148.68|Gulargambone|NSW
+2829|-30.86|148.55|Nebea|NSW
+2830|-32.16|148.60|Dubbo|NSW
+2831|-31.45|147.72|Nevertire|NSW
+2832|-30.00|148.29|Walgett|NSW
+2833|-29.52|148.57|Collarenebri|NSW
+2834|-29.26|147.94|Lightning Ridge|NSW
+2835|-31.63|145.42|Cubba|NSW
+2836|-31.19|143.25|Wilcannia|NSW
+2838|-29.15|147.44|Goodooga|NSW
+2839|-29.68|146.89|Talawanta|NSW
+2840|-29.79|145.22|Fords Bridge|NSW
+2842|-31.72|149.14|Yarragrin|NSW
+2843|-31.82|149.71|Coolah|NSW
+2844|-32.05|149.42|Dunedoo|NSW
+2845|-33.41|150.06|Wallerawang|NSW
+2846|-33.13|150.00|Capertee|NSW
+2847|-33.40|149.98|Pipers Flat|NSW
+2848|-32.90|149.96|Charbon|NSW
+2849|-32.71|150.08|Coxs Crown|NSW
+2850|-32.57|149.66|Buckaroo|NSW
+2852|-32.30|149.51|Stubbo|NSW
+2864|-33.33|148.69|Toogong|NSW
+2865|-33.12|148.64|Gumble|NSW
+2866|-33.00|148.91|Larras Lee|NSW
+2867|-32.89|148.70|Loombah|NSW
+2868|-32.74|148.65|North Yeoval|NSW
+2869|-32.73|148.22|Peak Hill|NSW
+2870|-33.17|148.18|Parkes|NSW
+2871|-33.40|147.73|Jemalong|NSW
+2873|-32.31|147.16|Tottenham|NSW
+2874|-32.56|147.44|Tullamore|NSW
+2875|-32.91|147.59|Trundle|NSW
+2876|-33.18|147.91|Gunningbland|NSW
+2877|-33.07|146.73|Kiacatoo|NSW
+2878|-32.94|144.41|Ivanhoe|NSW
+2879|-32.33|142.39|Menindee|NSW
+2880|-31.54|141.85|Fowlers Gap|NSW
+2890|-32.31|148.08|Australian Defence Forces|NSW
+2891|-32.52|148.67|International Mc|NSW
+2900|-35.45|149.10|Tuggeranong|ACT
+2901|-35.43|149.15|Tuggeranong Dc|ACT
+2902|-35.39|149.06|Kambah|ACT
+2903|-35.40|149.09|Wanniassa|ACT
+2904|-35.41|149.11|Gowrie|ACT
+2905|-35.43|149.12|Richardson|ACT
+2906|-35.46|149.10|Conder|ACT
+2911|-35.21|149.12|Crace|ACT
+2912|-35.18|149.14|Gungahlin|ACT
+2913|-35.18|149.11|Ngunnawal|ACT
+2914|-35.16|149.14|Jacka|ACT
+3000|-37.81|144.96|Melbourne|VIC
+3001|-37.81|144.96|Melbourne|VIC
+3002|-37.81|144.98|East Melbourne|VIC
+3003|-37.81|144.95|West Melbourne|VIC
+3004|-37.81|144.96|Melbourne|VIC
+3005|-37.82|144.96|World Trade Centre|VIC
+3006|-37.83|144.95|Southbank|VIC
+3008|-37.82|144.94|Docklands|VIC
+3010|-37.80|144.96|University Of Melbourne|VIC
+3011|-37.80|144.90|Seddon|VIC
+3012|-37.80|144.87|West Footscray|VIC
+3013|-37.82|144.88|Yarraville|VIC
+3015|-37.83|144.88|Spotswood|VIC
+3016|-37.86|144.88|Williamstown|VIC
+3018|-37.86|144.83|Altona|VIC
+3019|-37.79|144.85|Robinson|VIC
+3020|-37.78|144.83|Glengala|VIC
+3021|-37.74|144.79|St Albans|VIC
+3022|-37.78|144.80|Deer Park East|VIC
+3023|-37.75|144.76|Burnside|VIC
+3024|-37.88|144.61|Wyndham Vale|VIC
+3025|-37.83|144.85|Altona Gate|VIC
+3026|-37.81|144.80|Laverton North|VIC
+3027|-37.86|144.74|Williams Landing|VIC
+3028|-37.88|144.77|Altona Meadows|VIC
+3029|-37.84|144.69|Tarneit|VIC
+3030|-37.90|144.68|Werribee|VIC
+3031|-37.79|144.92|Kensington|VIC
+3032|-37.78|144.91|Ascot Vale|VIC
+3033|-37.74|144.87|Keilor East|VIC
+3034|-37.76|144.86|Avondale Heights|VIC
+3036|-37.69|144.81|Keilor|VIC
+3037|-37.70|144.76|Sydenham|VIC
+3038|-37.70|144.79|Taylors Lakes|VIC
+3039|-37.77|144.92|Moonee Ponds|VIC
+3040|-37.75|144.90|Aberfeldie|VIC
+3041|-37.73|144.90|Essendon Fields|VIC
+3042|-37.73|144.88|Niddrie|VIC
+3043|-37.70|144.89|Gowanbrae|VIC
+3044|-37.73|144.94|Pascoe Vale|VIC
+3045|-37.68|144.85|Melbourne Airport|VIC
+3046|-37.71|144.92|Glenroy|VIC
+3047|-37.68|144.93|Broadmeadows|VIC
+3048|-37.65|144.93|Meadow Heights|VIC
+3049|-37.67|144.89|Attwood|VIC
+3050|-37.80|144.96|Royal Melbourne Hospital|VIC
+3051|-37.80|144.95|Hotham Hill|VIC
+3052|-37.77|144.95|Parkville|VIC
+3053|-37.80|144.97|Carlton|VIC
+3054|-37.78|144.96|Carlton North|VIC
+3055|-37.76|144.95|Brunswick South|VIC
+3056|-37.77|144.97|Brunswick|VIC
+3057|-37.77|144.96|Sumner|VIC
+3058|-37.75|144.96|Batman|VIC
+3059|-37.64|144.89|Greenvale|VIC
+3060|-37.71|144.97|Fawkner|VIC
+3061|-37.67|144.96|Campbellfield|VIC
+3062|-37.64|144.95|Somerton|VIC
+3063|-37.58|144.86|Yuroke|VIC
+3064|-37.55|144.93|Mickleham|VIC
+3065|-37.80|144.97|Fitzroy|VIC
+3066|-37.80|144.99|Collingwood|VIC
+3067|-37.81|145.00|Abbotsford|VIC
+3068|-37.78|144.99|Fitzroy North|VIC
+3070|-37.78|145.00|Northcote|VIC
+3071|-37.76|145.00|Thornbury|VIC
+3072|-37.74|145.02|Preston|VIC
+3073|-37.71|145.01|Reservoir|VIC
+3074|-37.68|145.01|Thomastown|VIC
+3075|-37.67|145.01|Lalor|VIC
+3076|-37.64|145.02|Epping|VIC
+3078|-37.78|145.02|Alphington|VIC
+3079|-37.77|145.04|Ivanhoe|VIC
+3081|-37.74|145.05|Heidelberg Rgh|VIC
+3082|-37.66|145.06|Mill Park|VIC
+3083|-37.71|145.05|Kingsbury|VIC
+3084|-37.75|145.07|Rosanna|VIC
+3085|-37.72|145.08|Macleod|VIC
+3086|-37.72|145.08|La Trobe University|VIC
+3087|-37.70|145.08|Watsonia|VIC
+3088|-37.70|145.13|St Helena|VIC
+3089|-37.67|145.15|Diamond Creek|VIC
+3090|-37.67|145.12|Plenty|VIC
+3091|-37.64|145.13|Yarrambat|VIC
+3093|-37.73|145.12|Lower Plenty|VIC
+3094|-37.72|145.12|Montmorency|VIC
+3095|-37.70|145.15|Eltham|VIC
+3096|-37.67|145.18|Wattle Glen|VIC
+3097|-37.69|145.26|Watsons Creek|VIC
+3099|-37.60|145.21|Cottles Bridge|VIC
+3101|-37.81|145.03|Cotham|VIC
+3102|-37.79|145.05|Kew East|VIC
+3103|-37.81|145.08|Balwyn|VIC
+3104|-37.79|145.09|Balwyn North|VIC
+3105|-37.77|145.09|Bulleen|VIC
+3106|-37.76|145.15|Templestowe|VIC
+3107|-37.77|145.11|Templestowe Lower|VIC
+3108|-37.79|145.12|Doncaster|VIC
+3109|-37.78|145.16|Doncaster Heights|VIC
+3110|-37.76|145.24|Nunawading Bc|VIC
+3111|-37.79|145.18|Donvale|VIC
+3113|-37.74|145.21|North Warrandyte|VIC
+3114|-37.78|145.22|Park Orchards|VIC
+3115|-37.77|145.27|Wonga Park|VIC
+3116|-37.75|145.32|Chirnside Park|VIC
+3121|-37.83|145.01|Burnley|VIC
+3122|-37.83|145.04|Hawthorn|VIC
+3123|-37.82|145.05|Auburn|VIC
+3124|-37.82|145.07|Middle Camberwell|VIC
+3125|-37.85|145.12|Burwood|VIC
+3126|-37.82|145.07|Canterbury|VIC
+3127|-37.81|145.10|Surrey Hills|VIC
+3128|-37.83|145.12|Wattle Park|VIC
+3129|-37.80|145.12|Kerrimuir|VIC
+3130|-37.82|145.15|Laburnum|VIC
+3131|-37.83|145.17|Brentford Square|VIC
+3132|-37.82|145.20|Rangeview|VIC
+3133|-37.84|145.20|Vermont|VIC
+3134|-37.78|145.24|Ringwood|VIC
+3135|-37.82|145.25|Bedford Road|VIC
+3136|-37.78|145.28|Croydon|VIC
+3137|-37.82|145.31|Kilsyth|VIC
+3138|-37.78|145.32|Mooroolbark|VIC
+3139|-37.78|145.53|Woori Yallock|VIC
+3140|-37.76|145.35|Lilydale|VIC
+3141|-37.84|144.98|South Yarra|VIC
+3142|-37.84|145.02|Hawksburn|VIC
+3143|-37.85|145.03|Armadale|VIC
+3144|-37.85|145.03|Malvern|VIC
+3145|-37.88|145.05|Darling|VIC
+3146|-37.86|145.07|Tooronga|VIC
+3147|-37.87|145.09|Ashburton|VIC
+3148|-37.88|145.10|Holmesglen|VIC
+3149|-37.88|145.14|Pinewood|VIC
+3150|-37.89|145.17|Brandon Park|VIC
+3151|-37.85|145.15|Burwood East|VIC
+3152|-37.87|145.23|Studfield|VIC
+3153|-37.84|145.27|Bayswater|VIC
+3154|-37.85|145.33|The Basin|VIC
+3155|-37.86|145.28|Boronia|VIC
+3156|-37.91|145.28|Mountain Gate|VIC
+3158|-37.91|145.33|Upwey|VIC
+3159|-37.92|145.39|Selby|VIC
+3160|-37.92|145.35|Belgrave|VIC
+3161|-37.87|145.02|Caulfield Junction|VIC
+3162|-37.89|145.03|Hopetoun Gardens|VIC
+3163|-37.89|145.06|Carnegie|VIC
+3164|-37.98|145.20|Dandenong South|VIC
+3165|-37.92|145.07|Coatesville|VIC
+3166|-37.90|145.10|Oakleigh|VIC
+3167|-37.92|145.08|Oakleigh South|VIC
+3168|-37.91|145.13|Notting Hill|VIC
+3169|-37.94|145.12|Clayton South|VIC
+3170|-37.92|145.19|Mulgrave|VIC
+3171|-37.95|145.16|Springvale|VIC
+3172|-37.98|145.14|Dingley Village|VIC
+3173|-38.00|145.17|Keysborough|VIC
+3174|-37.96|145.18|Noble Park|VIC
+3175|-37.98|145.21|Dandenong|VIC
+3176|-37.96|145.19|Scoresby Bc|VIC
+3177|-37.99|145.24|Eumemmerring|VIC
+3178|-37.92|145.25|Rowville|VIC
+3179|-37.89|145.23|Scoresby|VIC
+3180|-37.89|145.25|Knoxfield|VIC
+3181|-37.85|144.99|Prahran|VIC
+3182|-37.86|144.98|St Kilda|VIC
+3183|-37.87|145.00|Balaclava|VIC
+3184|-37.88|144.99|Brighton Road|VIC
+3185|-37.89|145.01|Elsternwick|VIC
+3186|-37.91|145.01|Brighton|VIC
+3187|-37.94|145.02|North Road|VIC
+3188|-37.94|145.02|Hampton|VIC
+3189|-37.94|145.05|Moorabbin|VIC
+3190|-37.95|145.03|Highett|VIC
+3191|-37.95|145.01|Sandringham|VIC
+3192|-37.96|145.06|Cheltenham|VIC
+3193|-37.97|145.03|Black Rock|VIC
+3194|-37.98|145.07|Mentone|VIC
+3195|-38.01|145.11|Aspendale|VIC
+3196|-38.05|145.12|Chelsea|VIC
+3197|-38.07|145.14|Patterson Lakes|VIC
+3198|-38.11|145.14|Belvedere Park|VIC
+3199|-38.14|145.14|Frankston|VIC
+3200|-38.12|145.16|Frankston North|VIC
+3201|-38.07|145.18|Carrum Downs|VIC
+3202|-37.96|145.08|Heatherton|VIC
+3204|-37.92|145.04|Bentleigh|VIC
+3205|-37.83|144.96|South Melbourne|VIC
+3206|-37.85|144.96|Albert Park|VIC
+3207|-37.84|144.93|Port Melbourne|VIC
+3211|-37.96|144.50|Little River|VIC
+3212|-38.02|144.44|Avalon|VIC
+3213|-38.06|144.29|Moorabool|VIC
+3214|-38.09|144.36|Norlane|VIC
+3215|-38.12|144.35|North Geelong|VIC
+3216|-38.20|144.32|Grovedale|VIC
+3217|-38.22|144.33|Mount Duneed|VIC
+3218|-38.14|144.32|Fyansford|VIC
+3219|-38.17|144.38|Whittington|VIC
+3220|-38.15|144.35|Bareena|VIC
+3221|-38.15|144.26|Ceres|VIC
+3222|-38.19|144.57|Drysdale|VIC
+3223|-38.14|144.68|Indented Head|VIC
+3224|-38.17|144.44|Moolap|VIC
+3225|-38.26|144.66|Queenscliff|VIC
+3226|-38.26|144.53|Ocean Grove|VIC
+3227|-38.27|144.44|Connewarre|VIC
+3228|-38.34|144.28|Jan Juc|VIC
+3230|-38.41|144.18|Anglesea|VIC
+3231|-38.47|144.06|Moggs Creek|VIC
+3232|-38.54|143.98|Lorne|VIC
+3233|-38.74|143.69|Skenes Creek|VIC
+3234|-38.67|143.85|Kennett River|VIC
+3235|-38.42|143.90|Deans Marsh|VIC
+3236|-38.57|143.73|Mount Sabine|VIC
+3237|-38.68|143.47|Wyelangta|VIC
+3238|-38.75|143.43|Glenaire|VIC
+3239|-38.58|143.34|Carlisle River|VIC
+3240|-38.26|144.15|Moriac|VIC
+3241|-38.31|143.99|Winchelsea|VIC
+3242|-38.33|143.79|Birregurra|VIC
+3243|-38.42|143.76|Gerangamete|VIC
+3249|-38.35|143.53|Larpent|VIC
+3250|-38.34|143.58|Colac|VIC
+3251|-38.15|143.64|Beeac|VIC
+3254|-38.29|143.52|Cororooke|VIC
+3260|-38.27|143.22|Koallah|VIC
+3264|-38.23|142.81|Terang|VIC
+3265|-38.22|142.86|Noorat|VIC
+3266|-38.36|143.07|Jancourt|VIC
+3267|-38.46|143.09|Scotts Creek|VIC
+3268|-38.50|142.88|Nirranda|VIC
+3269|-38.62|143.05|Waarre|VIC
+3270|-38.60|142.91|Peterborough|VIC
+3271|-37.89|143.02|Dundonnell|VIC
+3272|-37.94|142.80|Mortlake|VIC
+3273|-37.99|142.68|Hexham|VIC
+3274|-37.95|142.53|Caramut|VIC
+3275|-38.29|142.47|Mailer Flat|VIC
+3276|-38.11|142.45|Minjah|VIC
+3277|-38.41|142.69|Naringal|VIC
+3278|-38.29|142.59|Purnim|VIC
+3279|-38.26|142.57|Wangoom|VIC
+3280|-38.35|142.48|Dennington|VIC
+3281|-38.29|142.51|Woodford|VIC
+3282|-38.32|142.40|Koroit|VIC
+3283|-38.29|142.33|Crossley|VIC
+3284|-38.29|142.17|Port Fairy|VIC
+3285|-38.26|142.01|St Helens|VIC
+3286|-37.98|141.94|Knebsworth|VIC
+3287|-38.04|142.32|Hawkesdale|VIC
+3289|-37.93|142.19|Gerrigerrup|VIC
+3292|-38.04|141.01|Nelson|VIC
+3293|-37.75|142.55|Nareeb|VIC
+3294|-37.60|142.31|Dunkeld|VIC
+3300|-37.80|141.99|Hamilton|VIC
+3301|-37.75|142.07|Tarrington|VIC
+3302|-37.85|141.71|Grassdale|VIC
+3303|-37.95|141.81|Wallacedale|VIC
+3304|-38.01|141.51|Lyons|VIC
+3305|-38.29|141.58|Portland|VIC
+3309|-37.80|141.53|Digby|VIC
+3310|-37.73|141.59|Tahara West|VIC
+3311|-37.57|141.35|Corndale|VIC
+3312|-37.49|141.34|Nangeela|VIC
+3314|-37.41|142.14|Mooralla|VIC
+3315|-37.52|141.67|Konongwootong|VIC
+3317|-37.20|141.65|Harrow|VIC
+3318|-37.04|141.38|Edenhope|VIC
+3319|-36.85|141.09|Benayeo|VIC
+3321|-38.09|143.87|Hesse|VIC
+3322|-38.03|143.64|Cressy|VIC
+3323|-38.02|143.50|Foxhow|VIC
+3324|-37.88|143.34|Mingay|VIC
+3325|-37.91|143.20|Derrinallum|VIC
+3328|-38.02|144.05|Teesdale|VIC
+3329|-38.01|143.82|Barunah Park|VIC
+3330|-37.91|143.72|Rokewood|VIC
+3331|-38.00|144.18|Russells Bridge|VIC
+3332|-37.96|144.13|Lethbridge|VIC
+3333|-37.88|144.02|Meredith|VIC
+3334|-37.76|144.04|Elaine|VIC
+3335|-37.71|144.67|Rockbank|VIC
+3337|-37.67|144.58|Kurunjang|VIC
+3338|-37.72|144.55|Exford|VIC
+3340|-37.70|144.43|Maddingley|VIC
+3341|-37.57|144.34|Korobeit|VIC
+3342|-37.65|144.21|Fiskville|VIC
+3345|-37.58|144.11|Gordon|VIC
+3350|-37.56|143.87|Bakery Hill|VIC
+3351|-37.68|143.63|Newtown|VIC
+3352|-37.53|143.85|Invermay|VIC
+3353|-37.57|143.85|Ballarat|VIC
+3354|-37.58|143.81|Bakery Hill|VIC
+3355|-37.53|143.82|Wendouree|VIC
+3356|-37.59|143.83|Sebastopol|VIC
+3357|-37.64|143.92|Buninyong|VIC
+3360|-37.72|143.51|Mannibadar|VIC
+3361|-37.74|143.36|Bradvale|VIC
+3363|-37.37|143.85|Creswick|VIC
+3364|-37.38|143.95|Kingston|VIC
+3370|-37.23|143.85|Glengower|VIC
+3371|-37.20|143.67|Caralulup|VIC
+3373|-37.49|143.38|Lake Goldsmith|VIC
+3374|-37.18|142.81|Great Western|VIC
+3375|-37.38|143.16|Buangor|VIC
+3377|-37.26|142.93|Ararat|VIC
+3378|-37.53|143.05|Tatyoon|VIC
+3379|-37.58|142.65|Stavely|VIC
+3380|-37.06|142.78|Stawell|VIC
+3381|-37.10|142.63|Mokepilly|VIC
+3384|-37.00|143.09|Landsborough|VIC
+3385|-36.90|142.59|Glenorchy|VIC
+3387|-36.80|142.88|Wallaloo|VIC
+3388|-36.61|142.74|Rupanyup|VIC
+3390|-36.54|142.45|Murtoa|VIC
+3391|-36.07|142.42|Brim|VIC
+3392|-36.35|142.60|Sheep Hills|VIC
+3393|-36.21|142.40|Warracknabeal|VIC
+3395|-35.93|142.42|Beulah|VIC
+3396|-35.73|142.36|Hopetoun|VIC
+3400|-36.72|142.20|Horsham|VIC
+3401|-36.78|142.19|Mckenzie Creek|VIC
+3402|-36.71|142.20|Horsham|VIC
+3407|-37.32|141.83|Englefield|VIC
+3409|-36.82|141.83|Tooan|VIC
+3412|-36.72|141.48|Goroke|VIC
+3413|-36.73|141.27|Peronne|VIC
+3414|-36.28|142.03|Antwerp|VIC
+3415|-36.37|141.36|Miram|VIC
+3418|-36.29|141.66|Nhill|VIC
+3419|-36.37|141.24|Kaniva|VIC
+3420|-36.37|141.09|Lillimur|VIC
+3423|-36.14|141.99|Jeparit|VIC
+3424|-35.82|142.06|Rainbow|VIC
+3427|-37.64|144.74|Diggers Rest|VIC
+3428|-37.63|144.80|Bulla|VIC
+3429|-37.57|144.76|Sunbury|VIC
+3430|-37.48|144.78|Clarkefield|VIC
+3431|-37.46|144.68|Riddells Creek|VIC
+3432|-37.43|144.77|Bolinda|VIC
+3433|-37.40|144.77|Monegeetta|VIC
+3434|-37.37|144.70|Kerrie|VIC
+3435|-37.23|144.75|Lancefield|VIC
+3437|-37.53|144.63|Gisborne|VIC
+3438|-37.46|144.60|New Gisborne|VIC
+3440|-37.43|144.56|Macedon|VIC
+3441|-37.40|144.59|Mount Macedon|VIC
+3442|-37.31|144.53|Cadello|VIC
+3444|-37.18|144.48|Edgecombe|VIC
+3446|-37.19|144.34|Drummond North|VIC
+3447|-37.17|144.34|Taradale|VIC
+3448|-37.10|144.35|Elphinstone|VIC
+3450|-37.06|144.23|Moonlight Flat|VIC
+3451|-37.11|144.22|Campbells Creek|VIC
+3453|-36.94|144.24|Ravenswood|VIC
+3458|-37.42|144.31|Newbury|VIC
+3460|-37.33|144.12|Basalt|VIC
+3461|-37.31|144.14|Hepburn|VIC
+3462|-37.11|144.06|Newstead|VIC
+3463|-36.94|144.00|Eastville|VIC
+3464|-36.99|143.89|Carisbrook|VIC
+3465|-37.04|143.71|Maryborough|VIC
+3467|-37.09|143.47|Avoca|VIC
+3468|-37.23|143.39|Amphitheatre|VIC
+3469|-37.14|143.28|Nowhere Creek|VIC
+3472|-36.88|143.68|Mount Hooghly|VIC
+3475|-36.74|143.53|Emu|VIC
+3477|-36.65|143.21|York Plains|VIC
+3478|-36.88|143.31|Redbank|VIC
+3480|-36.37|142.90|Laen|VIC
+3482|-36.15|142.85|Watchem|VIC
+3483|-35.93|142.85|Karyrie|VIC
+3485|-35.70|142.75|Willangie|VIC
+3487|-35.59|142.59|Lascelles|VIC
+3488|-35.44|142.45|Turriff|VIC
+3489|-35.28|142.49|Tempy|VIC
+3490|-35.17|141.77|Torrita|VIC
+3491|-35.38|142.13|Patchewollock|VIC
+3494|-34.47|142.33|Nangiloc|VIC
+3496|-34.31|141.58|Cullulleraine|VIC
+3498|-34.24|142.17|Irymple|VIC
+3500|-34.20|142.15|Mildura|NSW
+3501|-34.42|142.21|Mildura South|VIC
+3502|-34.19|142.16|Mildura|VIC
+3505|-34.19|142.03|Merbein|VIC
+3506|-35.22|141.37|Cowangie|VIC
+3507|-35.13|142.03|Walpeup|VIC
+3509|-35.17|141.75|Underbool|VIC
+3512|-35.24|141.10|Carina|VIC
+3515|-36.73|144.05|Marong|VIC
+3516|-36.61|144.00|Derby|VIC
+3517|-36.51|143.86|Powlett Plains|VIC
+3518|-36.41|143.61|Wedderburn|VIC
+3520|-36.36|143.75|Korong Vale|VIC
+3521|-37.12|144.86|Pyalong|VIC
+3522|-37.06|144.75|Tooborac|VIC
+3523|-36.86|144.72|Ladys Pass|VIC
+3525|-36.26|143.44|Barrakee|VIC
+3527|-36.07|143.34|Bunguluke|VIC
+3529|-35.85|143.22|Kalpienung|VIC
+3530|-35.73|143.12|Culgoa|VIC
+3531|-35.60|142.97|Boigbeat|VIC
+3533|-35.36|142.74|Bimbourie|VIC
+3537|-36.01|143.73|Minmindie|VIC
+3540|-35.85|143.52|Quambatook|VIC
+3542|-35.74|143.29|Cokum|VIC
+3544|-35.48|143.20|Chinangin|VIC
+3546|-35.11|142.92|Cocamba|VIC
+3549|-34.66|142.77|Robinvale|VIC
+3550|-36.76|144.29|Tysons Reef|VIC
+3551|-36.76|144.32|Junortoun|VIC
+3552|-36.76|144.28|Bendigo|VIC
+3554|-36.73|144.30|Bendigo Dc|VIC
+3555|-36.80|144.24|Kangaroo Flat|VIC
+3556|-36.70|144.24|Sailors Gully|VIC
+3557|-36.67|144.51|Barnadown|VIC
+3558|-36.47|144.61|Elmore|VIC
+3559|-36.54|144.80|Burramboot|VIC
+3561|-36.34|144.69|Fairy Dell|VIC
+3562|-36.02|144.53|Torrumbarry|VIC
+3563|-36.27|144.53|Lockington|VIC
+3564|-36.13|144.68|Echuca|VIC
+3565|-36.19|144.54|Kotta|VIC
+3566|-35.95|144.37|Gunbower|VIC
+3567|-35.91|144.23|Horfield|VIC
+3568|-35.85|144.17|Mcmillans|VIC
+3570|-36.47|144.25|Kamarooka|VIC
+3571|-36.39|144.22|Dingee|VIC
+3572|-36.30|144.34|Piavella|VIC
+3573|-36.21|144.29|Mitiamo|VIC
+3575|-36.07|144.11|Pyramid Hill|VIC
+3576|-36.13|143.93|Durham Ox|VIC
+3579|-35.74|143.87|Wandella|VIC
+3580|-35.64|144.12|Koondrook|VIC
+3581|-35.60|143.82|Lake Charm|VIC
+3583|-35.50|143.67|Tresco|VIC
+3584|-35.47|143.64|Tresco West|VIC
+3585|-35.36|143.43|Swan Hill|VIC
+3586|-35.29|143.53|Murrawee|VIC
+3588|-35.29|143.46|Woorinen South|VIC
+3589|-35.26|143.45|Woorinen|VIC
+3590|-35.23|143.48|Beverford|VIC
+3591|-35.21|143.39|Vinifera|VIC
+3594|-35.17|143.38|Nyah|VIC
+3595|-35.19|143.35|Nyah West|VIC
+3596|-35.11|143.32|Miralie|VIC
+3597|-34.86|143.24|Narrung|VIC
+3599|-34.72|143.14|Boundary Bend|VIC
+3607|-36.84|145.16|Tabilk|VIC
+3608|-36.78|145.10|Bailieston|VIC
+3610|-36.61|145.24|Murchison|VIC
+3612|-36.59|145.02|Rushworth|VIC
+3614|-36.49|145.30|Toolamba|VIC
+3616|-36.44|145.16|Harston|VIC
+3617|-36.41|145.17|Byrneside|VIC
+3618|-36.37|145.14|Merrigum|VIC
+3619|-36.31|145.05|Kyabram|VIC
+3620|-36.27|145.08|Wyuna|VIC
+3621|-36.23|144.98|Koyuga South|VIC
+3622|-36.24|144.83|Koyuga|VIC
+3623|-36.45|144.99|Stanhope|VIC
+3624|-36.40|144.97|Girgarre|VIC
+3629|-36.33|145.30|Mooroopna|VIC
+3630|-36.47|145.59|Branditt|VIC
+3631|-36.41|145.47|Shepparton East|VIC
+3632|-36.38|145.40|Shepparton|VIC
+3633|-36.30|145.45|Congupna|VIC
+3634|-36.24|145.50|Invergordon South|VIC
+3635|-36.16|145.35|Mundoona|VIC
+3636|-36.12|145.53|Invergordon|VIC
+3637|-36.00|145.31|Waaia|VIC
+3638|-36.06|145.20|Nathalia|VIC
+3639|-36.01|145.02|Barmah|VIC
+3640|-36.00|145.47|Katunga|VIC
+3641|-35.88|145.47|Ulupna|VIC
+3643|-35.92|145.64|Cobram|VIC
+3644|-35.92|145.65|Cobram|NSW
+3646|-36.29|145.69|Yabba South|VIC
+3647|-36.39|145.70|Dookie College|VIC
+3649|-36.05|145.72|Katamatite|VIC
+3658|-37.25|145.09|Sunday Creek|VIC
+3659|-37.10|145.10|Tallarook|VIC
+3660|-37.05|145.23|Whiteheads Creek|VIC
+3661|-37.03|145.14|Seymour|VIC
+3662|-36.98|145.04|Puckapunyal|VIC
+3663|-36.96|145.16|Mangalore|VIC
+3664|-36.93|145.32|Avenel|VIC
+3665|-36.83|145.37|Locksley|VIC
+3666|-36.78|145.54|Euroa|VIC
+3669|-36.56|145.74|Earlston|VIC
+3670|-36.62|145.87|Baddaginnie|VIC
+3671|-36.55|145.98|Benalla|VIC
+3672|-36.55|145.98|Benalla|VIC
+3673|-36.66|146.06|Moorngag|VIC
+3675|-36.49|146.18|Glenrowan|VIC
+3676|-36.36|146.32|Wangaratta|VIC
+3677|-36.36|146.31|Yarrunga|VIC
+3678|-36.43|146.39|Wabonga|VIC
+3682|-36.17|146.42|Lilliput|VIC
+3683|-36.14|146.57|Chiltern|VIC
+3685|-36.05|146.49|Great Southern|VIC
+3687|-36.01|146.40|Wahgunyah|VIC
+3688|-36.14|146.71|Barnawartha|VIC
+3689|-36.12|146.89|Wodonga|VIC
+3690|-36.12|146.85|West Wodonga|VIC
+3691|-36.25|147.04|Tangambalanga|NSW
+3694|-36.15|146.92|Bandiana Milpo|VIC
+3695|-36.28|147.11|Red Bluff|VIC
+3697|-36.69|147.15|Tawonga|VIC
+3698|-36.73|147.15|Tawonga South|VIC
+3699|-36.80|147.22|Nelse|VIC
+3700|-36.18|147.26|Georges Creek|VIC
+3701|-36.31|147.32|Tallangatta South|VIC
+3704|-36.15|147.49|Koetong|VIC
+3705|-36.24|147.75|Nariel Valley|VIC
+3707|-36.22|147.98|Towong|NSW
+3708|-36.05|147.92|Tintaldra|VIC
+3709|-35.99|147.66|Mount Alfred|VIC
+3711|-37.43|145.71|Buxton|VIC
+3712|-37.28|145.82|Thornton|VIC
+3713|-37.20|145.90|Taylor Bay|VIC
+3714|-37.20|145.70|Alexandra|VIC
+3715|-36.97|145.80|Ancona|VIC
+3717|-37.24|145.42|Yea|VIC
+3718|-37.16|145.53|Molesworth|VIC
+3719|-37.03|145.61|Gobur|VIC
+3720|-37.03|145.87|Bonnie Doon|VIC
+3722|-37.06|146.19|Barwite|VIC
+3723|-37.18|146.17|Delatite|VIC
+3724|-37.05|146.09|Mansfield|VIC
+3725|-36.41|145.83|Stewarton|VIC
+3726|-36.34|146.03|Bungeet|VIC
+3727|-36.26|145.97|Lake Rowan|VIC
+3728|-36.15|145.95|Wilby|VIC
+3730|-36.05|146.02|Yarrawonga|VIC
+3732|-36.65|146.35|Moyhu|VIC
+3733|-36.76|146.41|Whitfield|VIC
+3735|-36.52|146.61|Whorouly|VIC
+3736|-36.56|146.72|Myrtleford|VIC
+3737|-36.61|146.72|Wonnangatta|VIC
+3738|-36.60|146.78|Ovens|VIC
+3739|-36.65|146.85|Eurobin|VIC
+3740|-36.76|146.88|Buckland|VIC
+3741|-36.82|147.06|Smoko|VIC
+3744|-36.78|146.98|Wandiligong|VIC
+3746|-36.31|146.52|Eldorado|VIC
+3747|-36.41|146.69|Baarmutha|VIC
+3749|-36.37|146.86|Yackandandah|VIC
+3750|-37.61|145.02|Wollert|VIC
+3751|-37.54|145.05|Woodstock|VIC
+3752|-37.64|145.09|South Morang|VIC
+3753|-37.48|144.95|Beveridge|VIC
+3754|-37.60|145.12|Mernda|VIC
+3755|-37.56|145.16|Yan Yean|VIC
+3756|-37.41|144.89|Darraweit Guim|VIC
+3757|-37.50|145.20|Humevale|VIC
+3758|-37.36|145.03|Wandong|VIC
+3759|-37.64|145.24|Panton Hill|VIC
+3760|-37.62|145.29|Smiths Gully|VIC
+3761|-37.59|145.28|St Andrews|VIC
+3762|-37.35|144.95|Bylands|VIC
+3763|-37.53|145.35|Kinglake|VIC
+3764|-37.25|144.92|Moranding|VIC
+3765|-37.81|145.34|Montrose|VIC
+3766|-37.82|145.37|Kalorama|VIC
+3767|-37.84|145.36|Mount Dandenong|VIC
+3770|-37.72|145.39|Coldstream|VIC
+3775|-37.65|145.38|Yarra Glen|VIC
+3777|-37.62|145.50|Chum Creek|VIC
+3778|-37.57|145.65|Fernshaw|VIC
+3779|-37.53|145.82|Marysville|VIC
+3781|-37.94|145.51|Cockatoo|VIC
+3782|-37.90|145.47|Emerald|VIC
+3783|-37.95|145.55|Gembrook|VIC
+3785|-37.89|145.33|Tremont|VIC
+3786|-37.88|145.34|Ferny Creek|VIC
+3787|-37.87|145.35|Sassafras|VIC
+3788|-37.86|145.37|Olinda|VIC
+3789|-37.88|145.36|Sherbrooke|VIC
+3791|-37.89|145.39|Kallista|VIC
+3792|-37.89|145.40|The Patch|VIC
+3793|-37.87|145.41|Monbulk|VIC
+3795|-37.83|145.43|Silvan|VIC
+3796|-37.79|145.38|Mount Evelyn|VIC
+3797|-37.85|145.69|Three Bridges|VIC
+3799|-37.75|145.75|Big Pats Creek|VIC
+3800|-37.91|145.13|Monash University|VIC
+3802|-37.98|145.26|Endeavour Hills|VIC
+3803|-38.01|145.27|Hallam|VIC
+3804|-37.98|145.33|Narre Warren East|VIC
+3805|-38.03|145.31|Fountain Gate|VIC
+3806|-38.02|145.35|Berwick|VIC
+3807|-38.03|145.38|Guys Hill|VIC
+3808|-37.99|145.44|Dewhurst|VIC
+3809|-38.08|145.41|Officer|VIC
+3810|-38.10|145.49|Pakenham|VIC
+3812|-38.03|145.57|Nar Nar Goon|VIC
+3813|-38.06|145.62|Tynong|VIC
+3814|-38.11|145.67|Garfield|VIC
+3815|-38.08|145.72|Bunyip|VIC
+3816|-38.10|145.78|Longwarry|VIC
+3818|-38.16|145.85|Drouin|VIC
+3820|-38.16|145.96|Warragul|VIC
+3821|-38.17|145.94|Neerim North|VIC
+3822|-38.23|146.00|Cloverlea|VIC
+3823|-38.24|146.06|Yarragon|VIC
+3824|-38.25|146.16|Trafalgar|VIC
+3825|-38.05|146.29|Thalloo|VIC
+3831|-37.97|145.96|Neerim|VIC
+3832|-37.92|145.96|Neerim Junction|VIC
+3833|-37.87|146.10|Toorongo|VIC
+3835|-38.33|146.19|Thorpdale|VIC
+3840|-38.30|146.42|Hazelwood|VIC
+3841|-38.25|146.63|Gippsland Mc|VIC
+3842|-38.31|146.42|Churchill|VIC
+3844|-38.32|146.61|Callignee|VIC
+3847|-38.25|146.78|Willung|VIC
+3850|-38.11|147.06|Guthridge|VIC
+3851|-38.17|147.15|Lake Wellington|VIC
+3852|-38.10|147.13|Sale East Raaf|VIC
+3853|-38.11|147.07|Sale|VIC
+3854|-38.12|146.56|Glengarry|VIC
+3856|-38.06|146.65|Toongabbie|VIC
+3857|-38.02|146.69|Cowwarr|VIC
+3858|-37.93|146.74|Howitt Plains|VIC
+3859|-37.92|146.86|Tinamba|VIC
+3860|-37.89|146.97|Moroka|VIC
+3862|-37.71|147.20|Cobbannah|VIC
+3864|-37.81|147.32|Glenaladale|VIC
+3865|-37.80|147.46|Lindenow|VIC
+3869|-38.36|146.36|Yinnar|VIC
+3870|-38.42|146.30|Johnstones Hill|VIC
+3871|-38.39|146.18|Baromi|VIC
+3873|-38.31|146.70|Gormandale|VIC
+3874|-38.53|146.88|Woodside|VIC
+3875|-37.77|147.56|Ellaswood|VIC
+3878|-37.90|147.69|Eagle Point|VIC
+3880|-37.93|147.73|Raymond Island|VIC
+3882|-37.80|147.75|Nicholson|VIC
+3885|-37.41|148.17|Murrindal|VIC
+3886|-37.74|148.45|Newmerella|VIC
+3887|-37.72|148.13|Wairewa|VIC
+3888|-37.69|148.52|Orbost|VIC
+3889|-37.65|148.89|Bellbird Creek|VIC
+3890|-37.49|149.15|Noorinbee|VIC
+3891|-37.44|149.63|Maramingo Creek|VIC
+3892|-37.55|149.75|Mallacoota|VIC
+3893|-37.50|147.84|Tambo Crossing|VIC
+3895|-37.34|147.84|Ensay|VIC
+3896|-37.22|147.71|Nunniong|VIC
+3898|-37.01|147.50|Bundara|VIC
+3900|-36.91|147.87|Benambra|VIC
+3902|-37.80|147.83|Bumberrah|VIC
+3903|-37.81|147.86|Swan Reach|VIC
+3904|-37.88|147.84|Metung|VIC
+3909|-37.87|147.98|Lakes Entrance|VIC
+3910|-38.15|145.20|Langwarrin|VIC
+3911|-38.19|145.19|Langwarrin South|VIC
+3912|-38.21|145.21|Pearcedale|VIC
+3913|-38.26|145.18|Tyabb|VIC
+3915|-38.30|145.15|Tuerong|VIC
+3916|-38.42|145.07|Point Leo|VIC
+3918|-38.34|145.17|Bittern|VIC
+3919|-38.35|145.20|Crib Point|VIC
+3920|-38.37|145.21|Hmas Cerberus|VIC
+3921|-38.39|145.33|French Island|VIC
+3922|-38.50|145.26|Smiths Beach|VIC
+3923|-38.47|145.30|Rhyll|VIC
+3925|-38.52|145.35|Newhaven|VIC
+3926|-38.38|145.11|Balnarring|VIC
+3927|-38.39|145.17|Somers|VIC
+3928|-38.40|144.97|Main Ridge|VIC
+3929|-38.47|145.01|Flinders|VIC
+3930|-38.19|145.09|Mount Eliza|VIC
+3931|-38.23|145.05|Mornington|VIC
+3933|-38.25|145.12|Moorooduc|VIC
+3934|-38.27|145.03|Mount Martha|VIC
+3936|-38.34|144.97|Dromana|VIC
+3937|-38.38|145.02|Red Hill|VIC
+3938|-38.36|144.93|Mccrae|VIC
+3939|-38.41|144.90|Boneo|VIC
+3940|-38.37|144.88|Rosebud West|VIC
+3941|-38.38|144.83|Tootgarook|VIC
+3942|-38.37|144.77|Blairgowrie|VIC
+3943|-38.33|144.74|Sorrento|VIC
+3944|-38.33|144.72|Portsea|VIC
+3945|-38.40|145.70|Jeetho|VIC
+3946|-38.43|145.74|Bena|VIC
+3950|-38.44|145.85|Korumburra|VIC
+3951|-38.45|145.82|Jumbunna|VIC
+3953|-38.42|145.99|Mount Eccles|VIC
+3954|-38.55|145.95|Koonwarra|VIC
+3956|-38.68|146.00|Middle Tarwin|VIC
+3957|-38.59|146.08|Stony Creek|VIC
+3958|-38.66|146.03|Buffalo|VIC
+3959|-38.81|146.09|Sandy Point|VIC
+3960|-38.60|146.25|Wonga|VIC
+3962|-38.59|146.39|Woorarra East|VIC
+3964|-38.68|146.28|Port Franklin|VIC
+3965|-38.70|146.46|Port Welshpool|VIC
+3966|-38.63|146.44|Binginwarri|VIC
+3967|-38.65|146.55|Hedley|VIC
+3971|-38.56|146.64|Yarram|VIC
+3975|-38.06|145.24|Lynbrook|VIC
+3976|-38.04|145.27|Hampton Park|VIC
+3977|-38.12|145.29|Junction Village|VIC
+3978|-38.13|145.34|Clyde|VIC
+3979|-38.45|145.61|Kernot|VIC
+3980|-38.21|145.34|Blind Bight|VIC
+3981|-38.19|145.58|Bayles|VIC
+3984|-38.38|145.53|Pioneer Bay|VIC
+3987|-38.27|145.74|Nyora|VIC
+3988|-38.31|145.81|Poowong|VIC
+3990|-38.45|145.53|Glen Forbes|VIC
+3991|-38.48|145.47|Bass|VIC
+3992|-38.53|145.60|Ryanston|VIC
+3995|-38.58|145.58|North Wonthaggi|VIC
+3996|-38.60|145.82|Pound Creek|VIC
+4000|-27.46|153.03|Brisbane|QLD
+4001|-27.50|153.02|Brisbane|QLD
+4002|-27.45|153.04|Wintergarden|QLD
+4003|-27.45|153.04|George Street|QLD
+4004|-27.46|153.02|Spring Hill|QLD
+4005|-27.46|153.05|Teneriffe|QLD
+4006|-27.45|153.04|Bowen Hills|QLD
+4007|-27.44|153.07|Hamilton|QLD
+4008|-27.41|153.11|Pinkenba|QLD
+4009|-27.43|153.09|Eagle Farm|QLD
+4010|-27.43|153.04|Albion|QLD
+4011|-27.42|153.06|Hendra|QLD
+4012|-27.40|153.06|Wavell Heights|QLD
+4013|-27.39|153.07|Northgate|QLD
+4014|-27.38|153.08|Banyo|QLD
+4017|-27.32|153.06|Brighton|QLD
+4018|-27.34|153.04|Taigum|QLD
+4019|-27.25|153.09|Clontarf|QLD
+4020|-27.21|153.11|Redcliffe|QLD
+4021|-27.22|153.08|Kippa-Ring|QLD
+4022|-27.21|153.05|Rothwell|QLD
+4025|-27.13|153.37|Cowan Cowan|QLD
+4029|-27.20|153.29|Royal Brisbane Hospital|QLD
+4030|-27.42|153.03|Lutwyche|QLD
+4031|-27.41|153.03|Gordon Park|QLD
+4032|-27.38|153.03|Chermside|QLD
+4034|-27.36|153.04|Zillmere|QLD
+4035|-27.36|152.98|Albany Creek|QLD
+4036|-27.32|153.01|Bald Hills|QLD
+4037|-27.34|152.95|Eatons Hill|QLD
+4051|-27.42|153.00|Alderley|QLD
+4053|-27.40|152.98|Everton Park|QLD
+4054|-27.40|152.95|Keperra|QLD
+4055|-27.40|152.93|Ferny Grove|QLD
+4059|-27.45|153.01|Red Hill|QLD
+4060|-27.44|152.99|Ashgrove|QLD
+4061|-27.44|152.94|The Gap|QLD
+4064|-27.46|153.00|Paddington|QLD
+4065|-27.46|152.98|Bardon|QLD
+4066|-27.48|152.99|Toowong|QLD
+4067|-27.49|152.98|St Lucia|QLD
+4068|-27.50|152.98|Indooroopilly|QLD
+4069|-27.51|152.92|Kenmore|QLD
+4070|-27.56|152.88|Bellbowrie|QLD
+4072|-27.50|153.01|University Of Queensland|QLD
+4073|-27.54|152.96|Seventeen Mile Rocks|QLD
+4074|-27.56|152.93|Jamboree Heights|QLD
+4075|-27.54|152.98|Sherwood|QLD
+4076|-27.58|152.94|Wacol|QLD
+4077|-27.60|152.98|Inala|QLD
+4078|-27.62|152.95|Forest Lake|QLD
+4101|-27.48|153.02|Highgate Hill|QLD
+4102|-27.49|153.03|Dutton Park|QLD
+4103|-27.51|153.03|Fairfield|QLD
+4104|-27.52|153.01|Yeronga|QLD
+4105|-27.53|153.02|Yeerongpilly|QLD
+4106|-27.55|153.00|Brisbane Market|QLD
+4107|-27.55|153.03|Salisbury|QLD
+4108|-27.57|153.03|Archerfield|QLD
+4109|-27.57|153.06|Sunnybank|QLD
+4110|-27.62|153.01|Heathwood|QLD
+4111|-27.54|153.04|Nathan|QLD
+4112|-27.61|153.10|Kuraby|QLD
+4113|-27.59|153.08|Eight Mile Plains|QLD
+4114|-27.64|153.11|Logan Central|QLD
+4115|-27.62|153.03|Algester|QLD
+4116|-27.62|153.05|Calamvale|QLD
+4117|-27.65|153.08|Karawatha|QLD
+4118|-27.66|153.04|Browns Plains|QLD
+4119|-27.61|153.11|Underwood|QLD
+4120|-27.51|153.05|Greenslopes|QLD
+4121|-27.53|153.05|Holland Park|QLD
+4122|-27.54|153.09|Mansfield|QLD
+4123|-27.58|153.13|Rochedale|QLD
+4124|-27.72|152.95|Greenbank|QLD
+4125|-27.73|153.04|Park Ridge|QLD
+4127|-27.63|153.14|Springwood|QLD
+4128|-27.66|153.18|Shailer Park|QLD
+4129|-27.70|153.20|Loganholme|QLD
+4130|-27.67|153.23|Carbrook|QLD
+4131|-27.67|153.14|Meadowbrook|QLD
+4132|-27.68|153.09|Crestmead|QLD
+4133|-27.71|153.12|Logan Reserve|QLD
+4151|-27.50|153.06|Coorparoo|QLD
+4152|-27.50|153.09|Carina|QLD
+4153|-27.49|153.13|Belmont|QLD
+4154|-27.49|153.16|Gumdale|QLD
+4155|-27.51|153.17|Chandler|QLD
+4156|-27.57|153.14|Mackenzie|QLD
+4157|-27.55|153.20|Capalaba|QLD
+4158|-27.49|153.20|Thorneside|QLD
+4159|-27.50|153.22|Birkdale|QLD
+4160|-27.49|153.25|Ormiston|QLD
+4161|-27.53|153.22|Alexandra Hills|QLD
+4163|-27.53|153.28|Cleveland|QLD
+4164|-27.56|153.27|Thornlands|QLD
+4165|-27.62|153.29|Victoria Point|QLD
+4169|-27.48|153.04|East Brisbane|QLD
+4170|-27.47|153.08|Seven Hills|QLD
+4171|-27.46|153.06|Hawthorne|QLD
+4172|-27.44|153.11|Murarrie|QLD
+4173|-27.46|153.12|Tingalpa|QLD
+4174|-27.45|153.13|Hemmant|QLD
+4178|-27.43|153.17|Wynnum|QLD
+4179|-27.47|153.18|Lota|QLD
+4183|-27.43|153.44|Amity|QLD
+4184|-27.63|153.36|Karragarra Island|QLD
+4205|-27.69|153.16|Bethania|QLD
+4207|-27.74|153.19|Windaroo|QLD
+4208|-27.78|153.26|Ormeau|QLD
+4209|-27.84|153.30|Pimpama|QLD
+4210|-27.91|153.26|Studio Village|QLD
+4211|-28.02|153.28|Advancetown|QLD
+4212|-27.88|153.35|Hope Island|QLD
+4213|-28.12|153.33|Bonogin|QLD
+4214|-27.96|153.37|Ashmore|QLD
+4215|-27.96|153.40|Chirn Park|QLD
+4216|-27.90|153.40|Hollywell|QLD
+4217|-28.00|153.42|Chevron Island|QLD
+4218|-28.04|153.42|Pacific Fair|QLD
+4219|-28.12|153.43|West Burleigh|QLD
+4220|-28.09|153.44|Burleigh Town|QLD
+4221|-28.12|153.46|Palm Beach|QLD
+4222|-28.12|153.44|Griffith University|QLD
+4223|-28.17|153.44|Currumbin|QLD
+4224|-28.15|153.49|Tugun|QLD
+4225|-28.16|153.52|Coolangatta|QLD
+4226|-28.06|153.39|Robina|QLD
+4227|-28.10|153.40|Varsity Lakes|QLD
+4228|-28.15|153.40|Tallebudgera|QLD
+4229|-28.08|153.41|Bond University|QLD
+4230|-28.08|153.38|Robina Town Centre|QLD
+4270|-27.89|153.14|Tamborine|QLD
+4271|-27.92|153.20|Eagle Heights|QLD
+4272|-27.94|153.19|Tamborine Mountain|QLD
+4275|-28.04|153.16|Canungra|QLD
+4280|-27.78|153.00|South Maclean|QLD
+4285|-28.05|152.99|Cryna|QLD
+4287|-28.27|152.79|Palen Creek|QLD
+4300|-27.65|152.91|Springfield|QLD
+4301|-27.62|152.86|Collingwood Park|QLD
+4303|-27.60|152.83|Dinmore|QLD
+4304|-27.61|152.80|Booval|QLD
+4305|-27.62|152.76|Bremer|QLD
+4306|-27.51|152.66|Wanora|QLD
+4307|-27.83|152.64|Warrill View|QLD
+4309|-27.96|152.58|Fassifern|QLD
+4310|-28.01|152.68|Dugandan|QLD
+4311|-27.45|152.52|Rifle Range|QLD
+4312|-27.20|152.47|Murrumba|QLD
+4313|-27.08|152.42|Cressbrook|QLD
+4340|-27.67|152.54|Calvert|QLD
+4341|-27.63|152.40|Laidley|QLD
+4342|-27.54|152.39|Crowley Vale|QLD
+4343|-27.63|152.26|Ropeley|QLD
+4344|-27.60|152.10|Silver Ridge|QLD
+4345|-27.55|152.34|Gatton College|QLD
+4346|-27.57|152.59|Marburg|QLD
+4347|-27.61|152.19|Veradilla|QLD
+4350|-27.57|151.92|Harristown|QLD
+4352|-27.45|151.88|Lilyvale|QLD
+4353|-27.22|151.88|Haden|QLD
+4354|-27.30|151.85|Goombungee|QLD
+4355|-27.20|152.02|Mountain Camp|QLD
+4356|-27.65|151.59|Rossvale|QLD
+4357|-27.98|151.18|Millwood|QLD
+4358|-27.71|151.87|Cambooya|QLD
+4359|-27.78|152.01|Budgee|QLD
+4360|-27.85|151.90|Nobby|QLD
+4361|-27.92|151.91|Clifton|QLD
+4362|-28.05|151.97|Allora|QLD
+4363|-27.68|151.72|Southbrook|QLD
+4364|-27.75|151.46|Brookstead|QLD
+4365|-27.96|151.60|Leyburn|QLD
+4370|-28.19|152.04|Womina|QLD
+4371|-28.20|152.29|Emu Vale|QLD
+4372|-28.30|152.24|Tannymorel|QLD
+4373|-28.32|152.38|The Falls|QLD
+4374|-28.47|151.96|Dalveen|QLD
+4375|-28.53|151.94|Cottonvale|QLD
+4376|-28.55|151.94|Thulimbah|QLD
+4377|-28.58|151.97|Glen Niven|NSW
+4378|-28.62|151.95|Applethorpe|QLD
+4380|-28.70|151.88|Thorndale|NSW
+4381|-28.75|151.87|Glen Aplin|QLD
+4382|-28.83|151.86|Lyra|QLD
+4383|-28.92|151.93|Wallangarra|NSW
+4384|-28.73|151.17|Limevale|QLD
+4385|-28.86|151.23|Silver Spur|NSW
+4387|-28.49|151.21|Coolmunda|QLD
+4388|-28.59|150.62|Yelarbon|QLD
+4390|-28.17|150.32|Billa Billa|QLD
+4400|-27.48|151.82|Kingsthorpe|QLD
+4401|-27.36|151.71|Sabine|QLD
+4402|-26.98|151.83|Cooyar|QLD
+4403|-27.35|151.59|Malu|QLD
+4404|-27.31|151.44|Wainui|QLD
+4405|-27.27|151.25|Dalby|QLD
+4406|-27.34|150.60|Kogan|QLD
+4407|-27.60|151.07|Dunmore|QLD
+4408|-26.93|151.45|Bell|QLD
+4410|-26.77|151.12|Jandowae|QLD
+4411|-26.92|150.93|Warra|QLD
+4412|-26.87|150.80|Brigalow|QLD
+4413|-26.74|150.69|Chances Plain|QLD
+4415|-26.56|150.19|Myall Park|QLD
+4416|-26.94|150.01|Sunnyside|QLD
+4417|-27.15|149.07|Surat|QLD
+4418|-26.27|150.07|Guluguba|QLD
+4419|-25.96|149.95|Wandoan|QLD
+4420|-25.45|149.62|Hornet Bank|QLD
+4421|-27.22|150.54|Tara|QLD
+4422|-27.62|149.74|Inglestone|QLD
+4423|-27.38|149.52|Teelba|QLD
+4424|-26.63|149.95|Drillham|QLD
+4425|-26.57|149.77|Dulacca|QLD
+4426|-26.64|149.63|Jackson|QLD
+4427|-26.54|149.39|Yuleba|QLD
+4428|-26.54|149.17|Wallumbilla|QLD
+4454|-25.75|148.65|Simmie|QLD
+4455|-26.50|148.64|Bungeworgorai|QLD
+4461|-26.61|148.39|Muckadilla|QLD
+4462|-26.55|148.19|Amby|QLD
+4465|-26.56|147.90|Womalilla|QLD
+4467|-26.32|147.52|Tyrconnel|QLD
+4468|-26.27|147.02|Clara Creek|QLD
+4470|-26.58|146.17|Bakers Bend|QLD
+4471|-27.37|145.96|Claverton|QLD
+4472|-24.59|145.79|Blackall|QLD
+4474|-26.07|144.71|Adavale|QLD
+4475|-26.63|145.02|Cheepie|QLD
+4477|-25.54|146.90|Augathella|QLD
+4478|-25.11|146.14|Lansdowne|QLD
+4479|-26.73|145.53|Cooladdi|QLD
+4480|-26.59|143.79|Eromanga|QLD
+4481|-25.44|141.15|Farrars Creek|QLD
+4482|-25.86|139.63|Birdsville|QLD
+4486|-28.78|147.97|Dirranbandi|QLD
+4487|-27.75|148.45|Begonia|QLD
+4488|-28.10|147.13|Bollon|QLD
+4489|-27.25|146.00|Wyandra|QLD
+4490|-28.38|145.77|Tuen|QLD
+4491|-28.18|145.03|Eulo|QLD
+4492|-28.07|143.62|Thargomindah|QLD
+4493|-28.97|144.41|Hungerford|QLD
+4494|-28.21|149.66|Tarawera|QLD
+4496|-28.49|149.44|North Talwood|QLD
+4497|-28.57|149.00|Daymar|QLD
+4498|-28.33|149.83|Toobeah|QLD
+4500|-27.30|152.96|Warner|QLD
+4501|-27.28|152.97|Lawnton|QLD
+4502|-27.26|152.97|Petrie|QLD
+4503|-27.25|152.99|Kallangur|QLD
+4504|-27.19|152.95|Narangba|QLD
+4505|-27.16|152.96|Burpengary|QLD
+4506|-27.13|152.91|Morayfield|QLD
+4507|-27.04|153.15|Banksia Beach|QLD
+4508|-27.19|153.02|Deception Bay|QLD
+4509|-27.23|153.02|Mango Hill|QLD
+4510|-27.08|152.95|Caboolture|QLD
+4511|-27.08|153.11|Godwin Beach|QLD
+4512|-27.04|152.84|Wamuran|QLD
+4514|-26.96|152.75|Woodford|QLD
+4515|-26.87|152.54|Sheep Station Creek|QLD
+4516|-27.03|152.95|Elimbah|QLD
+4517|-26.94|153.05|Beerburrum|QLD
+4518|-26.90|152.95|Glass House Mountains|QLD
+4519|-26.85|152.92|Beerwah|QLD
+4520|-27.36|152.85|Samford|QLD
+4521|-27.16|152.81|King Scrub|QLD
+4550|-26.81|152.95|Mount Mellum|QLD
+4551|-26.80|153.12|Caloundra|QLD
+4552|-26.75|152.80|Reesville|QLD
+4553|-26.76|152.96|Mooloolah|QLD
+4554|-26.73|152.97|Ilkley|QLD
+4555|-26.70|152.94|Palmwoods|QLD
+4556|-26.69|153.03|Mons|QLD
+4557|-26.69|153.11|Mooloolaba|QLD
+4558|-26.65|153.08|Sunshine Plaza|QLD
+4559|-26.66|152.99|Woombye|QLD
+4560|-26.62|152.93|Nambour|QLD
+4561|-26.54|152.98|Ninderry|QLD
+4562|-26.47|152.98|Eumundi|QLD
+4563|-26.42|152.91|Cooroy|QLD
+4564|-26.62|153.09|Mudjimba|QLD
+4565|-26.36|152.99|Cooroibah|QLD
+4566|-26.40|153.06|Noosaville|QLD
+4567|-26.41|153.10|Sunrise Beach|QLD
+4568|-26.36|152.86|Pomona|QLD
+4569|-26.34|152.82|Cooran|QLD
+4570|-26.19|152.66|Gympie|QLD
+4571|-26.22|152.92|Kin Kin|QLD
+4572|-26.67|153.11|Alexandra Headland|QLD
+4573|-26.53|153.09|Coolum Beach|QLD
+4574|-26.60|152.77|Coolabine|QLD
+4575|-26.72|153.13|Warana|QLD
+4580|-25.98|153.00|Cooloola|QLD
+4581|-25.51|153.12|Eurong|QLD
+4600|-26.08|152.25|Kilkivan|QLD
+4601|-26.19|152.06|Goomeri|QLD
+4605|-26.17|151.89|Merlwood|QLD
+4606|-26.26|151.80|Chelmsford|QLD
+4608|-26.36|151.80|Tingoora|QLD
+4610|-26.58|151.71|Wattle Grove|QLD
+4611|-26.17|151.77|Mondure|QLD
+4612|-26.17|151.71|Hivesville|QLD
+4613|-26.17|151.57|Proston|QLD
+4614|-26.85|151.89|Neumgna|QLD
+4615|-26.67|151.99|Nanango|QLD
+4620|-25.64|152.32|Aramara|QLD
+4621|-25.47|152.03|Degilbo|QLD
+4625|-25.63|151.65|Gayndah|QLD
+4626|-25.61|151.26|Boynewood|QLD
+4627|-25.35|151.12|Eidsvold|QLD
+4630|-24.89|151.15|Three Moon|QLD
+4650|-25.61|152.66|Tinana|QLD
+4655|-25.31|152.83|Nikenbah|QLD
+4659|-25.29|152.59|Burrum River|QLD
+4660|-25.20|152.29|North Isis|QLD
+4662|-25.35|152.59|Torbanlea|QLD
+4670|-24.87|152.34|Bundaberg|QLD
+4671|-25.03|151.92|Tirroan|QLD
+4673|-24.71|152.09|Yandaran|QLD
+4674|-24.49|151.86|Euleilah|QLD
+4676|-24.58|151.67|Lowmead|QLD
+4677|-24.27|151.73|Captain Creek|QLD
+4678|-24.10|151.56|Foreshores|QLD
+4680|-23.92|151.26|O'Connell|QLD
+4694|-23.82|151.10|Targinie|QLD
+4695|-23.80|150.94|Machine Creek|QLD
+4697|-23.77|150.80|Raglan|QLD
+4699|-23.62|150.74|Port Alma|QLD
+4700|-23.38|150.51|Rockhampton|QLD
+4701|-23.36|150.55|Red Hill Rockhampton|QLD
+4702|-23.55|150.13|Plum Tree|QLD
+4703|-23.14|150.73|Yeppoon|QLD
+4704|-23.14|150.42|Yaamba|QLD
+4705|-22.83|149.28|Clarke Creek|QLD
+4706|-22.64|149.66|Ogmore|QLD
+4707|-22.01|149.52|The Percy Group|QLD
+4709|-23.03|148.35|Tieri|QLD
+4710|-23.28|150.81|Emu Park|QLD
+4711|-23.26|150.48|Glenlee|QLD
+4712|-23.72|149.68|Duaringa|QLD
+4713|-24.13|149.46|Woorabinda|QLD
+4714|-23.66|150.39|Horse Creek|QLD
+4715|-24.35|150.51|Dakenba|QLD
+4716|-24.56|150.64|Thangool|QLD
+4717|-23.57|148.88|Blackwater|QLD
+4718|-24.66|149.54|Rhydding|QLD
+4719|-24.98|150.09|Theodore|QLD
+4720|-23.56|148.26|Emerald|QLD
+4721|-22.43|147.57|Kilcummin|QLD
+4722|-24.23|148.06|Cairdbeign|QLD
+4723|-23.08|148.05|Capella|QLD
+4724|-23.63|146.73|Alpha|QLD
+4725|-23.66|145.14|Barcaldine|QLD
+4726|-22.87|145.33|Pelican Creek|QLD
+4727|-23.55|144.52|Ilfracombe|QLD
+4728|-23.47|146.09|Jericho|QLD
+4730|-23.54|143.73|Maneroo|QLD
+4731|-24.49|144.30|Isisford|QLD
+4732|-22.53|144.53|Muttaburra|QLD
+4733|-22.11|143.20|Corfield|QLD
+4735|-22.64|142.16|Middleton|QLD
+4736|-24.85|143.07|Jundah|QLD
+4737|-21.42|149.25|Sarina|QLD
+4738|-21.65|149.34|Ilbilbie|QLD
+4739|-21.89|149.39|Carmila|QLD
+4740|-21.15|149.15|Foulden|QLD
+4741|-21.22|148.96|North Eton|QLD
+4742|-21.63|148.44|Kemmis|QLD
+4743|-21.35|147.98|Glenden|QLD
+4744|-22.00|148.05|Moranbah|QLD
+4745|-22.59|148.35|Dysart|QLD
+4746|-22.72|148.78|May Downs|QLD
+4750|-21.02|149.15|Bucasia|QLD
+4751|-21.19|149.05|Greenmount|QLD
+4753|-21.14|148.93|Devereux Creek|QLD
+4754|-21.16|148.82|Benholme|QLD
+4756|-21.13|148.59|Finch Hatton|QLD
+4757|-21.17|148.50|Broken River|QLD
+4798|-20.85|148.74|Pindi Pindi|QLD
+4799|-20.66|148.66|Midge Point|QLD
+4800|-20.39|148.58|Hamilton Plains|QLD
+4801|-20.05|148.88|Hayman Island|QLD
+4802|-20.28|148.74|Mandalay|QLD
+4803|-20.35|148.95|Hamilton Island|QLD
+4804|-20.66|147.80|Springlands|QLD
+4805|-19.99|148.03|Merinda|QLD
+4806|-19.73|147.42|Fredericksfield|QLD
+4807|-19.73|147.31|Mount Kelly|QLD
+4808|-19.52|147.35|Brandon|QLD
+4809|-19.55|147.12|Horseshoe Lagoon|QLD
+4810|-19.25|146.81|Castle Hill|QLD
+4811|-19.34|146.82|Wulguru|QLD
+4812|-19.29|146.79|Hyde Park|QLD
+4813|-19.34|146.78|Townsville Milpo|QLD
+4814|-19.30|146.77|Aitkenvale|QLD
+4815|-19.37|146.71|Kelso|QLD
+4816|-19.53|146.44|Savannah|QLD
+4817|-19.31|146.67|Rangewood|QLD
+4818|-19.23|146.65|Jensen|QLD
+4819|-19.15|146.85|Magnetic Island|QLD
+4820|-20.08|146.26|Charters Towers|QLD
+4821|-20.85|144.19|Hughenden|QLD
+4822|-20.45|143.03|Burleigh|QLD
+4823|-20.66|141.27|Julia Creek|QLD
+4824|-20.41|140.42|Cloncurry|QLD
+4825|-20.73|139.50|Mount Isa|NT
+4828|-19.90|138.15|Camooweal|QLD
+4829|-24.49|139.30|Bedourie|QLD
+4830|-17.84|139.05|Doomadgee|QLD
+4849|-18.35|146.06|Damper Creek|QLD
+4850|-18.65|146.17|Ingham|QLD
+4852|-17.89|146.09|Wongaling Beach|QLD
+4854|-17.94|145.93|Tully|QLD
+4855|-17.82|146.01|El Arish|QLD
+4856|-17.73|145.98|Walter Lever Estate|QLD
+4857|-17.74|146.01|Silkwood East|QLD
+4858|-17.59|146.05|Mourilyan|QLD
+4859|-17.60|145.99|No. 6 Branch|QLD
+4860|-17.52|146.00|Hudson|QLD
+4861|-17.34|145.92|Babinda|QLD
+4865|-17.07|145.77|Kamma|QLD
+4868|-16.97|145.74|Woree|QLD
+4869|-17.03|145.74|Edmonton|QLD
+4870|-16.91|145.73|Cairns|QLD
+4871|-17.24|145.17|Esmeralda|QLD
+4872|-17.57|145.27|Silver Valley|QLD
+4873|-16.34|145.40|Spurgeon|QLD
+4874|-12.64|141.89|Rocky Point|QLD
+4875|-16.91|145.45|Stephens Island|QLD
+4876|-10.89|142.37|Umagico|QLD
+4877|-16.55|145.47|Craiglie|QLD
+4878|-16.84|145.71|Barron|QLD
+4879|-16.78|145.68|Clifton Beach|QLD
+4880|-17.00|145.36|Paddys Green|QLD
+4881|-16.85|145.58|Koah|QLD
+4882|-17.21|145.46|Tolga|QLD
+4883|-17.30|145.48|Carrington|QLD
+4884|-17.28|145.64|Lake Eacham|QLD
+4885|-17.36|145.61|Malanda|QLD
+4886|-17.53|145.61|Millaa Millaa|QLD
+4887|-17.39|145.39|Herberton|QLD
+4888|-17.57|145.45|Tumoulin|QLD
+4890|-17.57|141.12|Howitt|QLD
+4891|-17.48|140.84|Karumba|QLD
+4892|-15.71|143.60|Mount Mulgrave|QLD
+4895|-15.74|145.26|Rossville|QLD
+5000|-34.93|138.60|Adelaide|SA
+5001|-34.93|138.60|Adelaide|SA
+5005|-34.90|138.57|Adelaide University|SA
+5006|-34.90|138.58|North Adelaide|SA
+5007|-34.90|138.57|Hindmarsh|SA
+5008|-34.89|138.57|Renown Park|SA
+5009|-34.90|138.55|Beverley|SA
+5010|-34.86|138.56|Angle Park|SA
+5011|-34.88|138.54|Woodville|SA
+5012|-34.86|138.55|Woodville Gardens|SA
+5013|-34.84|138.53|Ottoway|SA
+5014|-34.87|138.52|Hendon|SA
+5015|-34.85|138.49|Glanville|SA
+5016|-34.83|138.50|Peterhead|SA
+5017|-34.80|138.51|Osborne|SA
+5018|-34.78|138.49|North Haven|SA
+5019|-34.84|138.48|Semaphore|SA
+5020|-34.86|138.49|West Lakes Shore|SA
+5021|-34.87|138.49|West Lakes|SA
+5022|-34.91|138.49|Henley Beach|SA
+5023|-34.90|138.52|Findon|SA
+5024|-34.93|138.51|Fulham|SA
+5025|-34.91|138.53|Flinders Park|SA
+5031|-34.93|138.57|Mile End|SA
+5032|-34.92|138.54|Brooklyn Park|SA
+5033|-34.94|138.56|Richmond|SA
+5034|-34.96|138.59|Millswood|SA
+5035|-34.95|138.58|Ashford|SA
+5037|-34.95|138.56|Kurralta Park|SA
+5038|-34.97|138.55|Plympton|SA
+5039|-34.98|138.58|Melrose Park|SA
+5040|-34.97|138.53|Novar Gardens|SA
+5041|-34.98|138.59|Colonel Light Gardens|SA
+5042|-35.00|138.58|St Marys|SA
+5043|-34.99|138.55|Park Holme|SA
+5044|-34.99|138.52|Somerton Park|SA
+5045|-34.98|138.52|Glenelg|SA
+5046|-35.01|138.54|Oaklands Park|SA
+5047|-35.03|138.55|Sturt|SA
+5048|-35.02|138.52|Brighton|SA
+5049|-35.04|138.52|Kingston Park|SA
+5050|-35.03|138.59|Eden Hills|SA
+5051|-35.03|138.62|Coromandel Valley|SA
+5052|-35.02|138.65|Glenalta|SA
+5061|-34.96|138.61|Hyde Park|SA
+5062|-34.98|138.61|Torrens Park|SA
+5063|-34.95|138.62|Parkside|SA
+5064|-34.96|138.64|Glen Osmond|SA
+5065|-34.94|138.64|Toorak Gardens|SA
+5066|-34.94|138.67|Burnside|SA
+5067|-34.92|138.63|Norwood|SA
+5068|-34.92|138.65|Kensington|SA
+5069|-34.91|138.63|Stepney|SA
+5070|-34.90|138.64|Payneham|SA
+5071|-34.92|138.62|Kent Town|SA
+5072|-34.91|138.68|Magill|SA
+5073|-34.90|138.67|Tranmere|SA
+5074|-34.88|138.67|Newton|SA
+5075|-34.87|138.68|Dernancourt|SA
+5076|-34.87|138.73|Castambul|SA
+5081|-34.89|138.61|Walkerville|SA
+5082|-34.90|138.59|Fitzroy|SA
+5083|-34.88|138.61|Nailsworth|SA
+5084|-34.86|138.59|Kilburn|SA
+5085|-34.86|138.62|Northfield|SA
+5086|-34.87|138.64|Greenacres|SA
+5087|-34.87|138.65|Windsor Gardens|SA
+5088|-34.86|138.66|Holden Hill|SA
+5089|-34.85|138.70|Highbury|SA
+5090|-34.84|138.70|Hope Valley|SA
+5091|-34.82|138.73|Tea Tree Gully|SA
+5092|-34.83|138.68|Modbury|SA
+5093|-34.83|138.67|Valley View|SA
+5094|-34.83|138.60|Cavan|SA
+5095|-34.81|138.62|The Levels|SA
+5096|-34.81|138.66|Para Hills|SA
+5097|-34.82|138.71|Ridgehaven|SA
+5098|-34.84|138.65|Ingle Farm|SA
+5106|-34.78|138.63|Salisbury South|SA
+5107|-34.79|138.61|Green Fields|SA
+5108|-34.76|138.62|Salisbury|SA
+5109|-34.77|138.66|Salisbury Plain|SA
+5110|-34.74|138.59|Burton|SA
+5111|-34.70|138.66|Edinburgh|SA
+5112|-34.74|138.67|Elizabeth|SA
+5113|-34.70|138.67|Elizabeth North|SA
+5114|-34.68|138.71|Blakeview|SA
+5115|-34.65|138.69|Munno Para|SA
+5116|-34.63|138.73|Evanston|SA
+5117|-34.64|138.65|Angle Vale|SA
+5118|-34.60|138.74|Gawler|SA
+5120|-34.67|138.55|Virginia|SA
+5121|-34.67|138.64|Macdonald Park|SA
+5125|-34.77|138.71|Greenwith|SA
+5126|-34.80|138.73|Fairview Park|SA
+5127|-34.80|138.69|Wynn Vale|SA
+5131|-34.80|138.75|Upper Hermitage|SA
+5132|-34.84|138.78|Paracombe|SA
+5133|-34.81|138.79|Inglewood|SA
+5134|-34.90|138.76|Cherryville|SA
+5136|-34.92|138.73|Norton Summit|SA
+5137|-34.93|138.75|Marble Hill|SA
+5138|-34.94|138.77|Basket Range|SA
+5139|-34.93|138.80|Forest Range|SA
+5140|-34.95|138.69|Greenhill|SA
+5141|-34.94|138.72|Horsnell Gully|SA
+5142|-34.96|138.75|Uraidla|SA
+5144|-34.97|138.77|Carey Gully|SA
+5150|-35.03|138.69|Leawood Gardens|SA
+5151|-34.98|138.73|Piccadilly|SA
+5152|-35.00|138.71|Crafers|SA
+5153|-35.07|138.77|Biggs Flat|SA
+5154|-35.02|138.74|Aldgate|SA
+5155|-35.01|138.77|Mount George|SA
+5156|-35.03|138.66|Upper Sturt|SA
+5157|-35.13|138.69|Kangarilla|SA
+5158|-35.07|138.54|Trott Park|SA
+5159|-35.08|138.59|Aberfoyle Park|SA
+5160|-35.11|138.50|Lonsdale|SA
+5161|-35.10|138.54|Old Reynella|SA
+5162|-35.11|138.54|Woodcroft|SA
+5163|-35.14|138.52|Hackham|SA
+5164|-35.13|138.50|Christie Downs|SA
+5165|-35.14|138.49|Christies Beach|SA
+5166|-35.12|138.48|O'Sullivan Beach|SA
+5167|-35.16|138.47|Port Noarlunga|SA
+5168|-35.15|138.50|Noarlunga Downs|SA
+5169|-35.19|138.48|Seaford|SA
+5170|-35.23|138.48|Maslin Beach|SA
+5171|-35.20|138.57|Pedler Creek|SA
+5172|-35.28|138.62|Hope Forest|SA
+5173|-35.27|138.46|Port Willunga|SA
+5174|-35.32|138.48|Sellicks Beach|SA
+5201|-35.21|138.73|Prospect Hill|SA
+5202|-35.40|138.47|Myponga|SA
+5203|-35.50|138.37|Torrens Vale|SA
+5204|-35.52|138.21|Second Valley|SA
+5210|-35.34|138.68|Nangkita|SA
+5211|-35.54|138.60|Victor Harbor|SA
+5212|-35.53|138.68|Port Elliot|SA
+5213|-35.51|138.72|Middleton|SA
+5214|-35.51|138.78|Goolwa|SA
+5220|-35.79|137.26|Parndana|SA
+5221|-35.78|137.77|American River|SA
+5222|-35.79|137.92|Dudley East|SA
+5223|-35.76|137.31|Cassini|SA
+5231|-34.82|138.84|Chain Of Ponds|SA
+5232|-34.85|138.83|Cudlee Creek|SA
+5233|-34.80|138.92|Gumeracha|SA
+5234|-34.83|139.02|Birdwood|SA
+5235|-34.71|139.07|Taunton|SA
+5236|-34.92|139.02|Tungkillo|SA
+5237|-34.83|139.20|Apamurra|SA
+5238|-34.87|139.53|Lake Carlet|SA
+5240|-34.92|138.83|Lenswood|SA
+5241|-34.90|138.88|Lobethal|SA
+5242|-34.99|138.83|Balhannah|SA
+5243|-34.98|138.85|Oakbank|SA
+5244|-34.95|138.91|Woodside|SA
+5245|-35.02|138.82|Hahndorf|SA
+5246|-34.96|138.87|Woodhouse|SA
+5250|-35.04|138.85|Totness|SA
+5251|-35.08|138.88|Mount Barker|SA
+5252|-35.04|138.95|Dawesley|SA
+5253|-35.11|139.31|Riverglades|SA
+5254|-35.04|139.21|Pallamana|SA
+5255|-35.29|138.96|Belvidere|SA
+5256|-35.45|138.95|Clayton|SA
+5259|-35.38|139.40|Tailem Bend|SA
+5260|-35.28|139.50|Elwomple|SA
+5261|-35.52|139.76|Yumali|SA
+5262|-36.83|140.89|Kybybolite|SA
+5263|-37.29|140.85|Coonawarra|SA
+5264|-35.68|139.49|Meningie|SA
+5265|-35.74|139.74|Field|SA
+5266|-36.05|139.92|Deepwater|SA
+5267|-36.10|140.42|Keith|SA
+5268|-36.37|140.75|Bordertown|SA
+5269|-36.37|140.90|Wolseley|SA
+5270|-36.37|140.53|Buckingham|SA
+5271|-36.97|140.69|Naracoorte|SA
+5272|-37.16|140.35|Fox|SA
+5273|-36.87|140.21|Avenue Range|SA
+5275|-36.84|139.85|Kingston Se|SA
+5276|-37.34|139.87|Nora Creina|SA
+5277|-37.38|140.82|Penola|SA
+5278|-37.52|140.71|Moerlong|SA
+5279|-37.53|140.59|Trihi|SA
+5280|-37.51|140.31|Hatherleigh|SA
+5290|-37.82|140.75|Mount Gambier|SA
+5291|-37.87|140.72|Moorak|SA
+5301|-35.38|140.07|Jabuk|SA
+5302|-35.47|140.61|Lameroo|SA
+5303|-35.30|140.68|Parilla|SA
+5304|-35.01|140.83|Karte|SA
+5306|-35.22|139.70|Wynarka|SA
+5307|-35.19|140.08|Marama|SA
+5308|-34.59|139.97|Galga|SA
+5309|-34.93|140.17|Halidon|SA
+5310|-34.70|140.29|Wanbi|SA
+5311|-34.66|140.62|Malpas|SA
+5312|-34.67|140.52|Veitch|SA
+5320|-34.05|139.67|Beaumonts|SA
+5321|-34.04|139.76|Cadell|SA
+5322|-34.17|139.92|Ramco|SA
+5330|-34.18|140.08|Lowbank|SA
+5331|-34.22|140.34|Kingston-On-Murray|SA
+5332|-34.32|140.34|Moorook|SA
+5333|-34.45|140.55|Loxton|SA
+5340|-34.21|140.83|Wonuarra|SA
+5341|-34.17|140.71|Renmark|SA
+5342|-34.24|140.57|Monash|SA
+5343|-34.30|140.58|Berri|SA
+5344|-34.28|140.54|Glossop|SA
+5345|-34.28|140.43|Loveday|SA
+5346|-34.24|140.41|Cobdogla|SA
+5350|-34.58|138.84|Sandy Creek|SA
+5351|-34.65|138.89|Williamstown|SA
+5352|-34.54|138.96|Tanunda|SA
+5353|-34.57|139.28|Sedan|SA
+5354|-34.57|139.81|Bakara|SA
+5355|-34.47|138.97|Nuriootpa|SA
+5356|-34.36|139.27|Stonefield|SA
+5357|-34.36|139.63|Paisley|SA
+5360|-34.45|138.91|Greenock|SA
+5371|-34.49|138.75|Templers|SA
+5372|-34.45|138.81|Freeling|SA
+5373|-34.34|138.91|Kapunda|SA
+5374|-34.16|139.16|Peep Hill|SA
+5381|-33.94|139.07|Robertstown|SA
+5400|-34.47|138.66|Wasleys|SA
+5401|-34.26|138.68|Alma|SA
+5410|-34.35|138.75|Linwood|SA
+5411|-34.25|138.75|Tarlee|SA
+5412|-34.14|138.71|Navan|SA
+5413|-34.06|138.88|Steelton|SA
+5414|-34.00|138.81|Manoora|SA
+5415|-33.90|138.73|Stanley|SA
+5416|-33.83|138.83|Farrell Flat|SA
+5417|-33.67|138.89|Burra|SA
+5418|-33.47|139.01|Collinsville|SA
+5419|-33.37|138.92|Ulooloo|SA
+5420|-33.21|138.82|Canowie Belt|SA
+5421|-33.15|139.01|Terowie|SA
+5422|-32.93|138.95|Ucolta|SA
+5431|-32.64|138.54|Coomooroo|SA
+5432|-32.33|138.53|Yanyarrie|SA
+5433|-32.35|138.11|Quorn|SA
+5434|-31.88|138.28|Barndioota|SA
+5440|-32.30|139.99|Manna Hill|SA
+5451|-34.05|138.69|Auburn|SA
+5452|-33.97|138.65|Watervale|SA
+5453|-33.86|138.61|Gillentown|SA
+5454|-33.50|138.61|Spalding|SA
+5455|-33.69|138.64|Hilltown|SA
+5460|-34.30|138.55|Barabba|SA
+5461|-34.09|138.42|Watchman|SA
+5462|-33.84|138.48|Blyth|SA
+5464|-33.69|138.48|Rochester|SA
+5470|-33.57|138.45|Yacka|SA
+5471|-33.47|138.45|Gulnare|SA
+5472|-33.37|138.40|Georgetown|SA
+5473|-33.27|138.36|Gladstone|SA
+5480|-33.11|138.30|Stone Hut|SA
+5481|-32.96|138.23|Wongyarra|SA
+5482|-32.86|138.42|Wepowie|SA
+5483|-32.82|138.20|Melrose|SA
+5485|-32.65|138.12|Wilmington|SA
+5490|-33.16|138.49|Caltowie|SA
+5491|-33.27|138.60|Bundaleer North|SA
+5493|-33.03|138.75|Yongala|SA
+5495|-32.96|138.00|Baroota|SA
+5501|-34.45|138.35|Dublin|SA
+5502|-34.49|138.54|Redbanks|SA
+5510|-33.93|138.15|Lochiel|SA
+5520|-33.78|138.21|Snowtown|SA
+5521|-33.53|138.22|Redhill|SA
+5522|-33.60|137.94|Port Broughton|SA
+5523|-33.39|138.16|Wandearah|SA
+5540|-33.20|138.01|Port Pirie|SA
+5550|-34.17|138.21|Bowmans|SA
+5552|-34.08|137.94|Melton|SA
+5554|-33.97|137.71|Kadina|SA
+5555|-33.64|138.14|Hope Gap|SA
+5556|-33.91|137.62|North Beach|SA
+5558|-34.07|137.60|Moonta|SA
+5560|-33.92|138.02|Bute|SA
+5570|-34.22|138.02|Clinton|SA
+5571|-34.46|137.89|James Well|SA
+5572|-34.25|137.76|Arthurton|SA
+5573|-34.43|137.59|South Kilkerran|SA
+5575|-34.89|137.49|Hardwicke Bay|SA
+5576|-35.11|137.60|Honiton|SA
+5577|-34.96|137.22|Couch Beach|SA
+5580|-34.67|137.80|Port Julia|SA
+5581|-34.74|137.87|Sheaoak Flat|SA
+5582|-34.91|137.80|Stansbury|SA
+5583|-35.08|137.75|Edithburgh|SA
+5600|-33.03|137.56|Whyalla|SA
+5601|-32.97|137.70|False Bay|SA
+5602|-33.56|136.92|Minbrie|SA
+5603|-33.89|136.29|Verran|SA
+5604|-34.12|136.35|Port Neill|SA
+5605|-34.23|136.13|Tumby Bay|SA
+5606|-34.73|135.88|Port Lincoln|SA
+5607|-34.54|135.76|Charlton Gully|SA
+5608|-33.03|137.53|Whyalla Norrie|SA
+5609|-33.02|137.51|Whyalla Jenkins|SA
+5630|-34.41|135.70|Edillilie|SA
+5631|-34.24|135.78|Cockaleechie|SA
+5632|-34.09|135.62|Mitchell|SA
+5633|-33.57|135.87|Lock|SA
+5640|-33.49|136.40|Campoona|SA
+5641|-33.14|136.35|Solomon|SA
+5642|-33.57|136.19|Kielpa|SA
+5650|-33.25|135.95|Cootra|SA
+5651|-33.12|135.60|Kyancutta|SA
+5652|-33.03|135.44|Paney|SA
+5653|-32.95|135.27|Yaninee|SA
+5654|-33.02|135.11|Mount Damper|SA
+5655|-32.62|134.88|Kaldoonera|SA
+5660|-32.60|134.61|Cungena|SA
+5661|-32.40|134.62|Wallala|SA
+5670|-33.51|135.07|Mount Joy|SA
+5671|-33.09|134.52|Tyringa|SA
+5680|-32.57|134.22|Haslam|SA
+5690|-31.96|133.43|Koonibba|SA
+5700|-32.57|137.79|Port Paterson|SA
+5701|-30.97|137.77|Port Augusta|SA
+5710|-31.70|135.91|Kingoonya|SA
+5720|-31.23|136.81|Woomera|SA
+5722|-30.45|137.17|Andamooka|SA
+5723|-29.01|134.76|Coober Pedy|SA
+5724|-27.31|133.46|Marla|SA
+5725|-30.52|136.89|Olympic Dam|SA
+5730|-31.10|138.41|Parachilna|SA
+5731|-30.29|138.40|Lyndhurst|SA
+5732|-30.57|138.70|Copley|SA
+5733|-29.86|138.17|Farina|SA
+5734|-27.55|135.45|Oodnadatta|SA
+5800|-34.93|138.60|Adelaide|SA
+5810|-34.93|138.60|Adelaide|SA
+5839|-34.93|138.60|Adelaide|SA
+5860|-34.93|138.60|Adelaide Mail Centre|SA
+5861|-34.93|138.60|Adelaide Mail Centre|SA
+5862|-34.93|138.60|Adelaide Mail Centre|SA
+5863|-34.93|138.60|Adelaide Mail Centre|SA
+5864|-34.93|138.60|Adelaide Mail Centre|SA
+5865|-34.93|138.60|Adelaide Mail Centre|SA
+5866|-34.93|138.60|Adelaide Mail Centre|SA
+5867|-34.93|138.60|Adelaide Mail Centre|SA
+5868|-34.93|138.60|Adelaide Mail Centre|SA
+5869|-34.93|138.60|Adelaide Mail Centre|SA
+5870|-34.93|138.60|Adelaide Mail Centre|SA
+5871|-34.93|138.60|Adelaide Mail Centre|SA
+5872|-34.93|138.60|Adelaide Mail Centre|SA
+5873|-34.93|138.60|Adelaide Mail Centre|SA
+5874|-34.93|138.60|Adelaide Mail Centre|SA
+5875|-34.93|138.60|Adelaide Mail Centre|SA
+5876|-34.93|138.60|Adelaide Mail Centre|SA
+5877|-34.93|138.60|Adelaide Mail Centre|SA
+5878|-34.93|138.60|Adelaide Mail Centre|SA
+5879|-34.93|138.60|Adelaide Mail Centre|SA
+5880|-34.93|138.60|Adelaide Mail Centre|SA
+5881|-34.93|138.60|Adelaide Mail Centre|SA
+5882|-34.93|138.60|Adelaide Mail Centre|SA
+5883|-34.93|138.60|Adelaide Mail Centre|SA
+5884|-34.93|138.60|Adelaide Mail Centre|SA
+5885|-34.93|138.60|Adelaide Mail Centre|SA
+5886|-34.93|138.60|Adelaide Mail Centre|SA
+5887|-34.93|138.60|Adelaide Mail Centre|SA
+5888|-34.93|138.60|Adelaide Mail Centre|SA
+5889|-34.93|138.60|Adelaide Mail Centre|SA
+5890|-34.93|138.60|Adelaide Mail Centre|SA
+5891|-34.93|138.60|Adelaide Mail Centre|SA
+5892|-34.93|138.60|Adelaide Mail Centre|SA
+5893|-34.93|138.60|Adelaide Mail Centre|SA
+5894|-34.93|138.60|Adelaide Mail Centre|SA
+5895|-34.93|138.60|Adelaide Mail Centre|SA
+5896|-34.93|138.60|Adelaide Mail Centre|SA
+5897|-34.93|138.60|Adelaide Mail Centre|SA
+5898|-34.93|138.60|Adelaide Mail Centre|SA
+5899|-34.93|138.60|Adelaide Mail Centre|SA
+5900|-34.90|138.59|Adelaide Mail Centre|SA
+5901|-34.90|138.59|Adelaide Mail Centre|SA
+5902|-34.90|138.59|Adelaide Mail Centre|SA
+5903|-34.90|138.59|Adelaide Mail Centre|SA
+5904|-34.90|138.59|Adelaide Mail Centre|SA
+5920|-34.93|138.60|Adelaide|SA
+5942|-34.86|138.57|Regency Park|SA
+5950|-34.95|138.53|Export Park|SA
+5960|-34.80|138.53|Torrens Island|SA
+6000|-31.95|115.86|Perth|WA
+6001|-31.95|115.86|Perth|WA
+6003|-31.94|115.86|Northbridge|WA
+6004|-31.94|115.88|East Perth|WA
+6005|-31.95|115.84|West Perth|WA
+6006|-31.92|115.86|North Perth|WA
+6007|-31.94|115.84|Leederville|WA
+6008|-31.95|115.81|Daglish|WA
+6009|-31.99|115.80|Broadway Nedlands|WA
+6010|-31.97|115.77|Claremont|WA
+6011|-32.00|115.76|Peppermint Grove|WA
+6012|-32.01|115.76|Mosman Park|WA
+6014|-31.95|115.81|Jolimont|WA
+6015|-31.91|115.76|City Beach|WA
+6016|-31.92|115.83|Mount Hawthorn|WA
+6017|-31.91|115.81|Herdsman|WA
+6018|-31.89|115.79|Innaloo|WA
+6019|-31.91|115.77|Wembley Downs|WA
+6020|-31.85|115.76|Watermans Bay|WA
+6021|-31.88|115.82|Stirling|WA
+6022|-31.85|115.81|Hamersley|WA
+6023|-31.85|115.78|Duncraig|WA
+6024|-31.83|115.80|Warwick|WA
+6025|-31.80|115.76|Kallaroo|WA
+6026|-31.80|115.80|Woodvale|WA
+6027|-31.76|115.76|Heathridge|WA
+6028|-31.73|115.73|Iluka|WA
+6029|-31.87|115.76|Trigg|WA
+6030|-31.68|115.72|Merriwa|WA
+6031|-31.70|115.79|Carramar|WA
+6032|-31.65|115.75|Nowergup|WA
+6033|-31.60|115.72|Carabooda|WA
+6034|-31.59|115.67|Eglinton|WA
+6035|-31.55|115.64|Yanchep|WA
+6036|-31.64|115.70|Butler|WA
+6037|-31.50|115.60|Two Rocks|WA
+6038|-31.62|115.69|Alkimos|WA
+6041|-31.34|115.55|Caraban|WA
+6042|-31.27|115.44|Seabird|WA
+6043|-31.14|115.42|Breton Bay|WA
+6044|-30.99|115.36|Lancelin|WA
+6050|-31.92|115.86|Menora|WA
+6051|-31.93|115.90|Maylands|WA
+6052|-31.91|115.89|Bedford|WA
+6053|-31.92|115.92|Bayswater|WA
+6054|-31.89|115.94|Eden Hill|WA
+6055|-31.86|115.98|Dayton|WA
+6056|-31.88|116.04|Swan View|WA
+6057|-31.95|116.01|High Wycombe|WA
+6058|-31.98|116.01|Forrestfield|WA
+6059|-31.89|115.89|Dianella|WA
+6060|-31.90|115.84|Yokine|WA
+6061|-31.86|115.84|Westminster|WA
+6062|-31.89|115.91|Morley|WA
+6063|-31.86|115.94|Beechboro|WA
+6064|-31.83|115.85|Girrawheen|WA
+6065|-31.77|115.84|Hocking|WA
+6066|-31.84|115.90|Ballajura|WA
+6067|-31.81|115.88|Cullacabardee|WA
+6068|-31.81|115.94|Whiteman|WA
+6069|-31.77|116.01|Belhus|WA
+6070|-31.92|116.08|Darlington|WA
+6071|-31.90|116.11|Glen Forrest|WA
+6072|-31.91|116.14|Mahogany Creek|WA
+6073|-31.90|116.17|Mundaring|WA
+6074|-31.90|116.20|Sawyers Valley|WA
+6076|-31.98|116.09|Piesse Brook|WA
+6077|-31.76|115.85|Jandabup|WA
+6078|-31.68|115.83|Pinjar|WA
+6079|-31.76|115.92|Melaleuca|WA
+6081|-31.87|116.15|Parkerville|WA
+6082|-31.81|116.25|Bailup|WA
+6083|-31.73|116.28|Morangup|WA
+6084|-31.64|116.07|Bullsbrook|WA
+6090|-31.86|115.89|Malaga|WA
+6100|-31.97|115.90|Burswood|WA
+6101|-31.98|115.91|Carlisle|WA
+6102|-32.00|115.91|Bentley|WA
+6103|-31.96|115.91|Rivervale|WA
+6104|-31.94|115.93|Ascot|WA
+6105|-31.96|115.94|Cloverdale|WA
+6106|-31.99|115.94|Welshpool|WA
+6107|-32.02|115.96|East Cannington|WA
+6108|-32.06|115.95|Thornlie|WA
+6109|-32.04|116.01|Orange Grove|WA
+6110|-32.08|115.98|Huntingdale|WA
+6111|-32.12|116.06|Roleystone|WA
+6112|-32.15|116.00|Haynes|WA
+6121|-32.24|115.91|Oakford|WA
+6122|-32.23|115.99|Byford|WA
+6123|-32.29|115.99|Whitby|WA
+6124|-32.34|116.06|Jarrahdale|WA
+6125|-32.37|115.97|Serpentine|WA
+6126|-32.47|116.01|Keysbrook|WA
+6147|-32.04|115.93|Lynwood|WA
+6148|-32.03|115.89|Riverton|WA
+6149|-32.06|115.86|Leeming|WA
+6150|-32.05|115.84|Winthrop|WA
+6151|-31.98|115.87|South Perth|WA
+6152|-32.01|115.87|Manning|WA
+6153|-32.03|115.84|Canning Bridge Applecross|WA
+6154|-32.04|115.82|Myaree|WA
+6155|-32.06|115.90|Canning Vale|WA
+6156|-32.04|115.80|Willagee|WA
+6157|-32.04|115.79|Palmyra|WA
+6158|-32.04|115.78|East Fremantle|WA
+6159|-32.03|115.75|North Fremantle|WA
+6160|-32.05|115.76|Fremantle|WA
+6161|-31.99|115.55|Rottnest Island|WA
+6162|-32.07|115.77|Beaconsfield|WA
+6163|-32.08|115.80|Coolbellup|WA
+6164|-32.14|115.85|Success|WA
+6165|-32.20|115.79|Naval Base|WA
+6166|-32.14|115.78|Munster|WA
+6167|-32.23|115.83|Orelia|WA
+6168|-32.28|115.74|Rockingham|WA
+6169|-32.31|115.74|Safety Bay|WA
+6170|-32.26|115.82|Wellard|WA
+6171|-32.34|115.81|Baldivis|WA
+6172|-32.36|115.76|Port Kennedy|WA
+6173|-32.41|115.76|Secret Harbour|WA
+6174|-32.42|115.76|Golden Bay|WA
+6175|-32.44|115.76|Singleton|WA
+6176|-32.43|115.78|Karnup|WA
+6180|-32.48|115.77|Parklands|WA
+6181|-32.48|115.80|Stake Hill|WA
+6182|-32.44|115.82|Keralup|WA
+6207|-32.51|116.01|Myara|WA
+6208|-32.64|115.84|West Pinjarra|WA
+6209|-32.55|115.78|Furnissdale|WA
+6210|-32.55|115.74|Dudley Park|WA
+6211|-32.72|115.65|Bouvard|WA
+6213|-32.71|116.07|Dwellingup|WA
+6214|-32.75|115.80|West Coolup|WA
+6215|-32.84|115.82|Waroona|WA
+6218|-32.96|115.90|Yarloop|WA
+6220|-33.07|115.89|Harvey|WA
+6221|-33.13|115.91|Mornington|WA
+6223|-33.18|115.85|Benger|WA
+6224|-33.25|115.86|Brunswick|WA
+6225|-33.40|116.18|Collie|WA
+6226|-33.29|115.79|Roelands|WA
+6227|-33.32|115.82|Burekup|WA
+6228|-33.33|115.75|Waterloo|WA
+6229|-33.35|115.71|Picton|WA
+6230|-33.35|115.65|Carey Park|WA
+6231|-33.33|115.64|Bunbury|WA
+6232|-33.31|115.72|Millbridge|WA
+6233|-33.20|115.73|Parkfield|WA
+6236|-33.42|115.81|Henty|WA
+6237|-33.50|115.69|Boyanup|WA
+6239|-33.58|115.88|Beelerup|WA
+6240|-33.53|115.97|Lowden|WA
+6243|-33.69|116.22|Wilga|WA
+6244|-33.89|116.63|Kulikup|WA
+6251|-33.71|115.87|Kirup|WA
+6252|-33.75|115.95|Mullalyup|WA
+6253|-33.79|115.99|Balingup|WA
+6254|-33.83|116.06|North Greenbushes|WA
+6255|-33.93|116.16|Hester|WA
+6256|-34.03|116.16|Glenlynn|WA
+6258|-34.27|116.19|Dingup|WA
+6260|-34.41|115.93|Channybearup|WA
+6262|-34.64|116.11|Northcliffe|WA
+6271|-33.56|115.54|Capel|WA
+6275|-34.01|115.69|Jalbarragup|WA
+6280|-33.68|115.33|West Busselton|WA
+6281|-33.62|115.08|Quedjinup|WA
+6282|-33.68|115.07|Yallingup|WA
+6284|-33.86|115.14|Cowaramup|WA
+6285|-33.96|115.12|Margaret River|WA
+6286|-34.05|115.07|Witchcliffe|WA
+6288|-34.18|115.21|Alexandra Bridge|WA
+6290|-34.29|115.15|Augusta|WA
+6302|-31.89|116.78|York|WA
+6304|-32.19|116.96|Kokeby|WA
+6306|-32.36|117.27|Aldersyde|WA
+6308|-32.63|116.85|Pumphreys Bridge|WA
+6309|-32.65|117.19|Popanyinning|WA
+6311|-32.77|117.17|Yornaning|WA
+6312|-32.95|117.23|Narrogin|WA
+6313|-33.07|117.23|Highbury|WA
+6315|-33.30|117.40|Wagin|WA
+6316|-33.53|117.41|Woodanilling|WA
+6317|-33.64|117.67|Coblinine|WA
+6318|-33.86|117.64|Broomehill|WA
+6320|-34.09|117.64|Tambellup|WA
+6321|-34.28|117.52|Cranbrook|WA
+6322|-34.48|117.39|Tenterden|WA
+6323|-34.49|117.62|Kendenup|WA
+6324|-34.62|117.77|Mount Barker|WA
+6326|-34.77|117.71|Narrikup|WA
+6327|-34.89|117.63|Redmond|WA
+6328|-34.60|118.41|Cape Riche|WA
+6330|-35.01|117.88|Yakamia|WA
+6331|-34.70|117.88|Albany Dc|WA
+6332|-35.00|117.87|Albany|WA
+6333|-34.95|117.13|Kordabup|WA
+6335|-33.93|118.06|Gnowangerup|WA
+6336|-34.01|118.53|Ongerup|WA
+6337|-33.94|119.16|Fitzgerald|WA
+6338|-34.26|118.26|Amelup|WA
+6341|-33.55|118.15|Nyabing|WA
+6343|-33.54|118.61|Pingrup|WA
+6346|-33.68|119.83|West River|WA
+6348|-33.93|120.13|Hopetoun|WA
+6350|-33.31|117.75|Dumbleyung|WA
+6351|-33.18|117.92|North Moulyinning|WA
+6352|-33.22|118.10|South Kukerin|WA
+6353|-33.07|118.51|Lake Grace|WA
+6355|-33.09|119.27|East Newdegate|WA
+6356|-33.17|119.72|Hatter Hill|WA
+6357|-32.68|118.71|Pingaring|WA
+6358|-32.47|118.69|Karlgarin|WA
+6359|-32.45|119.35|Hyden|WA
+6361|-32.96|117.82|Harrismith|WA
+6363|-32.87|118.09|Dudinin|WA
+6365|-32.69|118.10|Kulin|WA
+6367|-32.48|118.27|Kondinin|WA
+6368|-32.18|118.45|South Kumminin|WA
+6369|-32.05|118.75|Mount Walker|WA
+6370|-32.77|117.71|East Wickepin|WA
+6372|-32.60|117.63|Yealering|WA
+6373|-32.50|117.74|Bullaring|WA
+6375|-32.31|117.91|Corrigin|WA
+6383|-32.00|117.36|Mawson|WA
+6384|-31.89|117.68|Pantapin|WA
+6385|-31.98|117.74|Kwolyin|WA
+6386|-31.94|117.85|Shackleton|WA
+6390|-32.81|116.45|Boddington|WA
+6391|-33.05|116.73|Tarwonga|WA
+6392|-33.34|116.74|Darkan|WA
+6393|-33.52|116.75|Trigwell|WA
+6394|-33.75|116.91|Changerup|WA
+6395|-33.96|117.14|Jingalup|WA
+6396|-34.39|116.87|Frankland|WA
+6397|-34.51|117.02|Rocky Gully|WA
+6398|-34.98|116.71|Walpole|WA
+6401|-31.60|116.71|Malabaine|WA
+6403|-31.64|116.80|Grass Valley|WA
+6405|-31.57|117.03|Meckering|WA
+6407|-31.61|117.25|Cunderdin|WA
+6409|-31.61|117.50|Doongin|WA
+6410|-31.63|117.71|Kellerberrin|WA
+6411|-31.62|117.88|South Doodlakine|WA
+6412|-31.48|117.95|Baandee|WA
+6413|-31.53|118.08|Hines Hill|WA
+6414|-31.52|118.17|Nangeenan|WA
+6415|-31.53|118.33|Norpa|WA
+6418|-31.98|118.13|Bruce Rock|WA
+6419|-32.11|118.21|Ardath|WA
+6420|-31.80|118.57|Cramphorne|WA
+6421|-31.40|118.50|Burracoppin|WA
+6422|-31.37|118.57|Walgoolan|WA
+6423|-31.17|118.71|Westonia|WA
+6424|-31.36|118.89|Bodallin|WA
+6425|-31.45|119.11|Dulyalbin|WA
+6426|-31.45|119.34|Marvel Loch|WA
+6427|-30.82|119.54|Koolyanobbing|WA
+6428|-32.14|118.04|Babakin|WA
+6429|-31.03|120.97|Bullabulling|WA
+6430|-30.75|121.45|West Lamington|WA
+6431|-30.71|121.63|Boorara|WA
+6432|-30.78|121.49|Boulder|WA
+6433|-30.73|121.46|Kalgoorlie|WA
+6434|-30.99|123.58|Zanthus|WA
+6436|-29.55|120.47|Ularring|WA
+6437|-27.92|120.69|Sir Samuel|WA
+6438|-29.04|121.61|Lake Darlot|WA
+6440|-28.04|123.13|Cosmo Newbery|WA
+6442|-31.20|121.67|Kambalda|WA
+6443|-32.04|123.62|Fraser Range|WA
+6445|-33.08|121.38|Salmon Gums|WA
+6446|-33.22|121.73|Grass Patch|WA
+6447|-33.45|121.93|Scaddan|WA
+6448|-33.64|121.82|Gibson|WA
+6450|-33.79|121.89|Windabout|WA
+6452|-33.87|121.90|Cape Arid|WA
+6460|-31.30|116.83|Goomalling|WA
+6461|-31.12|117.04|Koomberkine|WA
+6462|-31.25|117.17|Hindmarsh|WA
+6463|-31.14|117.29|Benjaberring|WA
+6465|-30.88|117.16|Manmanning|WA
+6466|-30.74|117.13|Cadoux|WA
+6467|-30.54|117.16|Burakin|WA
+6468|-30.35|117.12|Kalannie|WA
+6470|-30.42|117.31|Kulja|WA
+6472|-30.04|117.87|Bimbijy|WA
+6473|-30.39|118.16|North Wialki|WA
+6475|-30.77|117.48|Koorda|WA
+6476|-30.77|117.68|Gabbin|WA
+6477|-30.78|117.93|Bencubbin|WA
+6479|-30.76|118.21|Wattoning|WA
+6480|-31.30|118.21|Nukarni|WA
+6484|-30.98|119.11|Bullfinch|WA
+6485|-31.16|117.47|Korrelocking|WA
+6487|-31.17|117.66|Yelbeni|WA
+6488|-31.12|117.79|Trayning|WA
+6489|-31.11|117.92|Kununoppin|WA
+6490|-31.18|118.12|Nungarin|WA
+6501|-31.57|115.97|Muchea|WA
+6502|-31.37|116.02|Bindoon|WA
+6503|-31.31|115.86|Granville|WA
+6504|-31.31|116.07|Mooliabeenee|WA
+6505|-31.16|116.10|Wannamal|WA
+6506|-31.03|116.05|Mogumber|WA
+6507|-30.78|115.63|Cataby|WA
+6509|-30.94|116.23|Glentromie|WA
+6510|-30.71|116.06|Barberton|WA
+6511|-30.50|115.07|Cervantes|WA
+6512|-30.42|116.05|Namban|WA
+6513|-30.21|116.13|Gunyidi|WA
+6514|-30.01|114.98|Green Head|WA
+6515|-29.94|116.08|Coorow|WA
+6516|-30.31|115.04|Jurien Bay|WA
+6517|-29.64|115.98|Winchester|WA
+6518|-29.92|115.25|Warradarge|WA
+6519|-29.52|115.67|Arrino|WA
+6521|-30.34|115.53|Badgingarra|WA
+6522|-29.18|115.47|Mingenew|WA
+6525|-29.25|115.02|Yardarino|WA
+6528|-29.00|114.81|South Greenough|WA
+6530|-28.77|114.63|Wonthella|WA
+6531|-28.78|114.61|Geraldton|WA
+6532|-28.58|114.79|Nanson|WA
+6535|-28.35|114.63|Northampton|WA
+6536|-27.60|114.52|Kalbarri|WA
+6537|-26.13|113.71|Nanga|WA
+6556|-31.85|116.31|Malmalling|WA
+6558|-31.80|116.31|Wooroloo|WA
+6560|-31.77|116.37|Wundowie|WA
+6562|-31.80|116.45|Copley|WA
+6564|-31.72|116.52|Clackline|WA
+6566|-31.53|116.46|Toodyay|WA
+6567|-31.52|116.32|Julimar|WA
+6568|-31.27|116.50|Bolgart|WA
+6569|-31.11|116.41|Old Plains|WA
+6571|-30.93|116.41|Yerecoin|WA
+6572|-30.83|116.39|Piawaning|WA
+6574|-30.66|116.41|Gabalong|WA
+6575|-30.47|116.37|Miling|WA
+6603|-30.89|116.61|Lake Ninan|WA
+6605|-30.71|116.80|Kondut|WA
+6606|-30.58|116.77|Ballidu|WA
+6608|-30.46|116.68|Marne|WA
+6609|-30.25|116.69|Dalwallinu|WA
+6612|-30.08|116.74|Wubin|WA
+6613|-29.98|116.56|Buntine|WA
+6614|-29.86|116.53|Maya|WA
+6616|-29.75|116.46|Latham|WA
+6620|-29.36|116.49|Rothsay|WA
+6623|-29.24|116.09|Koolanooka|WA
+6625|-29.18|115.84|Merkanooka|WA
+6627|-28.89|115.88|Canna|WA
+6628|-28.77|115.75|Tardun|WA
+6630|-28.44|115.54|Nunierra|WA
+6631|-28.52|115.81|Pindar|WA
+6632|-28.64|115.24|Tenindewa|WA
+6635|-27.82|116.64|Yalgoo|WA
+6638|-28.17|117.90|Mount Magnet|WA
+6639|-28.40|119.02|Sandstone|WA
+6640|-27.17|117.89|Cue|WA
+6642|-25.22|118.60|Angelo River|WA
+6646|-25.31|122.25|Little Sandy Desert|WA
+6701|-24.87|113.77|Inggarda|WA
+6705|-24.81|116.09|Gascoyne River|WA
+6707|-22.18|114.09|Learmonth|WA
+6710|-22.12|115.38|Peedamulla|WA
+6711|-20.98|116.69|Thevenard Island|WA
+6712|-20.98|116.69|Barrow Island|WA
+6713|-20.67|116.72|Dampier|WA
+6714|-20.75|116.83|Millars Well|WA
+6716|-21.64|116.33|Hamersley Range|WA
+6718|-20.80|117.49|Roebourne|WA
+6720|-20.68|117.18|Cossack|WA
+6721|-20.41|118.62|Wedgefield|WA
+6722|-20.39|118.61|South Hedland|WA
+6723|-20.35|119.53|Goldsworthy|WA
+6725|-17.95|122.23|Djugun|WA
+6726|-17.95|122.22|Cable Beach|WA
+6728|-17.86|123.70|Willare|WA
+6731|-20.58|119.19|Cockatoo Island|WA
+6733|-21.05|118.43|Koolan Island|WA
+6740|-15.92|126.81|Drysdale River|WA
+6743|-16.45|128.24|Durack|WA
+6751|-22.69|117.80|Chichester|WA
+6753|-23.36|119.74|Newman|WA
+6754|-23.20|117.67|Paraburdoo|WA
+6758|-21.89|120.12|Nullagine|WA
+6760|-21.16|119.73|Marble Bar|WA
+6761|-21.17|119.74|Shay Gap|WA
+6762|-21.21|123.26|Telfer|WA
+6765|-18.34|125.20|Fitzroy Crossing|WA
+6770|-18.65|127.67|Mcbeath|WA
+6800|-31.95|115.86|Perth|WA
+6803|-31.95|115.86|Northbridge|WA
+6809|-31.95|115.86|Perth|WA
+6817|-31.95|115.86|Perth|WA
+6820|-31.95|115.86|Perth|WA
+6827|-31.95|115.86|Perth|WA
+6830|-31.95|115.86|Perth|WA
+6831|-31.93|115.83|Perth St Georges Tce|WA
+6832|-31.94|115.85|Perth Adelaide Tce|WA
+6837|-31.95|115.86|Perth|WA
+6838|-31.95|115.86|Perth|WA
+6839|-31.95|115.86|Perth|WA
+6840|-31.95|115.86|Perth|WA
+6841|-31.95|115.86|Perth|WA
+6842|-31.95|115.86|Perth|WA
+6843|-31.95|115.86|Perth|WA
+6844|-31.95|115.86|Perth|WA
+6845|-31.95|115.86|Perth|WA
+6846|-31.95|115.86|Perth|WA
+6847|-31.95|115.86|Perth|WA
+6848|-31.95|115.86|Perth|WA
+6849|-31.93|115.83|Perth Bc|WA
+6850|-31.94|115.85|Cloisters Square|WA
+6865|-31.95|115.86|Northbridge|WA
+6872|-31.95|115.84|West Perth|WA
+6892|-31.96|115.87|East Perth|WA
+6900|-31.94|115.84|Leederville|WA
+6901|-31.94|115.83|West Leederville|WA
+6902|-31.94|115.84|Leederville|WA
+6903|-31.94|115.84|Leederville|WA
+6904|-31.95|115.81|Subiaco|WA
+6905|-31.96|115.81|Northlands|WA
+6906|-31.93|115.85|North Perth|WA
+6907|-31.98|115.81|Nedlands|WA
+6909|-31.98|115.81|Nedlands|WA
+6910|-31.98|115.78|Claremont|WA
+6911|-32.00|115.77|Cottesloe|WA
+6912|-32.01|115.76|Mosman Park|WA
+6913|-31.93|115.80|Wembley|WA
+6914|-31.88|115.83|Balcatta|WA
+6915|-31.92|115.84|Mount Hawthorn|WA
+6916|-31.94|115.79|Osborne Park|WA
+6917|-31.90|115.81|Osborne Park|WA
+6918|-31.89|115.80|Innaloo|WA
+6919|-31.98|115.78|Joondalup Dc|WA
+6920|-31.86|115.76|North Beach|WA
+6921|-31.87|115.78|Karrinyup|WA
+6922|-31.90|115.76|Scarborough|WA
+6923|-31.81|115.74|Hillarys|WA
+6924|-31.83|115.80|Greenwood|WA
+6925|-31.92|115.86|Walliston Dc|WA
+6926|-31.99|116.07|Kalamunda|WA
+6929|-31.93|115.87|Mount Lawley|WA
+6931|-31.93|115.89|Maylands|WA
+6932|-31.92|115.88|Inglewood|WA
+6933|-31.92|115.92|Bayswater|WA
+6934|-31.91|115.94|Bassendean|WA
+6935|-31.90|115.97|Guildford|WA
+6936|-31.91|115.93|Midland Dc|WA
+6937|-31.90|115.83|Tuart Hill|WA
+6938|-31.90|115.83|Tuart Hill|WA
+6939|-31.90|115.83|Tuart Hill|WA
+6940|-31.90|115.83|Tuart Hill|WA
+6941|-31.86|115.87|Mirrabooka|WA
+6942|-31.75|115.80|Bassendean Dc|WA
+6943|-31.89|115.91|Morley|WA
+6944|-31.85|115.88|Malaga|WA
+6945|-31.75|115.80|Malaga Dc|WA
+6946|-31.75|115.80|Wanneroo|WA
+6947|-31.75|115.80|Wangara Dc|WA
+6951|-31.98|115.87|South Perth|WA
+6952|-31.99|115.86|Como|WA
+6953|-32.02|115.83|Applecross|WA
+6954|-32.04|115.83|Booragoon|WA
+6955|-32.05|115.89|Willetton|WA
+6956|-32.04|115.80|Melville|WA
+6957|-32.05|115.79|Palmyra|WA
+6958|-32.05|115.77|Royal Australian Navy Warships|WA
+6959|-32.05|115.77|Fremantle|WA
+6960|-32.28|115.72|Myaree Bc|WA
+6961|-32.28|115.72|Palmyra Dc|WA
+6963|-32.08|115.78|Hamilton Hill|WA
+6964|-32.14|115.85|Success|WA
+6965|-32.28|115.72|Bibra Lake Dc|WA
+6966|-32.23|115.78|Kwinana|WA
+6967|-32.28|115.72|Rockingham Dc|WA
+6968|-32.28|115.73|Rockingham|WA
+6969|-32.28|115.72|Rockingham Beach|WA
+6970|-31.99|115.86|Canning Vale Dc|WA
+6979|-31.98|115.91|Victoria Park|WA
+6980|-32.02|115.95|Cannington|WA
+6981|-31.99|115.90|East Victoria Park|WA
+6982|-32.00|115.92|Bentley|WA
+6983|-32.00|115.94|Bentley Dc|WA
+6984|-31.94|115.93|Belmont|WA
+6985|-31.96|115.94|Cloverdale|WA
+6986|-32.00|115.94|Welshpool Dc|WA
+6987|-32.02|115.95|Cannington|WA
+6988|-32.06|115.95|Thornlie|WA
+6989|-32.05|115.98|Maddington|WA
+6990|-32.08|116.01|Gosnells|WA
+6991|-32.12|116.03|Kelmscott|WA
+6992|-32.15|116.01|Armadale|WA
+6997|-32.12|116.01|Kelmscott Dc|WA
+7000|-42.87|147.32|Hobart|TAS
+7001|-42.88|147.33|Hobart|TAS
+7002|-42.87|147.32|North Hobart|TAS
+7004|-42.89|147.32|Battery Point|TAS
+7005|-42.91|147.34|Sandy Bay|TAS
+7006|-42.89|147.32|Sandy Bay|TAS
+7007|-42.92|147.33|Mount Nelson|TAS
+7008|-42.85|147.30|New Town|TAS
+7009|-42.84|147.30|Moonah|TAS
+7010|-42.83|147.27|Montrose|TAS
+7011|-42.79|147.25|Berriedale|TAS
+7012|-42.83|147.19|Glenlusk|TAS
+7015|-42.85|147.36|Lindisfarne|TAS
+7016|-42.81|147.35|Risdon Vale|TAS
+7017|-42.78|147.31|Otago|TAS
+7018|-42.87|147.38|Bellerive|TAS
+7019|-42.90|147.45|Clarendon Vale|TAS
+7020|-42.97|147.51|Clifton Beach|TAS
+7021|-42.91|147.49|Lauderdale|TAS
+7022|-43.03|147.42|South Arm|TAS
+7023|-42.99|147.40|Opossum Bay|TAS
+7024|-42.96|147.53|Cremorne|TAS
+7025|-42.76|147.42|Dulcot|TAS
+7026|-42.65|147.42|Campania|TAS
+7027|-42.53|147.36|Colebrook|TAS
+7030|-42.40|147.12|Apsley|TAS
+7050|-42.96|147.31|Kingston|TAS
+7051|-42.98|147.30|Kingston|TAS
+7052|-43.00|147.32|Blackmans Bay|TAS
+7053|-42.96|147.34|Bonnet Hill|TAS
+7054|-43.03|147.26|Margate|TAS
+7055|-42.99|147.29|Huntingfield|TAS
+7109|-43.14|147.01|Lower Wattle Grove|TAS
+7112|-43.24|147.13|Randalls Bay|TAS
+7113|-43.09|147.00|Franklin|TAS
+7116|-43.21|146.99|Surges Bay|TAS
+7117|-43.31|147.02|Dover|TAS
+7119|-42.41|147.39|Stonor|TAS
+7120|-42.36|147.47|Andover|TAS
+7139|-42.77|146.05|Strathgordon|TAS
+7140|-42.68|146.83|Karanja|TAS
+7150|-43.12|147.24|Oyster Cove|TAS
+7151|-42.72|146.92|Macquarie|TAS
+7155|-43.12|147.24|Kettering|TAS
+7162|-43.17|147.23|Woodbridge|TAS
+7163|-43.22|147.25|Middleton|TAS
+7170|-42.86|147.48|Acton Park|TAS
+7171|-42.79|147.52|Midway Point|TAS
+7172|-42.74|147.59|Pawleena|TAS
+7173|-42.87|147.64|Carlton|TAS
+7174|-42.82|147.80|Copping|TAS
+7175|-42.81|147.85|Marion Bay|TAS
+7176|-42.78|147.80|Kellevie|TAS
+7177|-42.88|147.85|Dunalley|TAS
+7178|-42.96|147.85|Murdunna|TAS
+7179|-43.02|147.92|Eaglehawk Neck|TAS
+7180|-43.05|147.87|Taranna|TAS
+7182|-43.11|147.86|Port Arthur|TAS
+7183|-43.15|147.77|Highcroft|TAS
+7184|-43.12|147.74|Cape Raoul|TAS
+7185|-43.06|147.76|Premaydena|TAS
+7186|-43.01|147.69|Sloping Main|TAS
+7187|-43.07|147.81|Koonya|TAS
+7190|-42.33|147.95|Pontypool|TAS
+7209|-42.12|147.63|Ross|TAS
+7210|-41.98|147.67|Campbell Town|TAS
+7211|-41.80|147.39|Cleveland|TAS
+7212|-41.54|147.45|Blessington|TAS
+7213|-41.73|147.79|Avoca|TAS
+7214|-41.54|147.88|Mangana|TAS
+7215|-41.64|148.26|Freycinet|TAS
+7216|-41.27|148.18|Goshen|TAS
+7248|-41.39|147.13|Mayfield|TAS
+7249|-41.47|147.16|Kings Meadows|TAS
+7250|-41.45|147.13|West Launceston|TAS
+7252|-41.18|147.02|Hillwood|TAS
+7253|-41.12|146.85|Bell Bay|TAS
+7254|-41.17|147.21|Lebrina|TAS
+7255|-40.01|148.00|Strzelecki|TAS
+7256|-39.92|143.97|Pegarah|TAS
+7257|-40.38|148.03|Cape Barren Island|TAS
+7258|-41.51|147.20|Relbia|TAS
+7259|-41.32|147.36|Targa|TAS
+7260|-41.17|147.50|Scottsdale|TAS
+7261|-41.14|147.74|Branxholm|TAS
+7262|-40.95|147.62|Waterhouse|TAS
+7263|-41.28|147.71|Talawa|TAS
+7264|-41.01|147.96|South Mount Cameron|TAS
+7265|-41.06|147.81|Banca|TAS
+7267|-41.25|147.15|Karoola|TAS
+7268|-41.25|147.22|Lilydale|TAS
+7270|-41.16|146.82|Beauty Point|TAS
+7275|-41.30|146.93|Exeter|TAS
+7276|-41.29|146.97|Gravelly Beach|TAS
+7277|-41.36|147.00|Grindelwald|TAS
+7290|-41.51|147.07|Hadspen|TAS
+7291|-41.54|147.01|Carrick|TAS
+7292|-41.48|146.90|Quamby Bend|TAS
+7300|-41.57|147.18|Perth|TAS
+7301|-41.62|146.99|Bishopsbourne|TAS
+7302|-41.70|146.96|Bracknell|TAS
+7303|-41.57|146.84|Cluan|TAS
+7304|-41.56|146.57|Walls Of Jerusalem|TAS
+7305|-41.35|146.45|Merseylea|TAS
+7306|-41.43|146.26|Claude Road|TAS
+7307|-41.19|146.54|Thirlstane|TAS
+7310|-41.23|146.31|Eugenana|TAS
+7315|-41.27|146.13|Sprent|TAS
+7316|-41.13|145.99|Cuprona|TAS
+7320|-41.07|145.90|Upper Burnie|TAS
+7321|-41.10|145.62|Tewkesbury|TAS
+7322|-41.04|145.82|Somerset|TAS
+7325|-41.07|145.64|Calder|TAS
+7330|-40.93|145.03|Christmas Hills|TAS
+7331|-40.76|145.29|Stanley|TAS
+7466|-42.07|145.60|Gormanston|TAS
+7467|-42.08|145.55|Lake Margaret|TAS
+7468|-42.15|145.33|Strahan|TAS
+7469|-41.85|145.26|Zeehan|TAS
+7470|-41.78|145.54|Rosebery|TAS
+7800|-42.88|147.33|Hobart|TAS
+7802|-42.88|147.33|Hobart|TAS
+7803|-42.88|147.33|Hobart|TAS
+7804|-42.88|147.33|Hobart|TAS
+7805|-42.88|147.33|Hobart|TAS
+7806|-42.88|147.33|Hobart|TAS
+7807|-42.88|147.33|Hobart|TAS
+7808|-42.88|147.33|Hobart|TAS
+7809|-42.88|147.33|Hobart|TAS
+7810|-42.88|147.33|Hobart|TAS
+7811|-42.88|147.33|Hobart|TAS
+7812|-42.88|147.33|Hobart|TAS
+7813|-42.88|147.33|Hobart|TAS
+7814|-42.88|147.33|Hobart|TAS
+7823|-42.88|147.33|Hobart|TAS
+7824|-42.88|147.33|Hobart|TAS
+7827|-42.88|147.33|Hobart|TAS
+7828|-42.88|147.33|Hobart|TAS
+7829|-42.88|147.33|Hobart|TAS
+7845|-42.88|147.33|Hobart|TAS
+7850|-42.88|147.33|Hobart|TAS
+7901|-41.44|147.13|Launceston|TAS
+7902|-41.44|147.13|Launceston|TAS
+7903|-41.44|147.13|Launceston|TAS
+7904|-41.44|147.13|Launceston|TAS
+7905|-41.44|147.13|Launceston|TAS
+7906|-41.44|147.13|Launceston|TAS
+7907|-41.44|147.13|Launceston|TAS
+7908|-41.44|147.13|Launceston|TAS
+7915|-41.06|145.90|Burnie|TAS
+7916|-41.44|147.13|Launceston|TAS
+7917|-41.44|147.13|Launceston|TAS
+7918|-41.44|147.13|Launceston|TAS
+7919|-41.44|147.13|Launceston|TAS
+7920|-41.44|147.13|Launceston|TAS
+7921|-41.44|147.13|Launceston|TAS
+7922|-41.44|147.13|Launceston|TAS
+7923|-41.44|147.13|Launceston|TAS
+8001|-37.81|144.96|Melbourne|VIC
+8002|-37.82|144.99|East Melbourne|VIC
+8003|-37.82|144.98|Collins Street East|VIC
+8004|-37.82|144.98|St Kilda Road|VIC
+8005|-37.82|144.98|World Trade Centre|VIC
+8006|-37.82|144.98|Abeckett Street|VIC
+8007|-37.82|144.98|Collins Street West|VIC
+8008|-37.82|144.98|St Kilda Road Central|VIC
+8009|-37.82|144.98|Flinders Lane|VIC
+8010|-37.81|144.95|Law Courts|VIC
+8011|-37.81|144.95|Little Lonsdale Street|VIC
+8012|-37.81|144.95|Docklands|VIC
+8045|-37.81|144.96|Melbourne|VIC
+8051|-37.81|144.96|Melbourne|VIC
+8060|-37.81|144.96|Melbourne|VIC
+8061|-37.81|144.96|Melbourne|VIC
+8066|-37.81|144.96|Melbourne|VIC
+8069|-37.81|144.96|Melbourne|VIC
+8070|-37.81|144.96|Melbourne|VIC
+8071|-37.81|144.96|Melbourne|VIC
+8102|-37.81|144.96|Melbourne|VIC
+8103|-37.81|144.96|Melbourne|VIC
+8107|-37.81|144.96|Melbourne|VIC
+8108|-37.81|144.96|Melbourne|VIC
+8111|-37.81|144.96|Melbourne|VIC
+8120|-37.81|144.96|Melbourne|VIC
+8205|-37.81|144.96|Melbourne|VIC
+8383|-37.81|144.96|Melbourne|VIC
+8386|-37.81|144.96|Melbourne|VIC
+8388|-37.81|144.96|Melbourne|VIC
+8390|-37.81|144.96|Melbourne|VIC
+8393|-37.81|144.96|Melbourne|VIC
+8394|-37.81|144.96|Melbourne|VIC
+8396|-37.81|144.96|Melbourne|VIC
+8399|-37.81|144.96|Melbourne|VIC
+8627|-37.84|145.07|Camberwell|VIC
+9000|-27.47|153.03|Brisbane|QLD
+9001|-27.47|153.03|Brisbane|QLD
+9002|-27.47|153.03|Brisbane|QLD
+9005|-27.47|153.03|Brisbane|QLD
+9007|-27.47|153.03|Brisbane|QLD
+9008|-27.47|153.03|Brisbane|QLD
+9009|-27.47|153.03|Brisbane|QLD
+9010|-27.47|153.03|Brisbane|QLD
+9013|-27.47|153.03|Brisbane|QLD
+9015|-27.47|153.03|Brisbane|QLD
+9016|-27.47|153.03|Brisbane GPO Boxes|QLD
+9017|-27.47|153.03|Brisbane GPO Boxes|QLD
+9018|-27.47|153.03|Brisbane GPO Boxes|QLD
+9019|-27.47|153.03|Brisbane GPO Boxes|QLD
+9020|-27.47|153.03|Brisbane|QLD
+9021|-27.47|153.03|Brisbane GPO Boxes|QLD
+9022|-27.47|153.03|Brisbane GPO Boxes|QLD
+9023|-27.47|153.03|Brisbane GPO Boxes|QLD
+9943|-21.15|149.17|Mackay|QLD
+9944|-20.28|148.70|Cannonvale|QLD`.split('\n').map(l => { const [p, la, lo, name, state] = l.split('|'); return [p, { la: +la, lo: +lo, name, state }]; }));

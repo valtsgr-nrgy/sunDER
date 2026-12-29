@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SunDER car steps</title>
+<style>
+:root{--blue:#1d56f0;--ink:#0a1738;--sun:#ffc933;--paper:#f3f6fc;--mute:#56617d;--line:#d5dded}
+*{box-sizing:border-box}body{margin:0;font:400 17px/1.45 -apple-system,system-ui,Inter,sans-serif;color:var(--ink);background:#dfe8fa}
+main{max-width:1240px;margin:0 auto;padding:clamp(1.5rem,4vw,3.5rem) clamp(1rem,3vw,2rem)}h1,h2,h3,p,ol,dl,dd{margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.2rem);line-height:1;letter-spacing:-.04em;text-wrap:balance}h2{font-size:1.5rem;letter-spacing:-.025em}h3{font-size:1rem;margin-top:1rem}
+.lead{max-width:62ch;margin-top:.9rem;font-size:1.125rem;color:#3b4766}a{color:var(--blue)}:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+form{display:flex;flex-wrap:wrap;gap:1.2rem 2.5rem;align-items:end;margin:2rem 0 1.4rem;padding:1.2rem 1.4rem;border-radius:22px;background:var(--ink);color:#fff}
+form label{display:grid;gap:.4rem;font-weight:600}form output{color:var(--sun)}input[type=range]{width:min(320px,70vw);height:32px;accent-color:var(--sun)}select{font:inherit;min-height:44px;border-radius:12px;border:0;padding:0 .8rem;color:var(--ink);background:#fff}
+.scroll{overflow-x:auto;background:#fff;border-radius:22px;padding:.4rem 1.2rem}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:.75rem .8rem .75rem 0;border-top:1px solid var(--line);vertical-align:top}thead th{border:0;color:var(--mute);font-weight:600}
+#cards{columns:3 340px;column-gap:1.1rem;margin-top:1.4rem}article{break-inside:avoid;background:#fff;border-radius:24px;padding:1.3rem 1.4rem;margin-bottom:1.1rem}
+.head{display:flex;justify-content:space-between;align-items:center;gap:1rem}.tag{font-size:.875rem;font-weight:600;border-radius:99px;padding:.2rem .7rem;white-space:nowrap;background:#d9efdf;color:#134d27}.tag.owners{background:#ffeab0;color:#5a4000}.tag.gap{background:#e4e8f1;color:#3b4766}
+.speed{margin-top:.8rem;padding:.7rem 1rem;border-radius:14px;background:var(--paper)}.speed b{font-size:1.25rem;letter-spacing:-.02em;display:block}
+ol{padding-left:1.2rem;margin-top:.3rem}li+li{margin-top:.3rem}li::marker{color:var(--blue);font-weight:600}.heads{margin-top:1rem;padding:.7rem .9rem;border-radius:14px;background:#fff3cf}.src{margin-top:1rem;font-size:.9375rem;color:var(--mute)}
+</style>
+</head>
+<body><main>
+<h1>How SunDER tells each car what to do</h1>
+<p class="lead">These are the exact words in the app. Move the slider to see what speed it suggests for each car. Nobody has tried the steps in a real car yet.</p>
+<form><label>Spare sun at its lowest in the window: <output id="lowO"></output><input id="low" type="range" min="1.4" max="10" step="0.1" value="3.4"></label>
+<label>Charger<select id="rate"><option value="2.3">Power point</option><option value="7.4" selected>Wall charger, 7 kW</option><option value="11">Three-phase, 11 kW</option></select></label></form>
+<div class="scroll"><table><thead><tr><th scope="col">Car</th><th scope="col">Speed it suggests</th><th scope="col">What the car offers</th><th scope="col">Where the steps come from</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="cards"></div>
+</main>
+<script src="js/week.js"></script>
+<script src="js/cars.js"></script>
+<script>
+const $ = id => document.getElementById(id), path = t => t.replace(/ > /g, ' <span aria-label="then">›</span> '), list = l => `<ol>${l.map(t => `<li>${path(t)}</li>`).join('')}</ol>`;
+const offers = c => c.noSpeed ? 'No speed setting found' : c.words ? 'Levels, not amps' : c.amps ? `Set amps: ${c.amps.join(', ')} and up` : c.id === 'tesla' ? 'Amps, one at a time' : 'Amps, but we don\'t know the choices';
+const tag = c => !c.from ? ['gap', 'General advice'] : c.from === 'owners' ? ['owners', 'Less certain'] : c.noSpeed ? ['gap', 'Speed missing'] : ['', 'Carmaker\'s own'];
+function draw() {
+  const low = +$('low').value, rate = +$('rate').value, win = { low, share: Math.min(1, low / rate) }, all = CARS.map(c => [c, CarSpeed(c, win, rate)]); $('lowO').textContent = low.toFixed(1) + ' kW';
+  $('rows').innerHTML = all.map(([c, v]) => `<tr><th scope="row">${c.name}</th><td>${v.say}</td><td>${c.from ? offers(c) : 'Varies'}</td><td>${tag(c)[1]}</td></tr>`).join('');
+  $('cards').innerHTML = all.map(([c, v]) => `<article><div class="head"><h2>${c.name}</h2><span class="tag ${tag(c)[0]}">${tag(c)[1]}</span></div><div class="speed"><b>${v.say}</b>${v.why}</div><h3>Set the time</h3>${list(c.time)}<h3>Set the speed</h3>${list(c.speed)}${c.note ? `<p class="heads">${c.note}</p>` : ''}${c.source ? `<p class="src">From <a href="${c.url}">${c.source}</a>.</p>` : ''}</article>`).join('');
+}
+$('low').oninput = $('rate').onchange = draw; draw();
+</script>
+</body></html>

@@ -1,0 +1,5 @@
+.DS_Store
+# Yours, not the project's
+CLAUDE.md
+.claude/
+*.csv

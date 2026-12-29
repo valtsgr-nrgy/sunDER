@@ -1,0 +1,162 @@
+// SCREENS: the questions, the main view and the settings list. The website and the iPhone app both use this file.
+// Inside Scriptable, BOOT holds what was saved last time, and tell() passes news back to the phone.
+const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunder';
+const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, home: .5, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});
+let W = START.W || null, day = -1, stale = !!W, turn = 0;
+// Passing news to the phone: we "visit" a made-up web address with the message in it. phone/scriptable.js reads the address and blocks the visit, so the page stays put.
+const mail = []; let sending = 0;
+const post = () => { sending = 0; if (!mail.length) return; location.href = 'https://sunder.invalid/' + encodeURIComponent(JSON.stringify(mail.shift())); if (mail.length) sending = setTimeout(post, 400); }; // one at a time, or the second would cancel the first
+const tell = m => { if (!inApp) { try { localStorage.setItem('sunder', JSON.stringify(S)); } catch (e) {} return; } const old = mail.findIndex(x => x.type === m.type); if (old >= 0) mail.splice(old, 1); mail.push(m); if (!sending) sending = setTimeout(post, 60); };
+const { clock, n1 } = Week, big = i => clock(i).replace(/(am|pm)/, '<small>$1</small>'), hourName = h => clock(h * 2);
+
+// ---------- Questions ----------
+const FACES = [[180, 'North', 'N'], [-135, 'North-east', 'NE'], [-90, 'East', 'E'], [-45, 'South-east', 'SE'], [0, 'South', 'S'], [45, 'South-west', 'SW'], [90, 'West', 'W'], [135, 'North-west', 'NW']];
+const PLUGS = [[2.3, 'Power point', 'About 2.3 kW'], [7.4, 'Wall charger', '7 kW'], [11, 'Three-phase wall charger', '11 kW']], WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WEEK = [1, 2, 3, 4, 5, 6, 0];
+const UNIT = { kw: ' kW', tilt: '°', size: ' kWh', full: '%', home: ' kW', min: ' kW' }, said = id => id === 'hour' ? hourName(S.hour) : S[id] + UNIT[id];
+const fill = (id, label, a, b, st) => `<div class="fill" style="--v:${(S[id] - a) / (b - a)}"><input type="range" id="${id}" min="${a}" max="${b}" step="${st}" value="${S[id]}" aria-label="${label}" aria-valuetext="${said(id)}"><span aria-hidden="true">${label}</span><output id="${id}O">${said(id)}</output><i></i></div>`;
+const opts = (id, l, two) => `<div class="opts ${two ? 'two' : ''}">${l.map(([v, t, s]) => `<label><input type="radio" name="${id}" value="${v}" ${String(S[id]) === String(v) ? 'checked' : ''}><span>${t}${s ? `<small>${s}</small>` : ''}</span></label>`).join('')}</div>`;
+const faceName = () => FACES.find(f => f[0] === S.face)[1];
+const Q = [
+  { id: 'where', group: 'Your roof', cap: 'A clear day on a typical roof', q: 'Where\'s your roof?', why: 'Your postcode gets you a sun forecast. It\'s the only thing we send, along with your roof\'s angle.', html: () => `<input type="text" id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code" aria-label="Postcode" placeholder="Postcode" value="${S.pc}"><p id="pcN" role="status">${place()}</p>${inApp || single ? '' : '<button type="button" class="plain" id="look">Just looking? Use an example home</button>'}`, ok: () => S.la !== null && !!POSTCODES[S.pc], rows: () => [['Postcode', POSTCODES[S.pc] ? `${POSTCODES[S.pc].name} ${S.pc}` : '']] },
+  { id: 'kw', group: 'Your roof', cap: 'A clear day with your panels', q: 'How big is your solar system?', why: 'It\'s in your inverter app or on the quote. Around 6.6 kW is common.', html: () => fill('kw', 'Panels', 1, 20, .1), rows: () => [['Panels', S.kw + ' kW']] },
+  { id: 'roof', group: 'Your roof', cap: 'Direction moves your sun earlier or later', q: 'Which way do your panels face?', why: 'If they face two ways, pick the side with more.', html: () => `<div id="roseBox">${rose()}</div>${fill('tilt', 'Roof slope, usually about 20°', 0, 60, 1)}`, rows: () => [['Panels face', `${faceName()}, ${S.tilt}°`]] },
+  { id: 'home', group: 'Your home', cap: 'The house takes its share first', q: 'What does the house use around midday?', why: 'A fridge and standby is about 0.3 kW. Add 1 to 2 if the air con\'s on.', html: () => fill('home', 'House uses', .1, 4, .1), rows: () => [['House uses', S.home + ' kW']] },
+  { id: 'has', group: 'Your home', cap: 'A battery takes sun the car could use', q: 'Do you have a home battery?', why: '', html: () => opts('has', [['no', 'No'], ['yes', 'Yes']], true) + `<div id="batt" class="more" ${S.has === 'yes' ? '' : 'hidden'}>${fill('size', 'Size you can use', 3, 50, .5)}${fill('full', 'Usually this full in the morning', 0, 100, 5)}<p class="sub">What gets the sun first?</p>${opts('first', [['battery', 'Battery'], ['car', 'Car']], true)}</div>`, ok: () => !!S.has, rows: () => [['Home battery', S.has === 'yes' ? `${S.size} kWh, ${S.first === 'car' ? 'after the car' : 'fills first'}` : 'None']] },
+  { id: 'rate', group: 'Your car', cap: 'We light up the hours above your line', q: 'How do you charge the car?', why: '', html: () => opts('rate', PLUGS) + `<div id="minBox" class="more" ${S.rate ? '' : 'hidden'}><p class="sub">How much spare sun is worth plugging in for?</p>${fill('min', 'At least', 1.4, 10, .1)}<p id="minN" class="why">${cover()}</p></div>`, ok: () => !!S.rate, rows: () => [['Charger', (PLUGS.find(p => p[0] === S.rate) || ['', ''])[1]], ['Worth plugging in for', S.min + ' kW']] },
+  { id: 'days', group: 'Your car', cap: 'We\'ll skip the days it\'s out', q: 'When\'s the car home around midday?', why: '', html: () => `<div class="wk">${WEEK.map(d => `<label><input type="checkbox" name="in" value="${d}" aria-label="${WK[d]}" ${S.away.includes(d) ? '' : 'checked'}><span>${WK[d]}</span></label>`).join('')}</div>`, ok: () => S.away.length < 7, rows: () => [['Car\'s home', S.away.length ? WEEK.filter(d => !S.away.includes(d)).map(d => WK[d]).join(', ') : 'Every day']] },
+  { id: 'alerts', group: 'Notifications', cap: 'What you\'ll get', q: 'When should we tell you?', why: 'The evening before, so you can set the car. If the forecasts only settle overnight, we\'ll tell you at 7am.', html: () => fill('hour', 'Tell me at', 16, 22, 1) + `<p class="sub">How sure should we be?</p>` + opts('level', [[3, 'All three forecasts agree', 'Right about 9 times in 10'], [2, 'At least two agree', 'More days, and less certain'], [0, 'Don\'t notify me']]) + `<label class="tog" id="nud" ${S.alerts ? '' : 'hidden'}><input type="checkbox" name="nudge" ${S.nudge ? 'checked' : ''}><span>Remind me when it starts<small>15 minutes before</small></span><i></i></label>`, rows: () => [['Tell me', S.alerts ? `${hourName(S.hour)}, ${S.level === 3 ? 'when all agree' : 'when two agree'}` : 'Off']] }
+];
+if (!inApp) Q.pop(); // a web page can't send notifications later, so the website offers a calendar file instead
+const STEPS = Q.length; // set-up stops here. The next one is only in the settings, for people who want better numbers
+Q.push({ id: 'meter', group: 'Your home', cap: 'A clear day on your roof', q: 'Use your real power use', why: 'Add your smart meter file and we\'ll work out what your roof really has to spare, shade and all. The file\'s read on this device and never sent.', html: () => `<div id="mBox">${meter()}</div>`, rows: () => [['Your meter file', S.learn ? `${date(S.learn.from)} to ${date(S.learn.to)}` : 'Add']] });
+const date = t => { const d = new Date(t); return `${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]}`; };
+let heard = '', bad = false, early = false; // what we last said about a file, whether it's a problem, and whether it's from before the home battery
+const pickFile = t => `<label class="file"><input type="file" id="mFile"><span>${t}</span></label>`;
+function meter() {
+  const L = S.learn, note = heard ? `<p role="status" class="${bad ? 'err' : 'heads'}">${heard}</p>` : ''; if (S.has === 'yes' && !L && !early) return `<p>A home battery hides what your house uses, so the file only works if it's <strong>all from before you got the battery</strong>.</p><button type="button" class="soft" id="mEarly">It's all from before</button>`;
+  if (L) return `${note}<dl class="found">${L.sells ? `<div><dt>Most your panels put out</dt><dd>${n1(L.cap)} kW</dd></div>` : ''}<div><dt>House uses around midday</dt><dd>${n1((L.use[23] + L.use[24] + L.use[25] + L.use[26]) / 4)} kW</dd></div></dl><p class="why">From ${L.days} days, ${date(L.from)} to ${date(L.to)}. ${L.sells ? 'If you charged the car at home back then, that counts as house use.' : ''}</p>${pickFile('Use a different file')}<button type="button" class="soft" id="mClear">Go back to my own answers</button>`;
+  return `${note}${pickFile('Choose the file')}<p class="why">Look for "usage data" in your power company's app or website. Your electricity network can also give you one for free. Ask for a NEM12 file with your solar exports in it. OVO downloads work too.</p>`;
+}
+async function readFile(f) {
+  heard = 'Reading your file'; bad = false; $('mBox').innerHTML = `<p role="status">Reading it and checking it against past sunshine. This can take a minute.</p>`; await new Promise(r => setTimeout(r, 60));
+  try { const L = await Learn.from(await f.text(), S, POSTCODES[S.pc].state, Plan.LOSS);
+    if (!L.sells) { S.learn = { ...L, gain: null, cap: null }; heard = 'There are no solar exports in this file, so we\'ve only used it for what your house uses. If you already had panels then, your house uses more than this shows.'; }
+    else if (L.after < L.before * .97) { S.learn = L; heard = `Done. On days we held back to check, we were about ${n1(L.after)} kW out, down from ${n1(L.before)} kW with your own answers.`; }
+    else { S.learn = null; heard = `Your own answers already fit this file. They're about ${n1(L.before)} kW out on average, and the file didn't do better, so we've left things as they are.`; }
+  } catch (e) { bad = true; heard = e.message || 'We couldn\'t read that file.'; }
+  if (Q[at].id === 'meter') { $('mBox').innerHTML = meter(); preview(); }
+}
+const HOME = { sample: true, ready: true, pc: '3056', la: -37.77, lo: 144.96, kw: 6.6, tilt: 20, face: 180, home: .5, has: 'yes', size: 13.5, full: 20, first: 'battery', rate: 2.3, min: 2.3, away: [] }; // made-up home, real forecast
+const place = () => { const p = POSTCODES[S.pc]; return p ? `<strong>${p.name}, ${p.state}</strong>` : S.pc.length === 4 ? '<span class="err">We don\'t have that one. Try a postcode next door.</span>' : ''; };
+const cover = () => { const s = Math.min(1, S.min / (S.rate || 2.3)); return s >= .99 ? 'Solar should cover everything the car uses.' : `Solar would cover at least ${Math.round(s * 100)}% of the charge. The rest comes from the grid.`; };
+function rose() { return `<svg id="rose" viewBox="-126 -126 252 252" role="radiogroup" aria-label="Direction panels face">${FACES.map(([v, t, s], i) => { const a = i * Math.PI / 4, on = S.face === v, x = 98 * Math.sin(a), y = -98 * Math.cos(a); return `<g tabindex="0" role="radio" aria-checked="${on}" aria-label="${t}" data-face="${v}"><circle cx="${x}" cy="${y}" r="27" fill="${on ? '#1d56f0' : '#f3f6fc'}"/><text x="${x}" y="${y}" fill="${on ? '#fff' : '#0a1738'}">${s}</text></g>`; }).join('')}<g transform="rotate(${FACES.findIndex(f => f[0] === S.face) * 45})" pointer-events="none"><rect x="-38" y="-38" width="76" height="76" rx="12" fill="#dde4f1"/><path d="M-38 0V-26a12 12 0 0 1 12-12H26a12 12 0 0 1 12 12V0Z" fill="#0a1738"/><rect x="-26" y="-29" width="52" height="21" rx="4" fill="#ffc933"/><path d="M-9-29v21M9-29v21M-26-18.500H26" stroke="#0a1738" stroke-width="2"/></g></svg>`; }
+
+// ---------- The sunny-day picture above each question ----------
+function clearDay() { // sunshine on this roof on a cloudless day like today, from the angle of the sun. Only for the picture, never for the times we give you
+  const r = Math.PI / 180, la = (S.la === null ? -33 : S.la) * r, n = Math.floor((Date.now() - Date.UTC(new Date().getUTCFullYear(), 0, 1)) / 864e5) + 1, dec = -23.45 * r * Math.cos(2 * Math.PI * (n + 10) / 365), tilt = S.tilt * r, to = (S.face + 180) * r, out = []; // to: compass direction the panels face
+  for (let h = 0; h <= 24; h++) { const w = (h - .5 - 12.6) * 15 * r, up = Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(w); if (up <= .02) { out.push(0); continue; }
+    const east = -Math.cos(dec) * Math.sin(w), north = Math.sin(dec) * Math.cos(la) - Math.cos(dec) * Math.sin(la) * Math.cos(w), beam = 1353 * .7 ** ((1 / (up + .05)) ** .678), face = up * Math.cos(tilt) + Math.sin(tilt) * (north * Math.cos(to) + east * Math.sin(to)); out.push(Math.min(1100, beam * Math.max(0, face) + (.1 * beam + 20) * (1 + Math.cos(tilt)) / 2)); }
+  return out;
+}
+const PARTS = { meter: 1, where: 0, kw: 0, roof: 0, home: 1, has: 2, rate: 3 };
+function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.cap;
+  if (q.id === 'days') { box.innerHTML = `<div class="wkp">${WEEK.map(d => `<span><span class="col"><i style="height:${S.away.includes(d) ? 0 : [82, 70, 88, 64, 78, 92, 74][d]}%"></i></span>${WK[d]}</span>`).join('')}</div>`; return; }
+  if (q.id === 'alerts') { box.innerHTML = S.alerts ? `<div class="note"><svg viewBox="0 0 38 38"><rect width="38" height="38" rx="10" fill="#1d56f0"/><path d="M4 28C12 28 13 11 19 11s7 17 15 17Z" fill="#ffc933"/></svg><span><b>Plug in tomorrow, 9:30am to 4pm</b>About 14 kWh of spare sun. ${S.level === 3 ? 'All three forecasts agree.' : '2 of 3 forecasts agree.'}</span></div>` : '<div class="note"><span><b>No notifications</b>Your times will still be here and on the widget.</span></div>'; return; }
+  const k = PARTS[q.id], me = Week.me({ ...S, learn: q.id === 'meter' ? S.learn : null, rate: S.rate || 2.3, has: k >= 2 ? S.has : 'no', home: k >= 1 ? S.home : 0, min: k === 3 ? S.min : 99 }), p = Plan.day(clearDay(), me); box.innerHTML = '<svg></svg>';
+  hill(box.firstChild, p, { top: Math.max(6, S.kw * .92), line: k === 3 ? S.min : 0, lit: k === 3 ? p.best : { from: 0, to: 48 }, foot: 34, ghost: k > 0 });
+}
+
+let at = 0, single = false, before = '';
+function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;
+  $('steps').innerHTML = one ? '' : Q.slice(0, STEPS).map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
+  $('q').innerHTML = `<h2 tabindex="-1">${q.q}</h2>${q.why ? `<p class="why">${q.why}</p>` : ''}<div class="box">${q.html()}</div>`; $('q').scrollTop = 0; preview();
+  $('back').hidden = !one && i === 0; $('next').textContent = one ? 'Save' : i === STEPS - 1 ? 'Show my times' : 'Next'; check(); $('q').querySelector('h2').focus({ preventScroll: true }); }
+const check = () => { $('next').disabled = !!Q[at].ok && !Q[at].ok(); };
+const show = t => { const w = t.closest('.fill'); w.style.setProperty('--v', (t.value - t.min) / (t.max - t.min)); $(t.id + 'O').textContent = said(t.id); t.setAttribute('aria-valuetext', said(t.id)); };
+$('q').addEventListener('click', e => { if (e.target.id !== 'look') return; Object.assign(S, HOME); $('ask').hidden = true; save(true); home(); });
+$('q').addEventListener('change', e => { if (e.target.id === 'mFile' && e.target.files[0]) readFile(e.target.files[0]); });
+$('q').addEventListener('click', e => { if (e.target.id === 'mEarly') early = true; else if (e.target.id === 'mClear') { S.learn = null; heard = ''; } else return; $('mBox').innerHTML = meter(); preview(); });
+$('q').addEventListener('submit', e => { e.preventDefault(); if (!$('next').disabled) $('next').click(); });
+$('q').addEventListener('input', e => { const t = e.target;
+  if (t.id === 'pc') { S.pc = t.value.replace(/\D/g, ''); t.value = S.pc; const p = POSTCODES[S.pc]; if (p) { S.la = p.la; S.lo = p.lo; } $('pcN').innerHTML = place(); }
+  else if (t.type === 'range') { S[t.id] = +t.value; show(t); if (t.id === 'min') $('minN').textContent = cover(); }
+  else if (t.name === 'in') S.away = [...document.querySelectorAll('[name=in]')].filter(c => !c.checked).map(c => +c.value);
+  else if (t.name === 'nudge') S.nudge = t.checked;
+  else if (t.name === 'rate') { S.rate = +t.value; S.min = S.rate < 3 ? 2.3 : 3; $('minBox').hidden = false; $('min').value = S.min; show($('min')); $('minN').textContent = cover(); }
+  else if (t.name === 'level') { S.alerts = t.value !== '0'; if (S.alerts) S.level = +t.value; $('nud').hidden = !S.alerts; }
+  else if (t.name) { S[t.name] = t.value; if (t.name === 'has') $('batt').hidden = S.has !== 'yes'; }
+  check(); preview(); });
+{ // big sliders: drag anywhere on them, or tap a spot. A vertical swipe still scrolls the page
+  let on = null, x0 = 0, moved = false; const set = (w, x) => { const i = w.querySelector('input'), b = w.getBoundingClientRect(), v = +i.min + Math.max(0, Math.min(1, (x - b.left - 18) / (b.width - 36))) * (i.max - i.min); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+  $('q').addEventListener('pointerdown', e => { on = e.target.closest('.fill'); x0 = e.clientX; moved = false; if (on) try { on.setPointerCapture(e.pointerId); } catch (x) {} });
+  $('q').addEventListener('pointermove', e => { if (!on) return; if (!moved && Math.abs(e.clientX - x0) < 5) return; moved = true; set(on, e.clientX); });
+  $('q').addEventListener('pointerup', e => { if (on && !moved) set(on, e.clientX); on = null; }); $('q').addEventListener('pointercancel', () => { on = null; });
+}
+const turnTo = g => { if (!g) return; S.face = +g.dataset.face; $('roseBox').innerHTML = rose(); document.querySelector(`[data-face="${S.face}"]`).focus({ focusVisible: false }); preview(); };
+$('q').addEventListener('click', e => turnTo(e.target.closest('[data-face]')));
+$('q').addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-face]'); if (g && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); turnTo(g); } });
+$('back').onclick = () => { if (single) { Object.assign(S, JSON.parse(before)); list(); } else ask(at - 1, false); };
+$('next').onclick = () => { S.sample = false; if (single) { const roof = ['where', 'roof'].includes(Q[at].id), was = JSON.parse(before); if (S.learn && ['pc', 'kw', 'tilt', 'face', 'has'].some(k => was[k] !== S[k])) S.learn = null; // what we learned belonged to the old set-up
+    save(roof); list(); } else if (at < STEPS - 1) ask(at + 1, false); else { S.ready = true; $('ask').hidden = true; save(true); home(); } };
+function list() { before = JSON.stringify(S); $('ask').hidden = true; $('list').hidden = false; $('testNote').textContent = ''; const groups = [...new Set(Q.map(q => q.group))];
+  $('rows').innerHTML = groups.map(g => `<h3>${g}</h3><ol>${Q.map((q, i) => q.group !== g ? '' : q.rows().map(([n, v]) => `<li><button type="button" data-q="${i}"><span>${n}</span><b>${v}</b></button></li>`).join('')).join('')}${g === 'Notifications' && inApp ? '<li><button type="button" class="act" id="test">Send me a test</button></li>' : ''}</ol>`).join('') + (inApp ? '<h3>About</h3><ol><li><button type="button" disabled><span>Weather</span><b>Open-Meteo.com</b></button></li></ol>' : `<h3>More</h3><ol><li><button type="button" class="act" id="again">Clear my answers and start again</button></li><li><a href="${CODE}">How it works, and how to get it on your phone</a></li><li><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></li></ol>`);
+  if (!inApp) $('listWhy').textContent = S.sample ? 'This is an example home. Change anything here and the times follow.' : 'Change anything here and your times follow. Your answers stay in this browser.'; }
+$('rows').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'again') { try { localStorage.removeItem('sunder'); } catch (x) {} location.reload(); } else if (b.id === 'test') { tell({ type: 'test' }); $('testNote').textContent = 'Sent. It should arrive in about 5 seconds.'; } else ask(+b.dataset.q, true); };
+if (!inApp) { $('code').href = CODE; let gone; $('cal').onclick = () => { const l = W ? Week.plans(W, S, Date.now()).filter(p => p.win && !p.past) : [], n = $('note'); if (l.length) Calendar.save(l, W.saved);
+  n.textContent = l.length ? `Downloaded ${l.length} ${l.length === 1 ? 'time' : 'times'}. Open the file to add ${l.length === 1 ? 'it' : 'them'}, with a reminder 15 minutes before. Later days can change, so do this again in a day or two.` : 'There are no charging times to add yet.'; n.hidden = false; clearTimeout(gone); gone = setTimeout(() => { n.hidden = true; }, 9000); }; }
+$('change').onclick = list; $('done').onclick = () => { $('list').hidden = true; day = -1; home(); };
+
+// ---------- The curve ----------
+// Pale: what the panels make. White: what's left for the car. Yellow: the hours worth charging. Dashes: the least you said was worth it.
+function hill(svg, p, { top, line = 0, lit = null, foot = 26, ghost = true, now = null, ticks = false }) {
+  const w = svg.clientWidth || 390, h = svg.clientHeight || 190, A = 11, B = 41, base = h - foot, X = i => (i - A) / (B - A) * w, Y = v => base - Math.min(1, v / top) * (base - 16);
+  const pts = v => { const o = []; for (let i = A - 1; i <= B; i++) o.push([X(i + .5), Y(v[i] || 0)]); return o; };
+  const curve = v => { const q = pts(v); let d = `M${q[0][0].toFixed(1)} ${base}L${q[0].map(n => n.toFixed(1)).join(' ')}`; for (let i = 0; i < q.length - 1; i++) { const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], e = q[Math.min(q.length - 1, i + 2)], lim = y => Math.min(base, y); d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${lim(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${lim(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; } return d + `L${q[q.length - 1][0].toFixed(1)} ${base}Z`; };
+  const id = svg.id || 'pv', x0 = lit ? X(Math.max(A, lit.from)) : 0, x1 = lit ? X(Math.min(B, lit.to)) : 0;
+  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'none');
+  svg.innerHTML = `<defs><linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset=".55" stop-color="#ffc933"/><stop offset="1" stop-color="#ff9d2e"/></linearGradient>${lit ? `<clipPath id="${id}c"><rect x="${x0}" y="0" width="${Math.max(0, x1 - x0)}" height="${h}"/></clipPath>` : ''}</defs>
+    ${ghost ? `<path d="${curve(p.made)}" fill="#fff" fill-opacity=".16"/>` : ''}<path d="${curve(p.left)}" fill="#fff" fill-opacity=".3"/>${lit ? `<g clip-path="url(#${id}c)"><path class="lit" d="${curve(p.left)}" fill="url(#${id}g)"/></g>` : ''}
+    ${line && line < top ? `<path d="M0 ${Y(line)}H${w}" stroke="#fff" stroke-opacity=".85" stroke-width="1.500" stroke-dasharray="2 6" stroke-linecap="round"/><text x="${w - 22}" y="${Y(line) - 8}" text-anchor="end" fill="#fff" font-size="14" font-weight="600">${line} kW</text>` : ''}
+    <rect x="0" y="${base}" width="${w}" height="${foot + 1}" fill="${ticks ? '#0a1738' : 'none'}"/>${ticks ? [[12, '6am'], [24, 'Noon'], [36, '6pm']].map(([i, t]) => `<text x="${X(i) + (i === 12 ? 6 : 0)}" y="${base + 19}" text-anchor="middle" fill="#b9c4e2" font-size="14" font-weight="500">${t}</text>`).join('') : ''}
+    ${now !== null && now > A && now < B ? `<path d="M${X(now)} 10V${base}" stroke="#fff" stroke-width="2"/><circle cx="${X(now)}" cy="10" r="5" fill="#fff"/>` : ''}`;
+}
+
+// ---------- The main screen ----------
+async function save(roof) { if (roof || !W) await fetchIt(); else { tell({ type: 'save', S }); draw(); } }
+async function fetchIt() { const t = ++turn; if (!$('home').hidden) draw();
+  try { const w = await Live.get(S); if (t !== turn) return; W = w; W.at = Date.now(); stale = false; } catch (e) { if (t !== turn) return; if (!W && !inApp) W = Live.example(); stale = true; }
+  tell({ type: 'save', S }); day = -1; draw(); }
+function home() { $('home').hidden = false; draw(); }
+function draw() {
+  if (!S.ready) return; const late = $('late'); late.hidden = !W || !(stale || W.saved); if (W) late.textContent = W.saved ? 'Example only. The live forecast didn\'t load, so this is a roof in Melbourne on 28 December 2026.' : 'We couldn\'t get a new forecast. This is the last one we had.';
+  $('spot').textContent = W && W.saved ? 'Melbourne example' : S.sample ? 'Example home, Brunswick' : POSTCODES[S.pc] ? POSTCODES[S.pc].name : '';
+  if (!W) { $('nm').textContent = ''; $('big').className = 'txt'; $('big').textContent = stale ? 'No forecast' : 'Checking the sun'; $('when').textContent = stale ? 'We can\'t reach the forecast. Check your connection.' : ''; $('hill').innerHTML = $('sure').innerHTML = $('tip').innerHTML = $('days').innerHTML = ''; $('how').hidden = true; return; }
+  const now = Date.now(), l = Week.plans(W, S, now), first = Math.max(0, l[0].now); if (day < first) { day = l.findIndex(p => p.win && !p.past && p.agree >= 2); if (day < 0) day = l.findIndex(p => p.win && !p.past); if (day < 0) day = first; }
+  const p = l[day], w = p.win, hour = new Date(now + W.off * 1000).getUTCHours(), top = Math.max(S.min * 1.25, ...l.map(x => Math.max(...x.made))) * 1.03, half = (now + W.off * 1000 - p.date) / 18e5;
+  $('home').dataset.sky = !w ? 'grey' : !W.saved && (hour < 6 || hour >= 20) ? 'night' : 'day'; $('nm').textContent = Week.name(p, day); $('big').className = w ? '' : 'txt';
+  if (w) { const start = Week.real(W, p.date, w.from) - now, end = Week.real(W, p.date, w.to) - now, dur = ms => { const h = ms / 36e5; return h < 1 ? `${Math.max(1, Math.round(h * 60))} minutes` : h < 1.75 ? 'about an hour' : h < 36 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`; }, amount = `${n1(w.sun)} kWh of spare sun, about ${Math.max(5, Math.round(w.km / 5) * 5)} km`;
+    $('big').innerHTML = `${big(w.from)}<br>to ${big(w.to)}`; $('when').textContent = W.saved ? amount : end < 0 ? 'That one\'s finished' : start <= 0 ? `Plug in now, ${dur(end)} left` : `Starts in ${dur(start)}`;
+    $('sure').innerHTML = p.of === 3 ? `<span>${p.agree === 3 ? 'All three forecasts agree' : p.agree === 2 ? 'Two of three forecasts agree' : 'The forecasts disagree'}</span><b>${p.agree === 3 ? '9 in 10 sure' : p.agree === 2 ? '6 in 10 sure' : 'Not sure yet'}</b>` : '';
+    $('tip').innerHTML = (W.saved ? '' : amount + '. ') + (w.share < .93 ? w.amps >= 6 && S.rate < 11 ? `<strong>Set the car to ${Math.min(32, w.amps)} amps</strong> if you can, or ${Math.round((1 - w.share) * 100)}% will come from the grid.` : `At full speed, ${Math.round((1 - w.share) * 100)}% would come from the grid.` : p.swap ? `<strong>You could start at ${clock(p.swap.from)}</strong> and the battery should still fill.` : '');
+  } else { const nx = l.findIndex((x, i) => i > day && x.win); $('big').textContent = p.away ? 'Car\'s out' : 'No window'; $('when').textContent = p.away ? 'You said it\'s not home around midday.' : `Spare sun peaks at ${n1(Math.max(...p.left))} kW, and you asked for ${S.min}.`; $('sure').innerHTML = nx > 0 ? `<span>Next is ${Week.weekday(l[nx].date)}, ${clock(l[nx].win.from)} to ${clock(l[nx].win.to)}</span>` : '<span>Nothing else in this forecast</span>'; $('tip').innerHTML = p.away ? '' : 'Need to charge before then? Use your cheapest hours.'; }
+  const most = Math.max(1, ...l.map(x => x.win ? x.win.sun : 0));
+  $('days').innerHTML = l.map((x, i) => i < first ? '' : `<li><button type="button" data-d="${i}" aria-pressed="${i === day}" aria-label="${Week.name(x, i)}, ${x.win ? `${clock(x.win.from)} to ${clock(x.win.to)}, ${n1(x.win.sun)} kWh` : x.away ? 'car is out' : 'no window'}"><span class="col"><i style="height:${x.win ? Math.max(16, x.win.sun / most * 100) : 0}%"></i></span>${Week.weekday(x.date).slice(0, 3)}</button></li>`).join('');
+  $('how').hidden = !w; $('how').textContent = S.car && S.car !== 'other' ? `How to set your ${CARS.find(c => c.id === S.car).name}` : 'How to set your car';
+  hill($('hill'), p, { top, line: S.min, lit: w, now: W.saved ? null : half, ticks: true }); $('hill').setAttribute('aria-label', w ? `Spare sun through the day. It's above ${S.min} kW from ${clock(w.from)} to ${clock(w.to)}.` : `Spare sun through the day. It peaks at ${n1(Math.max(...p.left))} kW.`); // last, once the text has settled and we know how much room is left
+}
+$('how').onclick = () => { $('guide').hidden = false; guide(); $('guide').querySelector('h2').focus({ preventScroll: true }); };
+$('gDone').onclick = () => { $('guide').hidden = true; $('how').focus({ preventScroll: true }); };
+$('makes').addEventListener('change', e => { S.car = e.target.value; tell({ type: 'save', S }); guide(true); draw(); });
+function guide(keep) { // how to set this car for the day on screen
+  const p = Week.plans(W, S, Date.now())[day], car = CARS.find(c => c.id === S.car), li = l => `<ol>${l.map(t => `<li>${t.replace(/ > /g, ' <span aria-label="then">›</span> ')}</li>`).join('')}</ol>`; if (!p.win) return;
+  if (!keep) $('makes').innerHTML = CARS.map(c => `<label><input type="radio" name="car" value="${c.id}" ${c.id === S.car ? 'checked' : ''}><span>${c.name}</span></label>`).join('');
+  const v = CarSpeed(car || CARS[CARS.length - 1], p.win, S.rate);
+  $('gDay').textContent = `${W.saved ? 'Example day' : Week.name(p, day)}. The hours move from day to day, so check before you reuse them.`; $('gSet').innerHTML = [['Start', clock(p.win.from)], ['Stop', clock(p.win.to)], ['Speed', v.say]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('gSteps').innerHTML = `<p class="why">${v.why}</p>` + (!car ? '' : `<h3>Set the time</h3>${li(car.time)}<h3>Set the speed</h3>${li(car.speed)}${car.note ? `<p class="heads">${car.note}</p>` : ''}
+    <p class="why">Use the car's timer or the charger's timer, not both. If they disagree, the car may not charge.</p>
+    ${car.source ? `<p class="why src">${car.from === 'maker' ? 'From' : 'Less certain. From'} ${inApp ? car.source : `<a href="${car.url}">${car.source}</a>`}. Menus change with updates, and we haven't tried this in the car.</p>` : ''}`);
+}
+$('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.d; draw(); document.querySelector(`[data-d="${day}"]`).focus({ preventScroll: true }); };
+const room = () => { const bars = getComputedStyle($('foot0')), left = $('app').clientHeight - parseFloat(bars.paddingTop) - parseFloat(bars.paddingBottom); document.documentElement.classList.toggle('tight', left < 740); }; room(); // foot0 is an invisible ruler that measures the phone's bars
+addEventListener('resize', () => { room(); draw(); if (!$('ask').hidden) preview(); }); setInterval(() => { if (!$('home').hidden && $('list').hidden && $('ask').hidden) draw(); }, 6e4);
+if (S.ready) { home(); fetchIt(); } else ask(0, false);
