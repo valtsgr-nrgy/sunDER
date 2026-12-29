@@ -16,7 +16,7 @@ const top = `// Variables used by Scriptable.
 // SUNDER. Made by build/make_phone.js, so change the files in js and phone instead of this one.
 `;
 const text = s => JSON.stringify(s).replace(/[\u2028\u2029]/g, '');
-const all = top + ['js/plan.js', 'js/week.js', 'js/live.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + `\nconst PAGE = [ // the screens, one line at a time. One giant line can freeze Scriptable's editor\n${page.split('\n').map(text).join(',\n')}\n].join('\\n');\n` + read('phone/scriptable.js');
+const all = top + ['js/plan.js', 'js/use.js', 'js/week.js', 'js/live.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + `\nconst PAGE = [ // the screens, one line at a time. One giant line can freeze Scriptable's editor\n${page.split('\n').map(text).join(',\n')}\n].join('\\n');\n` + read('phone/scriptable.js');
 
 module.exports = { all, OUT };
 if (require.main === module) { fs.writeFileSync(OUT, all); console.log(`Wrote ${OUT}, ${Math.round(all.length / 1024)} KB`); }

@@ -34,19 +34,42 @@ const Plan = (() => {
   return { day, score, holds, halves, LOSS, VOLTS, KM };
 })();
 
+// USE: turns a few easy answers about your home into the power it uses, for each half hour of a day.
+// The sizes below are our estimates of typical gear, not measurements. A meter file replaces all of this with the real thing.
+const Use = (() => {
+  const QUIET = .3, BUSY = .5;                    // kW: a fridge and standby, then the same with someone home
+  const AC = { none: 0, room: .8, house: 2 };     // kW: one split system, or the whole house
+  const HOT = 27, COLD = 13;                      // degrees outside. We expect the air con on at or above the first, and heating at or below the second
+  const POOL = { kw: 1, hours: 6 };
+  const WATER = { no: { kw: 0, hours: 0 }, pump: { kw: 1, hours: 4 }, tank: { kw: 3.6, hours: 2 } }; // a heat pump, or an ordinary electric tank
+  const flat = S => !!S.flat || !S.who;           // one number all day. Also for anyone who set up before we asked these questions
+  const inside = (S, weekday) => S.who === 'home' || (S.who === 'weekends' && (weekday === 0 || weekday === 6));
+  // weekday: 0 is Sunday. temp: the forecast for each hour outside, or nothing if we don't have it, and then we leave the air con out
+  function day(S, weekday, temp) {
+    if (flat(S)) return Array(48).fill(S.home);
+    const home = inside(S, weekday), water = WATER[S.water] || WATER.no, on = (i, from, hours) => i >= from * 2 && i < (from + hours) * 2;
+    return Array.from({ length: 48 }, (_, i) => {
+      const t = temp ? temp[Math.floor(i / 2)] : null, air = home && t != null && (t >= HOT || t <= COLD) ? AC[S.ac] || 0 : 0;
+      return (home ? BUSY : QUIET) + air + (S.pool === 'yes' && on(i, S.poolAt, POOL.hours) ? POOL.kw : 0) + (on(i, S.waterAt, water.hours) ? water.kw : 0);
+    });
+  }
+  const usual = S => { const week = day(S, 3), end = day(S, 6); return week.map((v, i) => (v * 5 + end[i] * 2) / 7); }; // an average day, without the air con
+  return { day, usual, flat, HOT, COLD };
+})();
+
 // WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.
 const Week = (() => {
   // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.
   const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };
   const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more
   const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house
-  const me = S => ({ kw: S.kw, home: S.home, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
+  const me = (S, use) => ({ kw: S.kw, home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
   function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds
-    const M = me(S), t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
+    const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
     return W.days.map((d, i) => {
-      const p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;
+      const M = me(S, Use.day(S, new Date(d.date).getUTCDay(), d.temp)), p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;
       const swap = S.has === 'yes' && S.first === 'battery' ? Plan.day(d.sun, { ...M, first: 'car' }) : null;
-      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, home: M.home + MORE }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;
+      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, use: M.use.map(v => v + MORE) }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;
       return { ...p, more: p.best && !away && !S.learn && lost >= 2 ? { win: thirsty } : null, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,
         swap: swap && swap.best && swap.battery >= .97 && swap.best.sun > (p.best ? p.best.sun : 0) + 1.5 ? swap.best : null,
         past: i < at || (i === at && !!p.best && half >= p.best.to - 1), on: i === at && !!p.best && half >= p.best.from && half < p.best.to - 1 };
@@ -63,16 +86,17 @@ const Week = (() => {
 // LIVE: fetches the week's sunshine for your roof from three weather models. Free, no key, and only your rough location is sent.
 const Live = (() => {
   const MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless']; // European, American and German weather services
-  const shape = (t0, off, lists, saved) => { // one entry per day: each model's 25 hourly readings, plus the average of the three
+  const shape = (t0, off, lists, saved, warm) => { // one entry per day: each model's 25 hourly readings, plus the average of the three
     const n = Math.floor(lists[0].length / 24), first = Date.parse(t0.slice(0, 10) + 'T00:00Z'), days = [];
     for (let d = 0; d < n; d++) {
       const each = lists.map(l => l.slice(d * 24, d * 24 + 25)).filter(l => l.slice(6, 20).every(v => v != null)); if (!each.length) break;
-      days.push({ date: first + d * 864e5, each, sun: each[0].map((_, h) => { const v = each.map(l => l[h]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }) });
+      const temp = warm && Array.from({ length: 24 }, (_, h) => { const v = warm.map(l => l[d * 24 + h]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }); // how warm it is outside, for the air con
+      days.push({ date: first + d * 864e5, temp, each, sun: each[0].map((_, h) => { const v = each.map(l => l[h]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }) });
     }
     return { days, off, saved };
   };
-  const url = me => `https://api.open-meteo.com/v1/forecast?latitude=${me.la.toFixed(2)}&longitude=${me.lo.toFixed(2)}&hourly=global_tilted_irradiance&tilt=${me.tilt}&azimuth=${me.face}&models=${MODELS}&forecast_days=7&timezone=auto`;
-  const read = j => shape(j.hourly.time[0], j.utc_offset_seconds, MODELS.map(k => j.hourly['global_tilted_irradiance_' + k]));
+  const url = me => `https://api.open-meteo.com/v1/forecast?latitude=${me.la.toFixed(2)}&longitude=${me.lo.toFixed(2)}&hourly=global_tilted_irradiance,temperature_2m&tilt=${me.tilt}&azimuth=${me.face}&models=${MODELS}&forecast_days=7&timezone=auto`;
+  const read = j => shape(j.hourly.time[0], j.utc_offset_seconds, MODELS.map(k => j.hourly['global_tilted_irradiance_' + k]), false, MODELS.map(k => j.hourly['temperature_2m_' + k]).filter(Boolean));
   async function get(me) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
     try { const r = await fetch(url(me), { signal: stop.signal }), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return read(j); }
@@ -223,7 +247,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 ".fill{position:relative;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.35rem 1rem;padding:.35rem 0 .2rem;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}.fill span{font-weight:600}.fill output{font-size:1.5rem;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}",
 ".fill i{grid-column:1/-1;position:relative;height:36px;border-radius:18px;background:var(--paper);overflow:hidden}.fill i::before{content:\"\";position:absolute;inset:0 auto 0 0;width:calc(36px + (100% - 36px)*var(--v));border-radius:18px;background:linear-gradient(90deg,#ffd863,var(--sun))}.fill i::after{content:\"\";position:absolute;top:4px;left:calc(4px + (100% - 36px)*var(--v));width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(10,23,56,.3)}",
 ".fill input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}.fill:has(input:focus-visible) i{outline:3px solid var(--blue);outline-offset:3px}",
-".more{display:grid;gap:.5rem}.opts{display:grid;gap:.6rem}.opts.two{grid-template-columns:1fr 1fr}.opts label,.wk label{position:relative;display:block}.opts input,.wk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}",
+".more{display:grid;gap:.5rem}.opts{display:grid;gap:.6rem}.opts.two{grid-template-columns:1fr 1fr}.opts.three{grid-template-columns:repeat(3,1fr);gap:.4rem}.opts.three span{padding:.5rem .3rem;text-align:center;font-size:.9375rem}.box.in{margin-top:0}.box.in .sub:not(:first-child){margin-top:.8rem}.box [hidden]{display:none}.opts label,.wk label{position:relative;display:block}.opts input,.wk input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}",
 ".opts span{display:flex;flex-direction:column;justify-content:center;min-height:62px;border-radius:20px;background:var(--paper);padding:.7rem 1.1rem;font-weight:600}.opts small{font-size:.9375rem;font-weight:400;color:var(--mute)}.opts input:checked+span{background:var(--blue);color:#fff}.opts input:checked+span small{color:#dbe5ff}.opts input:focus-visible+span,.wk input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}",
 ".wk{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem}.wk span{display:grid;place-items:center;height:58px;border-radius:18px;background:var(--paper);font-weight:600;font-size:.9375rem}.wk input:checked+span{background:var(--blue);color:#fff}",
 ".tog{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:62px;position:relative;font-weight:600}.tog small{display:block;font-weight:400;color:var(--mute);font-size:.9375rem}.tog input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.tog i{width:54px;height:32px;border-radius:16px;background:#cbd4e6;flex:none;position:relative;transition:background .2s}.tog i::after{content:\"\";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}.tog input:checked~i{background:var(--blue)}.tog input:checked~i::after{transform:translateX(22px)}.tog input:focus-visible~i{outline:3px solid var(--blue);outline-offset:3px}",
@@ -3601,19 +3625,42 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  return { day, score, holds, halves, LOSS, VOLTS, KM };",
 "})();",
 "</script>",
+"<script>// USE: turns a few easy answers about your home into the power it uses, for each half hour of a day.",
+"// The sizes below are our estimates of typical gear, not measurements. A meter file replaces all of this with the real thing.",
+"const Use = (() => {",
+"  const QUIET = .3, BUSY = .5;                    // kW: a fridge and standby, then the same with someone home",
+"  const AC = { none: 0, room: .8, house: 2 };     // kW: one split system, or the whole house",
+"  const HOT = 27, COLD = 13;                      // degrees outside. We expect the air con on at or above the first, and heating at or below the second",
+"  const POOL = { kw: 1, hours: 6 };",
+"  const WATER = { no: { kw: 0, hours: 0 }, pump: { kw: 1, hours: 4 }, tank: { kw: 3.6, hours: 2 } }; // a heat pump, or an ordinary electric tank",
+"  const flat = S => !!S.flat || !S.who;           // one number all day. Also for anyone who set up before we asked these questions",
+"  const inside = (S, weekday) => S.who === 'home' || (S.who === 'weekends' && (weekday === 0 || weekday === 6));",
+"  // weekday: 0 is Sunday. temp: the forecast for each hour outside, or nothing if we don't have it, and then we leave the air con out",
+"  function day(S, weekday, temp) {",
+"    if (flat(S)) return Array(48).fill(S.home);",
+"    const home = inside(S, weekday), water = WATER[S.water] || WATER.no, on = (i, from, hours) => i >= from * 2 && i < (from + hours) * 2;",
+"    return Array.from({ length: 48 }, (_, i) => {",
+"      const t = temp ? temp[Math.floor(i / 2)] : null, air = home && t != null && (t >= HOT || t <= COLD) ? AC[S.ac] || 0 : 0;",
+"      return (home ? BUSY : QUIET) + air + (S.pool === 'yes' && on(i, S.poolAt, POOL.hours) ? POOL.kw : 0) + (on(i, S.waterAt, water.hours) ? water.kw : 0);",
+"    });",
+"  }",
+"  const usual = S => { const week = day(S, 3), end = day(S, 6); return week.map((v, i) => (v * 5 + end[i] * 2) / 7); }; // an average day, without the air con",
+"  return { day, usual, flat, HOT, COLD };",
+"})();",
+"</script>",
 "<script>// WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.",
 "const Week = (() => {",
 "  // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.",
 "  const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };",
 "  const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more",
 "  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house",
-"  const me = S => ({ kw: S.kw, home: S.home, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });",
+"  const me = (S, use) => ({ kw: S.kw, home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });",
 "  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds",
-"    const M = me(S), t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);",
+"    const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);",
 "    return W.days.map((d, i) => {",
-"      const p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;",
+"      const M = me(S, Use.day(S, new Date(d.date).getUTCDay(), d.temp)), p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;",
 "      const swap = S.has === 'yes' && S.first === 'battery' ? Plan.day(d.sun, { ...M, first: 'car' }) : null;",
-"      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, home: M.home + MORE }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;",
+"      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, use: M.use.map(v => v + MORE) }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;",
 "      return { ...p, more: p.best && !away && !S.learn && lost >= 2 ? { win: thirsty } : null, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,",
 "        swap: swap && swap.best && swap.battery >= .97 && swap.best.sun > (p.best ? p.best.sun : 0) + 1.5 ? swap.best : null,",
 "        past: i < at || (i === at && !!p.best && half >= p.best.to - 1), on: i === at && !!p.best && half >= p.best.from && half < p.best.to - 1 };",
@@ -3630,16 +3677,17 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "<script>// LIVE: fetches the week's sunshine for your roof from three weather models. Free, no key, and only your rough location is sent.",
 "const Live = (() => {",
 "  const MODELS = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless']; // European, American and German weather services",
-"  const shape = (t0, off, lists, saved) => { // one entry per day: each model's 25 hourly readings, plus the average of the three",
+"  const shape = (t0, off, lists, saved, warm) => { // one entry per day: each model's 25 hourly readings, plus the average of the three",
 "    const n = Math.floor(lists[0].length / 24), first = Date.parse(t0.slice(0, 10) + 'T00:00Z'), days = [];",
 "    for (let d = 0; d < n; d++) {",
 "      const each = lists.map(l => l.slice(d * 24, d * 24 + 25)).filter(l => l.slice(6, 20).every(v => v != null)); if (!each.length) break;",
-"      days.push({ date: first + d * 864e5, each, sun: each[0].map((_, h) => { const v = each.map(l => l[h]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }) });",
+"      const temp = warm && Array.from({ length: 24 }, (_, h) => { const v = warm.map(l => l[d * 24 + h]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }); // how warm it is outside, for the air con",
+"      days.push({ date: first + d * 864e5, temp, each, sun: each[0].map((_, h) => { const v = each.map(l => l[h]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; }) });",
 "    }",
 "    return { days, off, saved };",
 "  };",
-"  const url = me => `https://api.open-meteo.com/v1/forecast?latitude=${me.la.toFixed(2)}&longitude=${me.lo.toFixed(2)}&hourly=global_tilted_irradiance&tilt=${me.tilt}&azimuth=${me.face}&models=${MODELS}&forecast_days=7&timezone=auto`;",
-"  const read = j => shape(j.hourly.time[0], j.utc_offset_seconds, MODELS.map(k => j.hourly['global_tilted_irradiance_' + k]));",
+"  const url = me => `https://api.open-meteo.com/v1/forecast?latitude=${me.la.toFixed(2)}&longitude=${me.lo.toFixed(2)}&hourly=global_tilted_irradiance,temperature_2m&tilt=${me.tilt}&azimuth=${me.face}&models=${MODELS}&forecast_days=7&timezone=auto`;",
+"  const read = j => shape(j.hourly.time[0], j.utc_offset_seconds, MODELS.map(k => j.hourly['global_tilted_irradiance_' + k]), false, MODELS.map(k => j.hourly['temperature_2m_' + k]).filter(Boolean));",
 "  async function get(me) {",
 "    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);",
 "    try { const r = await fetch(url(me), { signal: stop.signal }), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return read(j); }",
@@ -3716,7 +3764,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "    const days = [...new Set(rows.map(r => r.day))].sort((a, b) => a - b); if (days.length < 21) throw Error('We need at least three weeks of readings. Try a longer file.');",
 "    const span = { days: days.length, from: days[0] * DAY, to: days[days.length - 1] * DAY };",
 "    if (!sells) { const by = Array.from({ length: 48 }, () => []); rows.forEach(r => by[r.h].push(r.net)); return { ...span, sells: false, use: tidy(smooth(by.map(l => { const top = part(l, .95); return mean(l.filter(v => v <= top)); }))) }; }",
-"    const test = new Set(days.filter((_, i) => i % 5 === 2)), trial = curve(rows.filter(r => !test.has(r.day))), guess = { cap: 1e9, gain: Array(48).fill(S.kw * loss), use: Array(48).fill(S.home) }; // keep every fifth day back, so we can check ourselves on days we haven't seen",
+"    const test = new Set(days.filter((_, i) => i % 5 === 2)), trial = curve(rows.filter(r => !test.has(r.day))), guess = { cap: 1e9, gain: Array(48).fill(S.kw * loss), use: S.use || Array(48).fill(S.home) }; // keep every fifth day back, so we can check ourselves on days we haven't seen",
 "    const check = rows.filter(r => test.has(r.day) && r.g > .1), off = m => mean(check.map(r => Math.abs(spare(m, r) - r.sold))), m = curve(rows);",
 "    return { ...span, sells: true, use: tidy(m.use), gain: tidy(m.gain), cap: +m.cap.toFixed(2), before: +off(guess).toFixed(2), after: +off(trial).toFixed(2) };",
 "  }",
@@ -3782,7 +3830,8 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "<script>// SCREENS: the questions, the main view and the settings list. The website and the iPhone app both use this file.",
 "// Inside Scriptable, BOOT holds what was saved last time, and tell() passes news back to the phone.",
 "const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunDER';",
-"const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, home: .5, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});",
+"const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});",
+"if (S.ready && !S.who) S.flat = true; // set up before we asked what runs at home, so keep their number",
 "let W = START.W || null, day = -1, stale = !!W, turn = 0;",
 "// Passing news to the phone: we \"visit\" a made-up web address with the message in it. phone/scriptable.js reads the address and blocks the visit, so the page stays put.",
 "const mail = []; let sending = 0;",
@@ -3793,15 +3842,21 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "// ---------- Questions ----------",
 "const FACES = [[180, 'North', 'N'], [-135, 'North-east', 'NE'], [-90, 'East', 'E'], [-45, 'South-east', 'SE'], [0, 'South', 'S'], [45, 'South-west', 'SW'], [90, 'West', 'W'], [135, 'North-west', 'NW']];",
 "const PLUGS = [[2.3, 'Power point', 'About 2.3 kW'], [7.4, 'Wall charger', '7 kW'], [11, 'Three-phase wall charger', '11 kW']], WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WEEK = [1, 2, 3, 4, 5, 6, 0];",
-"const UNIT = { kw: ' kW', tilt: '°', size: ' kWh', full: '%', home: ' kW', min: ' kW' }, said = id => id === 'hour' ? hourName(S.hour) : S[id] + UNIT[id];",
+"const UNIT = { kw: ' kW', tilt: '°', size: ' kWh', full: '%', home: ' kW', min: ' kW' }, midday = l => (l[23] + l[24] + l[25] + l[26]) / 4, said = id => /^(hour|poolAt|waterAt)$/.test(id) ? hourName(S[id]) : S[id] + UNIT[id];",
 "const fill = (id, label, a, b, st) => `<div class=\"fill\" style=\"--v:${(S[id] - a) / (b - a)}\"><input type=\"range\" id=\"${id}\" min=\"${a}\" max=\"${b}\" step=\"${st}\" value=\"${S[id]}\" aria-label=\"${label}\" aria-valuetext=\"${said(id)}\"><span aria-hidden=\"true\">${label}</span><output id=\"${id}O\">${said(id)}</output><i></i></div>`;",
-"const opts = (id, l, two) => `<div class=\"opts ${two ? 'two' : ''}\">${l.map(([v, t, s]) => `<label><input type=\"radio\" name=\"${id}\" value=\"${v}\" ${String(S[id]) === String(v) ? 'checked' : ''}><span>${t}${s ? `<small>${s}</small>` : ''}</span></label>`).join('')}</div>`;",
+"const opts = (id, l, two) => `<div class=\"opts ${two === 3 ? 'three' : two ? 'two' : ''}\">${l.map(([v, t, s]) => `<label><input type=\"radio\" name=\"${id}\" value=\"${v}\" ${String(S[id]) === String(v) ? 'checked' : ''}><span>${t}${s ? `<small>${s}</small>` : ''}</span></label>`).join('')}</div>`;",
 "const faceName = () => FACES.find(f => f[0] === S.face)[1];",
 "const Q = [",
 "  { id: 'where', group: 'Your roof', cap: 'A clear day on a typical roof', q: 'Where\\'s your roof?', why: 'Your postcode gets you a sun forecast. It\\'s the only thing we send, along with your roof\\'s angle.', html: () => `<input type=\"text\" id=\"pc\" inputmode=\"numeric\" maxlength=\"4\" autocomplete=\"postal-code\" aria-label=\"Postcode\" placeholder=\"Postcode\" value=\"${S.pc}\"><p id=\"pcN\" role=\"status\">${place()}</p>${inApp || single ? '' : '<button type=\"button\" class=\"plain\" id=\"look\">Just looking? Use an example home</button>'}`, ok: () => S.la !== null && !!POSTCODES[S.pc], rows: () => [['Postcode', POSTCODES[S.pc] ? `${POSTCODES[S.pc].name} ${S.pc}` : '']] },",
 "  { id: 'kw', group: 'Your roof', cap: 'A clear day with your panels', q: 'How big is your solar system?', why: 'It\\'s in your inverter app or on the quote. Around 6.6 kW is common.', html: () => fill('kw', 'Panels', 1, 20, .1), rows: () => [['Panels', S.kw + ' kW']] },",
 "  { id: 'roof', group: 'Your roof', cap: 'Direction moves your sun earlier or later', q: 'Which way do your panels face?', why: 'If they face two ways, pick the side with more.', html: () => `<div id=\"roseBox\">${rose()}</div>${fill('tilt', 'Roof slope, usually about 20°', 0, 60, 1)}`, rows: () => [['Panels face', `${faceName()}, ${S.tilt}°`]] },",
-"  { id: 'home', group: 'Your home', cap: 'The house takes its share first', q: 'What does the house use around midday?', why: 'A fridge and standby is about 0.3 kW. Add 1 to 2 if the air con\\'s on.', html: () => fill('home', 'House uses', .1, 4, .1), rows: () => [['House uses', S.home + ' kW']] },",
+"  { id: 'home', group: 'Your home', cap: 'The house takes its share first', q: 'What runs at home in the day?', why: 'A rough idea is fine. The house uses your solar before the car does.', html: () => `<div id=\"parts\" class=\"box in\" ${S.flat ? 'hidden' : ''}>",
+"    <p class=\"sub\">Who's home in the daytime?</p>${opts('who', [['out', 'Nobody'], ['weekends', 'Weekends'], ['home', 'Most days']], 3)}",
+"    <p class=\"sub\">Do you have air con?</p>${opts('ac', [['none', 'No'], ['room', 'One room'], ['house', 'Whole home']], 3)}<p class=\"why\">We count it when someone's home and it's ${Use.HOT}° or more outside, or ${Use.COLD}° or less.</p>",
+"    <p class=\"sub\">Does a pool pump run in the day?</p>${opts('pool', [['no', 'No'], ['yes', 'Yes']], 2)}<div id=\"poolBox\" ${S.pool === 'yes' ? '' : 'hidden'}>${fill('poolAt', 'Starts at', 6, 16, 1)}</div>",
+"    <p class=\"sub\">Does electric hot water heat up in the day?</p>${opts('water', [['no', 'No'], ['pump', 'Heat pump'], ['tank', 'Tank']], 3)}<p class=\"why\">Say no if it's gas, or only heats overnight.</p><div id=\"waterBox\" ${S.water === 'no' ? 'hidden' : ''}>${fill('waterAt', 'Starts at', 6, 16, 1)}</div></div>",
+"    <div id=\"one\" ${S.flat ? '' : 'hidden'}>${fill('home', 'House uses', .1, 4, .1)}<p class=\"why\">What it uses around midday. A fridge and standby is about 0.3 kW.</p></div>",
+"    <label class=\"tog\"><input type=\"checkbox\" name=\"flat\" ${S.flat ? 'checked' : ''}><span>I know the number<small>Enter it in kW instead</small></span><i></i></label>`, ok: () => S.flat || !!S.who, rows: () => [['House uses', S.flat ? S.home + ' kW' : `About ${n1(midday(Use.usual(S)))} kW${S.ac !== 'none' && S.who !== 'out' ? ' plus air con' : ''}`]] },",
 "  { id: 'has', group: 'Your home', cap: 'A battery takes sun the car could use', q: 'Do you have a home battery?', why: '', html: () => opts('has', [['no', 'No'], ['yes', 'Yes']], true) + `<div id=\"batt\" class=\"more\" ${S.has === 'yes' ? '' : 'hidden'}>${fill('size', 'Size you can use', 3, 50, .5)}${fill('full', 'Usually this full in the morning', 0, 100, 5)}<p class=\"sub\">What gets the sun first?</p>${opts('first', [['battery', 'Battery'], ['car', 'Car']], true)}</div>`, ok: () => !!S.has, rows: () => [['Home battery', S.has === 'yes' ? `${S.size} kWh, ${S.first === 'car' ? 'after the car' : 'fills first'}` : 'None']] },",
 "  { id: 'rate', group: 'Your car', cap: 'We light up the hours above your line', q: 'How do you charge the car?', why: '', html: () => opts('rate', PLUGS) + `<div id=\"minBox\" class=\"more\" ${S.rate ? '' : 'hidden'}><p class=\"sub\">How much spare sun is worth plugging in for?</p>${fill('min', 'At least', 1.4, 10, .1)}<p id=\"minN\" class=\"why\">${cover()}</p></div>`, ok: () => !!S.rate, rows: () => [['Charger', (PLUGS.find(p => p[0] === S.rate) || ['', ''])[1]], ['Worth plugging in for', S.min + ' kW']] },",
 "  { id: 'days', group: 'Your car', cap: 'We\\'ll skip the days it\\'s out', q: 'When\\'s the car home around midday?', why: '', html: () => `<div class=\"wk\">${WEEK.map(d => `<label><input type=\"checkbox\" name=\"in\" value=\"${d}\" aria-label=\"${WK[d]}\" ${S.away.includes(d) ? '' : 'checked'}><span>${WK[d]}</span></label>`).join('')}</div>`, ok: () => S.away.length < 7, rows: () => [['Car\\'s home', S.away.length ? WEEK.filter(d => !S.away.includes(d)).map(d => WK[d]).join(', ') : 'Every day']] },",
@@ -3815,19 +3870,19 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "const pickFile = t => `<label class=\"file\"><input type=\"file\" id=\"mFile\"><span>${t}</span></label>`;",
 "function meter() {",
 "  const L = S.learn, note = heard ? `<p role=\"status\" class=\"${bad ? 'err' : 'heads'}\">${heard}</p>` : ''; if (S.has === 'yes' && !L && !early) return `<p>A home battery hides what your house uses, so the file only works if it's <strong>all from before you got the battery</strong>.</p><button type=\"button\" class=\"soft\" id=\"mEarly\">It's all from before</button>`;",
-"  if (L) return `${note}<dl class=\"found\">${L.sells ? `<div><dt>Most your panels put out</dt><dd>${n1(L.cap)} kW</dd></div>` : ''}<div><dt>House uses around midday</dt><dd>${n1((L.use[23] + L.use[24] + L.use[25] + L.use[26]) / 4)} kW</dd></div></dl><p class=\"why\">From ${L.days} days, ${date(L.from)} to ${date(L.to)}. ${L.sells ? 'If you charged the car at home back then, that counts as house use.' : ''}</p>${pickFile('Use a different file')}<button type=\"button\" class=\"soft\" id=\"mClear\">Go back to my own answers</button>`;",
+"  if (L) return `${note}<dl class=\"found\">${L.sells ? `<div><dt>Most your panels put out</dt><dd>${n1(L.cap)} kW</dd></div>` : ''}<div><dt>House uses around midday</dt><dd>${n1(midday(L.use))} kW</dd></div></dl><p class=\"why\">From ${L.days} days, ${date(L.from)} to ${date(L.to)}. ${L.sells ? 'If you charged the car at home back then, that counts as house use.' : ''}</p>${pickFile('Use a different file')}<button type=\"button\" class=\"soft\" id=\"mClear\">Go back to my own answers</button>`;",
 "  return `${note}${pickFile('Choose the file')}<p class=\"why\">Look for \"usage data\" in your power company's app or website. Your electricity network can also give you one for free. Ask for a NEM12 file with your solar exports in it. OVO downloads work too.</p>`;",
 "}",
 "async function readFile(f) {",
 "  heard = 'Reading your file'; bad = false; $('mBox').innerHTML = `<p role=\"status\">Reading it and checking it against past sunshine. This can take a minute.</p>`; await new Promise(r => setTimeout(r, 60));",
-"  try { const L = await Learn.from(await f.text(), S, POSTCODES[S.pc].state, Plan.LOSS);",
+"  try { const L = await Learn.from(await f.text(), { ...S, use: Use.usual(S) }, POSTCODES[S.pc].state, Plan.LOSS);",
 "    if (!L.sells) { S.learn = { ...L, gain: null, cap: null }; heard = 'There are no solar exports in this file, so we\\'ve only used it for what your house uses. If you already had panels then, your house uses more than this shows.'; }",
 "    else if (L.after < L.before * .97) { S.learn = L; heard = `Done. On days we held back to check, we were about ${n1(L.after)} kW out, down from ${n1(L.before)} kW with your own answers.`; }",
 "    else { S.learn = null; heard = `Your own answers already fit this file. They're about ${n1(L.before)} kW out on average, and the file didn't do better, so we've left things as they are.`; }",
 "  } catch (e) { bad = true; heard = e.message || 'We couldn\\'t read that file.'; }",
 "  if (Q[at].id === 'meter') { $('mBox').innerHTML = meter(); preview(); }",
 "}",
-"const HOME = { sample: true, ready: true, pc: '3056', la: -37.77, lo: 144.96, kw: 6.6, tilt: 20, face: 180, home: .5, has: 'yes', size: 13.5, full: 20, first: 'battery', rate: 2.3, min: 2.3, away: [] }; // made-up home, real forecast",
+"const HOME = { sample: true, ready: true, pc: '3056', la: -37.77, lo: 144.96, kw: 6.6, tilt: 20, face: 180, home: .5, flat: false, who: 'home', ac: 'room', pool: 'no', water: 'no', has: 'yes', size: 13.5, full: 20, first: 'battery', rate: 2.3, min: 2.3, away: [] }; // made-up home, real forecast",
 "const place = () => { const p = POSTCODES[S.pc]; return p ? `<strong>${p.name}, ${p.state}</strong>` : S.pc.length === 4 ? '<span class=\"err\">We don\\'t have that one. Try a postcode next door.</span>' : ''; };",
 "const cover = () => { const s = Math.min(1, S.min / (S.rate || 2.3)); return s >= .99 ? 'Solar should cover everything the car uses.' : `Solar would cover at least ${Math.round(s * 100)}% of the charge. The rest comes from the grid.`; };",
 "function rose() { return `<svg id=\"rose\" viewBox=\"-126 -126 252 252\" role=\"radiogroup\" aria-label=\"Direction panels face\">${FACES.map(([v, t, s], i) => { const a = i * Math.PI / 4, on = S.face === v, x = 98 * Math.sin(a), y = -98 * Math.cos(a); return `<g tabindex=\"0\" role=\"radio\" aria-checked=\"${on}\" aria-label=\"${t}\" data-face=\"${v}\"><circle cx=\"${x}\" cy=\"${y}\" r=\"27\" fill=\"${on ? '#1d56f0' : '#f3f6fc'}\"/><text x=\"${x}\" y=\"${y}\" fill=\"${on ? '#fff' : '#0a1738'}\">${s}</text></g>`; }).join('')}<g transform=\"rotate(${FACES.findIndex(f => f[0] === S.face) * 45})\" pointer-events=\"none\"><rect x=\"-38\" y=\"-38\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#dde4f1\"/><path d=\"M-38 0V-26a12 12 0 0 1 12-12H26a12 12 0 0 1 12 12V0Z\" fill=\"#0a1738\"/><rect x=\"-26\" y=\"-29\" width=\"52\" height=\"21\" rx=\"4\" fill=\"#ffc933\"/><path d=\"M-9-29v21M9-29v21M-26-18.500H26\" stroke=\"#0a1738\" stroke-width=\"2\"/></g></svg>`; }",
@@ -3843,7 +3898,8 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.cap;",
 "  if (q.id === 'days') { box.innerHTML = `<div class=\"wkp\">${WEEK.map(d => `<span><span class=\"col\"><i style=\"height:${S.away.includes(d) ? 0 : [82, 70, 88, 64, 78, 92, 74][d]}%\"></i></span>${WK[d]}</span>`).join('')}</div>`; return; }",
 "  if (q.id === 'alerts') { box.innerHTML = S.alerts ? `<div class=\"note\"><svg viewBox=\"0 0 38 38\"><rect width=\"38\" height=\"38\" rx=\"10\" fill=\"#1d56f0\"/><path d=\"M4 28C12 28 13 11 19 11s7 17 15 17Z\" fill=\"#ffc933\"/></svg><span><b>Plug in tomorrow, 9:30am to 4pm</b>About 14 kWh of spare sun. ${S.level === 3 ? 'All three forecasts agree.' : '2 of 3 forecasts agree.'}</span></div>` : '<div class=\"note\"><span><b>No notifications</b>Your times will still be here and on the widget.</span></div>'; return; }",
-"  const k = PARTS[q.id], me = Week.me({ ...S, learn: q.id === 'meter' ? S.learn : null, rate: S.rate || 2.3, has: k >= 2 ? S.has : 'no', home: k >= 1 ? S.home : 0, min: k === 3 ? S.min : 99 }), p = Plan.day(clearDay(), me); box.innerHTML = '<svg></svg>';",
+"  const k = PARTS[q.id], hot = q.id === 'home' && !S.flat && S.ac !== 'none' && ['home', 'weekends'].includes(S.who); if (hot) $('cap').textContent = 'A hot day, with the air con on from 11am';",
+"  const me = Week.me({ ...S, learn: q.id === 'meter' ? S.learn : null, rate: S.rate || 2.3, has: k >= 2 ? S.has : 'no', min: k === 3 ? S.min : 99 }, k >= 1 ? hot ? Use.day(S, 6, Array.from({ length: 24 }, (_, h) => h >= 11 && h < 19 ? 32 : 22)) : Use.usual(S) : Array(48).fill(0)), p = Plan.day(clearDay(), me); box.innerHTML = '<svg></svg>';",
 "  hill(box.firstChild, p, { top: Math.max(6, S.kw * .92), line: k === 3 ? S.min : 0, lit: k === 3 ? p.best : { from: 0, to: 48 }, foot: 34, ghost: k > 0 });",
 "}",
 "",
@@ -3863,9 +3919,10 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  else if (t.type === 'range') { S[t.id] = +t.value; show(t); if (t.id === 'min') $('minN').textContent = cover(); }",
 "  else if (t.name === 'in') S.away = [...document.querySelectorAll('[name=in]')].filter(c => !c.checked).map(c => +c.value);",
 "  else if (t.name === 'nudge') S.nudge = t.checked;",
+"  else if (t.name === 'flat') { S.flat = t.checked; $('parts').hidden = S.flat; $('one').hidden = !S.flat; }",
 "  else if (t.name === 'rate') { S.rate = +t.value; S.min = S.rate < 3 ? 2.3 : 3; $('minBox').hidden = false; $('min').value = S.min; show($('min')); $('minN').textContent = cover(); }",
 "  else if (t.name === 'level') { S.alerts = t.value !== '0'; if (S.alerts) S.level = +t.value; $('nud').hidden = !S.alerts; }",
-"  else if (t.name) { S[t.name] = t.value; if (t.name === 'has') $('batt').hidden = S.has !== 'yes'; }",
+"  else if (t.name) { S[t.name] = t.value; if (t.name === 'has') $('batt').hidden = S.has !== 'yes'; if (t.name === 'pool') $('poolBox').hidden = S.pool !== 'yes'; if (t.name === 'water') $('waterBox').hidden = S.water === 'no'; }",
 "  check(); preview(); });",
 "{ // big sliders: drag anywhere on them, or tap a spot. A vertical swipe still scrolls the page",
 "  let on = null, x0 = 0, moved = false; const set = (w, x) => { const i = w.querySelector('input'), b = w.getBoundingClientRect(), v = +i.min + Math.max(0, Math.min(1, (x - b.left - 18) / (b.width - 36))) * (i.max - i.min); i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };",

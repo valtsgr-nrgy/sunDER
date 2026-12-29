@@ -6,7 +6,7 @@ It's plain HTML, CSS and JavaScript. The website has no build step and nothing t
 Think of your roof as a tap.
 
 1. **How much comes out?** We ask Open-Meteo how much sun will hit a roof at your angle, hour by hour. Your panel size turns that into power.
-2. **The house drinks first**, then the home battery or the car, whichever you picked.
+2. **The house drinks first.** We ask who's home and what runs in the day, and use the forecast temperature to guess when the air con is on. Then it's the home battery or the car, whichever you picked.
 3. **What's left?** We go through the day in half hours and find the longest useful stretch with more left over than your limit. That's the window.
 4. **How sure are we?** We ask three weather services. If the window works in all three forecasts, it says "Weather 9 in 10". That's only about the weather.
 5. **What if the house uses more?** People guess this one, so we work the day out again with 0.5 kW more. If that takes an hour or more off the window, the screen shows the new hours. We skip it if you've added a meter file.
@@ -15,6 +15,7 @@ Think of your roof as a tap.
 | File | What it does |
 |---|---|
 | `js/plan.js` | The maths. Turns a day of sunshine into a charging window |
+| `js/use.js` | What the house uses in each half hour, from the answers about who's home, air con, pool and hot water |
 | `js/week.js` | Seven days of plans, plus the words for times and days |
 | `js/live.js` | Gets the forecast |
 | `js/screens.js` | The questions, the main screen and the settings. The website and the iPhone share it |
@@ -40,12 +41,16 @@ node --test                # runs the checks
 If you change the maths in `plan.js`, run `build/backtest.js` again. The steps are at the top of that file. Then update the numbers in the README, on the page and in `HELD` in `week.js`.
 
 ## Guesses you might want to change
-The first three are at the top of `js/plan.js`. `MORE` is in `js/week.js`.
+The first three are at the top of `js/plan.js`. `MORE` is in `js/week.js`. The rest are at the top of `js/use.js`, and they're our estimates.
 
 - `LOSS`: panels lose about a fifth of their rated power to heat, dirt and wiring. If your panels do better, raise it.
 - `KM`: 6 km from each kWh. Check your own car.
 - `VOLTS`: 230.
 - `MORE`: the extra 0.5 kW we try for the house.
+- `QUIET` and `BUSY`: 0.3 kW with nobody home, 0.5 kW with someone in.
+- `AC`: 0.8 kW for one room, 2 kW for the whole home. It's on at 27° or more (`HOT`) and 13° or less (`COLD`), if someone's home.
+- `POOL`: 1 kW for 6 hours.
+- `WATER`: a heat pump uses 1 kW for 4 hours. A tank uses 3.6 kW for 2 hours.
 
 ## Use it in another country
 The maths and the forecast work anywhere. Four things are Australian:
@@ -88,6 +93,8 @@ Each car is one entry in `js/cars.js`, with plain sentences for the steps. Add `
 It never suggests more amps than the spare sun can run, because the extra would come from the grid.
 
 ## Known gaps
+- The house sizes in `js/use.js` are estimates. Nobody has compared them with real homes.
+- Panels facing two ways can only be entered as one.
 - Nobody has checked the car steps in a real car. Geely, Zeekr and MG are the least certain, and we couldn't find a speed setting for Jaecoo.
 - It's only been tried on one iPhone, and hasn't been compared with a real inverter.
 - Without a meter file, it doesn't know your inverter's limit, so it reads high if your panels are much bigger than your inverter.

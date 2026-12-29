@@ -2,8 +2,8 @@
 const test = require('node:test'), ok = require('node:assert'), fs = require('fs'), vm = require('vm'), path = require('path');
 process.chdir(path.join(__dirname, '..'));
 const T = vm.createContext({ console, Intl }), read = f => fs.readFileSync(f, 'utf8');
-vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn };', T);
-const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn } = T.all;
+vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/use.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use };', T);
+const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use } = T.all;
 
 const HOUR = 36e5, DAY = 24 * HOUR, MELB = 11 * HOUR, D0 = Date.UTC(2026, 11, 28);
 const at = (day, hour) => D0 + day * DAY + hour * HOUR - MELB; // a time on the wall in Melbourne
@@ -39,6 +39,31 @@ test('it says when a thirstier house would change the hours', () => {
 });
 
 test('how sure it is only ever describes the weather', () => { for (const agree of [0, 1, 2, 3]) ok.match(Week.sure({ of: 3, agree }), /^Weather/); ok.equal(Week.sure({ of: 2, agree: 2 }), ''); });
+
+const lived = { ...S, flat: false, who: 'home', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10 }, sum = l => l.reduce((a, x) => a + x, 0) / 2, warm = t => Array(24).fill(t);
+test('one number for the house still works, for people who set up before the new questions', () => {
+  ok.ok(Use.day(S, 1).every(v => v === S.home)); ok.ok(Use.day({ ...lived, flat: true, home: 1.2 }, 1).every(v => v === 1.2));
+  const a = Plan.day(sunny[0], home), b = Plan.day(sunny[0], { ...home, use: Array(48).fill(home.home) }); ok.equal(JSON.stringify(a), JSON.stringify(b));
+});
+
+test('the house uses more on hot and cold days, but only with someone home', () => {
+  const S1 = { ...lived, ac: 'room' }, mild = sum(Use.day(S1, 1, warm(20))); ok.ok(sum(Use.day(S1, 1, warm(33))) > mild + 5); ok.ok(sum(Use.day(S1, 1, warm(8))) > mild + 5);
+  ok.equal(sum(Use.day({ ...S1, who: 'out' }, 6, warm(33))), sum(Use.day({ ...S1, who: 'out' }, 6, warm(20))));
+  const w = { ...S1, who: 'weekends' }; ok.ok(sum(Use.day(w, 6, warm(33))) > sum(Use.day(w, 1, warm(33)))); ok.equal(sum(Use.day(S1, 1)), mild); // no temperature, no air con
+});
+
+test('the pool pump and hot water run at the hours given', () => {
+  const p = Use.day({ ...lived, pool: 'yes', poolAt: 12, water: 'tank', waterAt: 9 }, 1); ok.equal(p[17], .5); ok.ok(p[18] > 4); ok.equal(p[23], .5); ok.ok(p[24] > 1.4); ok.equal(p[36], .5);
+});
+
+test('a hot day leaves the car a shorter window than a mild one', () => {
+  const run = t => { const W = week(0, ['s']); W.days[0].temp = warm(t); return Week.plans(W, { ...lived, ac: 'house' }, at(0, 5))[0]; }, mild = run(20), hot = run(35); ok.ok(mild.win); ok.ok(!hot.win || hot.win.to - hot.win.from < mild.win.to - mild.win.from);
+});
+
+test('it reads the temperature with the forecast, and copes without it', () => {
+  const n = 48, time = ['2026-12-28T00:00'], g = Array(n).fill(100), hourly = { time }; for (const [i, m] of ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'].entries()) { hourly['global_tilted_irradiance_' + m] = g; hourly['temperature_2m_' + m] = i ? Array(n).fill(20 + i * 5) : Array(n).fill(null); }
+  ok.equal(Live.read({ hourly, utc_offset_seconds: 39600 }).days[0].temp[12], 27.5); ok.ok(Week.plans(Live.example(), { ...lived, ac: 'house' }, at(0, 5)).length);
+});
 
 test('days the car is out have no window', () => ok.equal(Week.plans(week(0, ['s']), { ...S, away: [1] }, at(0, 5))[0].win, null));
 

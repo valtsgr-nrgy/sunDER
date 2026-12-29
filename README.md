@@ -65,6 +65,8 @@ We took forecasts made the day before and compared them with satellite readings 
 
 **It helps most if you have a home battery.** Without one, a midday timer gets most of the way there.
 
+The test uses a house that takes a steady 0.5 kW, so it doesn't cover the air con, pool and hot water questions.
+
 It asks three weather services. When all three agreed, about 9 windows in 10 held. When two agreed, about 6 in 10 did. **That's how sure the weather is, not how sure we are about your home.** It counts on your answers being right.
 
 So we ran it again with wrong answers. The person says their house uses 0.5 kW, but something else is true. This is how many windows held when all three forecasts agreed:
@@ -83,7 +85,7 @@ That's why the main screen shows what the hours would be if your house used 0.5 
 
 ### What it doesn't know
 - Shade, dirt or a panel that's stopped working
-- What your house is really using. It takes your word for it
+- What your house is really using. It works it out from who's home, air con, a pool pump and hot water, using typical sizes we estimated. **We haven't checked those against real homes yet.** You can enter your own number or add a meter file
 - Your prices. Free midday power or cheap overnight hours might save you more
 
 ## Your data

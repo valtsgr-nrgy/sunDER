@@ -66,7 +66,7 @@ const Learn = (() => {
     const days = [...new Set(rows.map(r => r.day))].sort((a, b) => a - b); if (days.length < 21) throw Error('We need at least three weeks of readings. Try a longer file.');
     const span = { days: days.length, from: days[0] * DAY, to: days[days.length - 1] * DAY };
     if (!sells) { const by = Array.from({ length: 48 }, () => []); rows.forEach(r => by[r.h].push(r.net)); return { ...span, sells: false, use: tidy(smooth(by.map(l => { const top = part(l, .95); return mean(l.filter(v => v <= top)); }))) }; }
-    const test = new Set(days.filter((_, i) => i % 5 === 2)), trial = curve(rows.filter(r => !test.has(r.day))), guess = { cap: 1e9, gain: Array(48).fill(S.kw * loss), use: Array(48).fill(S.home) }; // keep every fifth day back, so we can check ourselves on days we haven't seen
+    const test = new Set(days.filter((_, i) => i % 5 === 2)), trial = curve(rows.filter(r => !test.has(r.day))), guess = { cap: 1e9, gain: Array(48).fill(S.kw * loss), use: S.use || Array(48).fill(S.home) }; // keep every fifth day back, so we can check ourselves on days we haven't seen
     const check = rows.filter(r => test.has(r.day) && r.g > .1), off = m => mean(check.map(r => Math.abs(spare(m, r) - r.sold))), m = curve(rows);
     return { ...span, sells: true, use: tidy(m.use), gain: tidy(m.gain), cap: +m.cap.toFixed(2), before: +off(guess).toFixed(2), after: +off(trial).toFixed(2) };
   }
