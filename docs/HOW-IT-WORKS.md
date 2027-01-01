@@ -8,7 +8,7 @@ Think of your roof as a tap.
 1. **How much comes out?** We ask Open-Meteo how much sun will hit a roof at your angle, hour by hour. If your panels face two ways, we ask for each side and add them together. Your panel size turns that into power.
 2. **The house drinks first.** We ask who's home and what runs in the day, and use the forecast temperature to guess when the air con is on. Then it's the home battery or the car, whichever you picked.
 3. **What's left?** We go through the day in half hours and find the longest useful stretch with more left over than your limit. That's the window.
-4. **How sure are we?** We ask three weather services. If the window works in all three forecasts, it says "Steady forecast". If it works in two, "Forecast may change". Otherwise, "Forecast unclear". Tap "How sure?" for what that means. It's only about the weather.
+4. **How sure are we?** We ask three weather services. If the window works in all three forecasts, it says "Steady forecast". If it works in two, "Forecast may change". Otherwise, "Forecast unclear". Tap the label for what that means. It's only about the weather.
 5. **What if the house uses more?** People guess this one, so we work the day out again with 0.5 kW more. If that takes an hour or more off the window, the screen shows the new hours. We skip it if you've added a meter file.
 
 ## Where things are

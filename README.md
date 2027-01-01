@@ -39,7 +39,7 @@ It runs inside [Scriptable](https://scriptable.app), a free app, so you don't ne
 Keep the widget on your Home Screen. It lets iOS check for a new forecast in the background, which keeps the notifications up to date.
 
 ## Setting your car
-Tap "Set my car" under the hours. Pick your car and it gives you the start time, stop time and speed to enter, with steps for Tesla, BYD, Geely, Zeekr, Jaecoo, MG, Kia and Hyundai.
+Tap "Set my car" under the curve. Pick your car and it gives you the start time, stop time and speed to enter, with steps for Tesla, BYD, Geely, Zeekr, Jaecoo, MG, Kia and Hyundai.
 
 The steps come from carmakers' manuals where we could find them, and from owners where we couldn't. Each one says which. **We haven't tried them in the cars**, and menus move with updates. If yours is wrong or missing, please open an issue or edit [`js/cars.js`](js/cars.js). `cars.html` shows every car's steps on one page.
 
