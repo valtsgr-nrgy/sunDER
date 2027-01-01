@@ -27,8 +27,8 @@ ol{padding-left:1.2rem;margin-top:.3rem}li+li{margin-top:.3rem}li::marker{color:
 <div class="scroll"><table><thead><tr><th scope="col">Car</th><th scope="col">Speed it suggests</th><th scope="col">What the car offers</th><th scope="col">Where the steps come from</th></tr></thead><tbody id="rows"></tbody></table></div>
 <div id="cards"></div>
 </main>
-<script src="js/week.js"></script>
-<script src="js/cars.js"></script>
+<script src="js/week.js?v=927a69"></script>
+<script src="js/cars.js?v=37aec0"></script>
 <script>
 const $ = id => document.getElementById(id), path = t => t.replace(/ > /g, ' <span aria-label="then">›</span> '), list = l => `<ol>${l.map(t => `<li>${path(t)}</li>`).join('')}</ol>`;
 const offers = c => c.noSpeed ? 'No speed setting found' : c.words ? 'Levels, not amps' : c.amps ? `Set amps: ${c.amps.join(', ')} and up` : c.id === 'tesla' ? 'Amps, one at a time' : 'Amps, but we don\'t know the choices';

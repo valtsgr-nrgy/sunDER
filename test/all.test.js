@@ -178,3 +178,4 @@ test('it finds the inverter limit, the panels and the house from a meter file', 
 test('a file with no solar exports only changes what the house uses', () => { const f = Learn.read(pretend(false).text), r = Learn.fit(Learn.moments(f, 'QLD'), {}, f.sells, Plan.LOSS); ok.equal(r.sells, false); ok.equal(r.gain, undefined); });
 
 test('files it can\'t use get a plain message', () => { ok.throws(() => Learn.read('a,b,c\n1,2,3'), /don't know that layout/); const f = Learn.read(pretend(true, 10).text); ok.throws(() => Learn.fit(Learn.shine(Learn.moments(f, 'QLD'), pretend(true, 10).sun), { kw: 6, home: 1 }, true, .8), /three weeks/); });
+test('the website asks for the newest version of every file', () => { const { stamp, PAGES } = require('../build/make_phone.js'); for (const f of PAGES) ok.ok(read(f) === stamp(read(f)), 'Run: node build/make_phone.js'); });

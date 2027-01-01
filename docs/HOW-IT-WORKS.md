@@ -43,9 +43,11 @@ That's how SunDER worked at first. Then we tested it on a year of driving. It sk
 You need [Node](https://nodejs.org) 18 or later for the checks and the iPhone file.
 
 ```bash
-node build/make_phone.js   # after any change, to remake the iPhone file
+node build/make_phone.js   # after any change, to remake the iPhone file and the website's version stamps
 node --test                # runs the checks
 ```
+
+The stamps are the `?v=` codes in `index.html` and `cars.html`. They change when a file does, so browsers don't mix an old copy with a new page.
 
 If you change the maths in `plan.js` or `timer.js`, open `build/backtest.html` again. It takes a minute or two. Then update the numbers in the README, on the page and in `HELD` in `week.js`.
 
