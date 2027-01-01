@@ -72,7 +72,11 @@ const Learn = (() => {
   }
 
   // ---------- Past sunshine ----------
-  async function sunshine(S, from, to) { // satellite readings of what arrived, with old forecasts filling any gaps
+  async function sunshine(S, from, to) { // both sides of the roof, added together
+    const sides = Live.sides(S), maps = await Promise.all(sides.map(([face]) => oneSide({ ...S, face }, from, to))), out = new Map();
+    for (const t of maps[0].keys()) if (maps.every(m => m.has(t))) out.set(t, maps.reduce((a, m, i) => a + sides[i][1] * m.get(t), 0)); return out;
+  }
+  async function oneSide(S, from, to) { // satellite readings of what arrived, with old forecasts filling any gaps
     const day = t => new Date(t).toISOString().slice(0, 10), q = `latitude=${S.la.toFixed(2)}&longitude=${S.lo.toFixed(2)}&tilt=${S.tilt}&azimuth=${S.face}&start_date=${day(from - DAY)}&end_date=${day(to + DAY)}&timeformat=unixtime&timezone=GMT&hourly=global_tilted_irradiance`, map = new Map();
     const add = async u => { const r = await fetch(u), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); const k = Object.keys(j.hourly).find(x => x !== 'time'); j.hourly.time.forEach((t, i) => { const v = j.hourly[k][i]; if (v != null) map.set(t * 1000, v / 1000); }); };
     await add(`https://historical-forecast-api.open-meteo.com/v1/forecast?${q}`); try { await add(`https://satellite-api.open-meteo.com/v1/archive?${q}&models=satellite_radiation_seamless`); } catch (e) {} return map;

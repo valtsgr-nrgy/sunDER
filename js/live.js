@@ -10,12 +10,20 @@ const Live = (() => {
     }
     return { days, off, saved };
   };
-  const url = me => `https://api.open-meteo.com/v1/forecast?latitude=${me.la.toFixed(2)}&longitude=${me.lo.toFixed(2)}&hourly=global_tilted_irradiance,temperature_2m&tilt=${me.tilt}&azimuth=${me.face}&models=${MODELS}&forecast_days=7&timezone=auto`;
+  // Which ways the panels face, and the share of them on each side
+  const sides = S => S.two === 'yes' && S.face2 !== S.face ? [[S.face, 1 - S.part2 / 100], [S.face2, S.part2 / 100]] : [[S.face, 1]];
+  const url = (me, face = me.face) => `https://api.open-meteo.com/v1/forecast?latitude=${me.la.toFixed(2)}&longitude=${me.lo.toFixed(2)}&hourly=global_tilted_irradiance,temperature_2m&tilt=${me.tilt}&azimuth=${face}&models=${MODELS}&forecast_days=7&timezone=auto`;
+  const urls = S => sides(S).map(([face]) => url(S, face)); // one request for each side of the roof
+  function blend(js, S) { // adds the two sides together, hour by hour, so everything after this sees one roof
+    if (js.length === 1) return js[0]; const part = sides(S).map(s => s[1]), hourly = { ...js[0].hourly }; if (js.some(j => j.hourly.time[0] !== js[0].hourly.time[0])) throw Error('The two sides cover different days');
+    for (const k of Object.keys(hourly)) if (k.startsWith('global_tilted')) hourly[k] = hourly[k].map((_, h) => js.some(j => j.hourly[k][h] == null) ? null : js.reduce((a, j, i) => a + part[i] * j.hourly[k][h], 0));
+    return { ...js[0], hourly };
+  }
   const read = j => shape(j.hourly.time[0], j.utc_offset_seconds, MODELS.map(k => j.hourly['global_tilted_irradiance_' + k]), false, MODELS.map(k => j.hourly['temperature_2m_' + k]).filter(Boolean));
   async function get(me) {
     const stop = new AbortController(), t = setTimeout(() => stop.abort(), 12000);
-    try { const r = await fetch(url(me), { signal: stop.signal }), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return read(j); }
+    try { return read(blend(await Promise.all(urls(me).map(async u => { const r = await fetch(u, { signal: stop.signal }), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return j; })), me)); }
     finally { clearTimeout(t); }
   }
-  return { get, url, read, example: () => shape(EXAMPLE.t0, EXAMPLE.off, EXAMPLE.m, true) };
+  return { get, url, urls, sides, blend, read, example: () => shape(EXAMPLE.t0, EXAMPLE.off, EXAMPLE.m, true) };
 })();

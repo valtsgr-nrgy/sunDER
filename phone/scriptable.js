@@ -9,10 +9,10 @@ async function queue(looking) { // clear what we'd queued before and queue it ag
   const { out, mem } = Notify.decide(box.W, box.S, Date.now(), box.mem, looking), old = (await Notification.allPending()).map(n => n.identifier).filter(id => /^plug-(eve|morn|start)-/.test(id));
   if (old.length) await Notification.removePending(old); for (const n of out) await ping(n); box.mem = mem; save(box);
 }
-const roof = S => [S.la, S.lo, S.tilt, S.face].join();
+const roof = S => [S.la, S.lo, S.tilt, ...Live.sides(S)].join();
 async function refresh() { // asks for a new forecast at most every half hour, or straight away if the roof has changed
   if (box.W && box.roof === roof(box.S) && Date.now() - (box.W.at || 0) < 18e5) return;
-  const key = roof(box.S); try { const r = new Request(Live.url(box.S)); r.timeoutInterval = 15; const W = Live.read(await r.loadJSON()); W.at = Date.now(); box.W = W; box.roof = key; save(box); } catch (e) { console.log('No new forecast: ' + e); if (box.roof !== key) { box.W = null; save(box); } } // never use the old roof's forecast for a new one
+  const key = roof(box.S); try { const js = await Promise.all(Live.urls(box.S).map(u => { const r = new Request(u); r.timeoutInterval = 15; return r.loadJSON(); })), W = Live.read(Live.blend(js, box.S)); W.at = Date.now(); box.W = W; box.roof = key; save(box); } catch (e) { console.log('No new forecast: ' + e); if (box.roof !== key) { box.W = null; save(box); } } // never use the old roof's forecast for a new one
 }
 
 // ---------- The app ----------

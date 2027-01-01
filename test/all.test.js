@@ -60,6 +60,14 @@ test('a hot day leaves the car a shorter window than a mild one', () => {
   const run = t => { const W = week(0, ['s']); W.days[0].temp = warm(t); return Week.plans(W, { ...lived, ac: 'house' }, at(0, 5))[0]; }, mild = run(20), hot = run(35); ok.ok(mild.win); ok.ok(!hot.win || hot.win.to - hot.win.from < mild.win.to - mild.win.from);
 });
 
+const split = { la: -37.8, lo: 145, tilt: 20, face: -90, two: 'yes', face2: 90, part2: 25 };
+test('a roof facing two ways asks for both sides and adds them by share', () => {
+  const u = Live.urls(split); ok.equal(u.length, 2); ok.match(u[0], /azimuth=-90&/); ok.match(u[1], /azimuth=90&/); ok.equal(Live.urls({ ...split, two: 'no' }).length, 1); ok.equal(Live.urls({ ...split, face2: -90 }).length, 1); ok.equal(Live.urls({ ...split, two: undefined }).length, 1); // answers saved before we asked
+  const side = (g, t) => ({ utc_offset_seconds: 0, hourly: { time: ['2026-12-28T00:00'], global_tilted_irradiance_x: [g, null, 0], temperature_2m_x: [t, t, t] } }), b = Live.blend([side(800, 20), side(400, 20)], split).hourly;
+  ok.equal(b.global_tilted_irradiance_x[0], 700); ok.equal(b.global_tilted_irradiance_x[1], null); ok.equal(b.temperature_2m_x[0], 20);
+  const other = side(1, 1); other.hourly.time = ['2026-12-29T00:00']; ok.throws(() => Live.blend([side(1, 1), other], split), /different days/);
+});
+
 test('it reads the temperature with the forecast, and copes without it', () => {
   const n = 48, time = ['2026-12-28T00:00'], g = Array(n).fill(100), hourly = { time }; for (const [i, m] of ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'].entries()) { hourly['global_tilted_irradiance_' + m] = g; hourly['temperature_2m_' + m] = i ? Array(n).fill(20 + i * 5) : Array(n).fill(null); }
   ok.equal(Live.read({ hourly, utc_offset_seconds: 39600 }).days[0].temp[12], 27.5); ok.ok(Week.plans(Live.example(), { ...lived, ac: 'house' }, at(0, 5)).length);

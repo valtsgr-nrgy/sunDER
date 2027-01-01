@@ -5,7 +5,7 @@ It's plain HTML, CSS and JavaScript. The website has no build step and nothing t
 ## The idea
 Think of your roof as a tap.
 
-1. **How much comes out?** We ask Open-Meteo how much sun will hit a roof at your angle, hour by hour. Your panel size turns that into power.
+1. **How much comes out?** We ask Open-Meteo how much sun will hit a roof at your angle, hour by hour. If your panels face two ways, we ask for each side and add them together. Your panel size turns that into power.
 2. **The house drinks first.** We ask who's home and what runs in the day, and use the forecast temperature to guess when the air con is on. Then it's the home battery or the car, whichever you picked.
 3. **What's left?** We go through the day in half hours and find the longest useful stretch with more left over than your limit. That's the window.
 4. **How sure are we?** We ask three weather services. If the window works in all three forecasts, it says "Weather 9 in 10". That's only about the weather.
@@ -60,6 +60,18 @@ The maths and the forecast work anywhere. Four things are Australian:
 3. **Chargers.** Edit `PLUGS` in `js/screens.js`.
 4. **The test.** The 9 in 10 figure comes from five Australian cities. Run the backtest for yours before you trust it.
 
+## Panels facing two ways
+`js/live.js` asks for a forecast for each side, then adds them by how many panels are on each. Everything after that sees one roof.
+
+We checked it on a year in Melbourne, with a 6.6 kW roof split evenly between east and west. This is how many windows held:
+
+| What it's told | No home battery | Battery fills first |
+|---|---|---|
+| East only | 78% | 67% |
+| Both sides | 84% | 77% |
+
+With 70% facing north and 30% west, it mattered less. Windows that held went from 77% to 81%, and from 80% to 82% with a battery.
+
 ## When the iPhone version tells you
 - **The evening before**, at 7pm unless you change it, if all three forecasts agree.
 - **At 7am**, if they didn't agree the night before but do now. Those windows held 77% of the time.
@@ -94,7 +106,7 @@ It never suggests more amps than the spare sun can run, because the extra would 
 
 ## Known gaps
 - The house sizes in `js/use.js` are estimates. Nobody has compared them with real homes.
-- Panels facing two ways can only be entered as one.
+- It takes two roof directions at most, and uses the same slope for both.
 - Nobody has checked the car steps in a real car. Geely, Zeekr and MG are the least certain, and we couldn't find a speed setting for Jaecoo.
 - It's only been tried on one iPhone, and hasn't been compared with a real inverter.
 - Without a meter file, it doesn't know your inverter's limit, so it reads high if your panels are much bigger than your inverter.
