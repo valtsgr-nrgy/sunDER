@@ -85,29 +85,71 @@ const Check = (() => {
 
 // WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.
 const Week = (() => {
-  // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.
-  const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };
-  const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more
+  // How often it was right in our year-long test, in 10 tries, by how many of the three forecasts agreed. Right means more solar than grid on a day we said to charge, and the opposite on a dull one.
+  const HELD = { sunny: { 3: 9, 2: 7, 1: 5 }, dull: { 3: 9, 2: 7, 1: 6 } };
   const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Steady forecast' : p.agree === 2 ? 'Forecast may change' : 'Forecast unclear';
-  const why = p => p.of < 3 ? '' : `${p.agree === 3 ? 'All three weather services expect enough sun for these hours' : p.agree === 2 ? 'Two of three weather services expect enough sun for these hours' : 'The three weather services don\'t agree about these hours'}. In our test, that worked out about ${HELD[p.agree]} times in 10. It's only about the weather, not your home.`; // only the weather was tested, not anyone's roof or house
+  const why = p => p.of < 3 ? '' : `${p.agree === 3 ? 'All three weather services expect' : p.agree === 2 ? 'Two of three weather services expect' : 'The weather services don\'t agree, but on average they expect'} ${p.dull ? 'more grid than solar' : 'more solar than grid'} in these hours. In our test, that was right about ${HELD[p.dull ? 'dull' : 'sunny'][Math.max(1, p.agree)]} times in 10. It's only about the weather, not your home.`; // only the weather was tested, not anyone's roof or house
   const me = (S, use) => ({ kw: S.kw * Check.share(S), home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
-  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds
-    const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
-    return W.days.map((d, i) => {
-      const M = me(S, Use.day(S, new Date(d.date).getUTCDay(), d.temp)), p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;
-      const swap = S.has === 'yes' && S.first === 'battery' ? Plan.day(d.sun, { ...M, first: 'car' }) : null;
-      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, use: M.use.map(v => v + MORE) }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;
-      return { ...p, more: p.best && !away && !S.learn && lost >= 2 ? { win: thirsty } : null, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,
-        swap: swap && swap.best && swap.battery >= .97 && swap.best.sun > (p.best ? p.best.sun : 0) + 1.5 ? swap.best : null,
-        past: i < at || (i === at && !!p.best && half >= p.best.to - 1), on: i === at && !!p.best && half >= p.best.from && half < p.best.to - 1 };
+  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds. Each day is either a charging day (win) or one to skip
+    const T = S.timer, t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
+    const l = W.days.map((d, i) => {
+      const day = new Date(d.date).getUTCDay(), M = me(S, Use.day(S, day, d.temp)), p = Plan.day(d.sun, M), away = S.away.includes(day), base = { made: p.made, left: p.left, total: p.total, date: d.date, now: at, away, of: d.each.length };
+      if (!T || away) return { ...base, win: null, worth: null, agree: 0, past: i < at || (i === at && !!T && half >= T.to - 1) };
+      const worth = Timer.worth(p.left, T), dull = worth < Timer.DULL;
+      return { ...base, win: Plan.score(p.left, T.from, T.to, T.kw), worth, dull, agree: d.each.filter(e => Timer.worth(Plan.day(e, M).left, T) < Timer.DULL === dull).length, past: i < at || (i === at && half >= T.to - 1), on: i === at && half >= T.from && half < T.to - 1 };
     });
+    return l.map((p, i) => { const later = l.slice(i + 1).map(x => x.worth), skip = Timer.skip(p.worth, later); return skip ? { ...p, skip, on: false, lost: p.win, win: null, better: i + 1 + later.findIndex(w => w !== null && w > Timer.BRIGHT) } : p; });
   }
+  const next = l => { const first = Math.max(0, l[0].now), i = l.findIndex(p => !p.past && !p.away); return { first, i: i < 0 ? first : i }; }; // the day to show first
   const clock = i => { const h = Math.floor(i / 2) % 24, m = i % 2 ? ':30' : ''; return `${h % 12 || 12}${m}${h < 12 ? 'am' : 'pm'}`; };
   const weekday = d => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(d).getUTCDay()];
   const name = (p, i) => p.now === i ? 'Today' : p.now >= 0 && p.now + 1 === i ? 'Tomorrow' : weekday(p.date);
   const n1 = x => x < 9.95 ? x.toFixed(1).replace('.0', '') : String(Math.round(x));
   const real = (W, date, half) => date + half * 18e5 - W.off * 1000; // a time on the wall at your roof, as a real moment
-  return { me, plans, sure, why, MORE, clock, weekday, name, n1, real, HELD };
+  return { me, plans, next, sure, why, clock, weekday, name, n1, real, HELD };
+})();
+
+// TIMER: finds the one charging timer that suits your home, and the days it's worth skipping.
+// We take last year's sunshine on your roof and pretend to drive and charge through it with every possible timer. The one that runs most of your driving on solar wins.
+// In our test this did as well as new hours every day, or better, and you only set it once. build/backtest.js has the test.
+const Timer = (() => {
+  const FULL = 48, LEAST = 18, START = 33; // kWh in the car. We picture a 60 kWh battery, charged to 80% and never let below 30%
+  const EXTRA = 1.15;     // plan for a bit more driving than you said. Guessing low costs a lot more solar than guessing high
+  const DULL = -1, BRIGHT = 1; // kWh: solar minus grid in your timer's hours. Skip a day below the first if one above the second is close behind
+  const AHEAD = 2;        // how many days ahead we'll wait for that better day
+  const FIRST = 12, LAST = 40, SHORT = 4; // timers run between 6am and 8pm, for two hours or more
+  const AMPS = [6, 8, 10, 13, 16, 20, 24];
+  const speeds = rate => rate < 3 ? [rate] : [...AMPS.map(a => a * (rate >= 11 ? .69 : .23)).filter(k => k < rate * .97), rate]; // the kW a charger can be turned down to
+  function year(lefts, out, need, t) { // lefts: spare kW for each half hour of each day. out: true on days the car's away. Gives the kWh from solar and from the grid
+    let car = START, sun = 0, grid = 0; const step = t.kw / 2;
+    for (let d = 0; d < lefts.length; d++) {
+      car -= need; const left = lefts[d];
+      if (!out[d]) for (let i = t.from; i < t.to && car < FULL; i++) { const take = Math.min(step, FULL - car), s = Math.min(t.kw, left[i]) / 2 * (take / step); sun += s; grid += take - s; car += take; }
+      if (car < LEAST) { grid += LEAST - car; car = LEAST; } // topped up overnight from the grid
+    }
+    return { sun, grid, share: sun + grid ? sun / (sun + grid) : 0 };
+  }
+  const day = d => new Date(d.date).getUTCDay(), spare = (d, S) => Plan.day(d.sun, Week.me(S, Use.day(S, day(d), d.temp))).left;
+  const need = S => (S.km || 250) / 7 / Plan.KM;
+  function pick(days, S) { // days: from live.js, the more the better
+    const lefts = days.map(d => spare(d, S)), out = days.map(d => S.away.includes(day(d))), n = need(S) * EXTRA; let best = null, top = -1;
+    for (const kw of speeds(S.rate)) for (let from = FIRST; from <= LAST - SHORT; from++) for (let to = from + SHORT; to <= LAST; to++) { const t = { from, to, kw }, { share } = year(lefts, out, n, t); if (share > top + 1e-9) { top = share; best = t; } }
+    return { ...best, share: year(lefts, out, need(S), best).share, days: days.length };
+  }
+  const worth = (left, t) => { const w = Plan.score(left, t.from, t.to, t.kw); return 2 * w.sun - w.all; }; // solar minus grid
+  // today and later: what each day is worth, from worth(). null for a day the car is out
+  const skip = (today, later) => today !== null && today < DULL && later.slice(0, AHEAD).some(w => w !== null && w > BRIGHT);
+  // ---------- Last year's sunshine ----------
+  const DAY = 864e5, on = t => new Date(t).toISOString().slice(0, 10);
+  const url = (S, face, now) => Live.url(S, face).replace('api.open-meteo.com', 'historical-forecast-api.open-meteo.com').replace('forecast_days=7', `start_date=${on(now - 368 * DAY)}&end_date=${on(now - 4 * DAY)}`);
+  async function past(S, now = Date.now()) {
+    const W = Live.read(Live.blend(await Promise.all(Live.sides(S).map(async ([face]) => { const r = await fetch(url(S, face, now)), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return j; })), S)); if (W.days.length < 300) throw Error('Not enough of last year'); return W.days;
+  }
+  // The answers a timer depends on. If these change, it needs working out again
+  const key = S => { const t = JSON.stringify(['la', 'lo', 'kw', 'tilt', 'face', 'two', 'face2', 'part2', 'home', 'flat', 'who', 'ac', 'pool', 'poolAt', 'water', 'waterAt', 'has', 'size', 'full', 'first', 'rate', 'away', 'km', 'learn'].map(k => S[k])) + Check.share(S); let h = 7; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0; return String(h); };
+  const same = (a, b) => !!a && !!b && a.from === b.from && a.to === b.to && a.kw === b.kw;
+  const win = (t, rate) => ({ from: t.from, to: t.to, low: t.kw, share: t.kw / rate }); // for working out what speed to set
+  return { win, DULL, BRIGHT, pick, year, worth, skip, speeds, past, url, key, same, need };
 })();
 
 // LIVE: fetches the week's sunshine for your roof from three weather models. Free, no key, and only your rough location is sent.
@@ -188,37 +230,31 @@ const handOver = (p, say) => { const at = i => `${String(Math.floor(i / 2)).padS
 const shortcutLink = text => `shortcuts://run-shortcut?name=SunDER&input=text&text=${encodeURIComponent(text)}`;
 
 // NOTIFY: decides which notifications to queue. It never sends anything itself, so it can be tested on a laptop.
-// 1. The evening before, if enough forecasts agree.   2. If not, a second look the next morning.   3. A warning if a promised window falls apart.
+// Your car's own timer does the charging, so we only speak up when a day is worth skipping.
+// 1. The evening before, if enough forecasts agree.   2. If not, a second look the next morning.   3. A correction if a day we said to skip turns sunny.
 const Notify = (() => {
   const MORNING = 14; // 7am, counted in half hours
-  const span = w => `${Week.clock(w.from)} to ${Week.clock(w.to)}`;
-  const about = p => `About ${Week.n1(p.win.sun)} kWh of spare sun. ${p.agree === 3 ? 'The forecast is steady.' : 'The forecast may change, so have a look outside first.'}`;
-  // mem: what we've queued and told before. looking: true when the person has the app open, so we don't ping them about what's on screen
-  function decide(W, S, now, mem = {}, looking = false) {
-    const m = { told: { ...mem.told }, warned: { ...mem.warned }, queued: [] }, out = [], l = Week.plans(W, S, now); if (W.saved || !S.alerts) return { out, mem: m };
-    for (const q of mem.queued || []) if (q.at <= now) m.told[q.date] = q.win; // its time has passed, so it was delivered
+  function decide(W, S, now, mem = {}, looking = false) { // mem: what we've queued and told before. looking: true when the person has the app open, so we don't ping them about what's on screen
+    const m = { told: { ...mem.told }, warned: { ...mem.warned }, queued: [] }, out = []; if (W.saved || !S.alerts || !S.timer) return { out, mem: m }; const l = Week.plans(W, S, now), T = S.timer;
+    for (const q of mem.queued || []) if (q.at <= now) m.told[q.date] = 'skip'; // its time has passed, so it was delivered
     for (const k of Object.keys(m.told)) if (+k < now - 3 * 864e5) { delete m.told[k]; delete m.warned[k]; }
     l.forEach((p, i) => {
-      const ahead = i - p.now; if (p.now < 0 || ahead < 0 || ahead > 3) return; // we only tested up to three days ahead
-      const told = m.told[p.date], start = p.win && Week.real(W, p.date, p.win.from), add = (kind, at, title, body, win) => { out.push({ id: `plug-${kind}-${p.date}`, at, title, body }); if (win) m.queued.push({ date: p.date, at, win }); };
-      if (told) { // already promised. Has it fallen apart since?
-        const six = Week.real(W, p.date, 12), begins = Week.real(W, p.date, told.from);
-        if (ahead === 0 && now >= six && now < begins && !looking && !m.warned[p.date] && !Plan.holds(p.left, told, S.min) && p.agree < 2) { m.warned[p.date] = 1; add('warn', now + 5e3, 'Today\'s window is looking shaky', p.win && !p.away ? `The forecast changed overnight. ${span(p.win)} looks better now.` : 'The forecast changed overnight. Check the sky before you plug in.'); }
-        if (S.nudge && !m.warned[p.date] && begins - 9e5 > now) add('start', begins - 9e5, 'Time to plug in', `The sun should cover the car until ${Week.clock(told.to)}.`);
-        return;
-      }
-      if (!p.win || p.past || p.agree < S.level) return;
-      const evening = Week.real(W, p.date - 864e5, S.hour * 2), morning = Math.min(Week.real(W, p.date, MORNING), start - 36e5), keep = { from: p.win.from, to: p.win.to };
-      if (evening > now) add('eve', evening, `Plug in tomorrow, ${span(p.win)}`, about(p), keep);
-      else if (morning > now) add('morn', morning, `Plug in today, ${span(p.win)}`, about(p), keep);
-      else if (ahead === 0 && !looking && now >= Week.real(W, p.date, 12) && Week.real(W, p.date, p.win.to) - now > 36e5) add('now', now + 5e3, p.on ? `Good time to plug in, until ${Week.clock(p.win.to)}` : `Plug in today, ${span(p.win)}`, about(p), keep);
-      else { if (ahead === 0 && looking) m.told[p.date] = keep; else return; } // they've just seen it on screen
-      if (S.nudge && start - 9e5 > now) add('start', start - 9e5, 'Time to plug in', `The sun should cover the car until ${Week.clock(p.win.to)}.`);
+      const ahead = i - p.now; if (p.now < 0 || ahead < 0 || ahead > 3 || p.away || p.past) return;
+      const start = Week.real(W, p.date, T.from), six = Week.real(W, p.date, 12), told = m.told[p.date] === 'skip', add = (kind, at, title, body) => { out.push({ id: `plug-${kind}-${p.date}`, at, title, body }); if (title.startsWith('Leave')) m.queued.push({ date: p.date, at }); };
+      if (told && ahead === 0 && !looking && !m.warned[p.date] && now >= six && now < start && p.win && !p.dull && p.agree >= 2) { m.warned[p.date] = 1; add('warn', now + 5e3, 'Plug in today after all', `The forecast got sunnier overnight. Your timer starts at ${Week.clock(T.from)}.`); return; }
+      if (told) return;
+      if (p.win) { if (S.nudge && !p.dull && start - 9e5 > now) add('start', start - 9e5, 'Time to plug in', `Your solar hours run from ${Week.clock(T.from)} to ${Week.clock(T.to)}.`); return; }
+      if (!p.skip || p.agree < S.level) return;
+      const evening = Week.real(W, p.date - 864e5, S.hour * 2), morning = Math.min(Week.real(W, p.date, MORNING), start - 36e5), body = `There won't be much sun in your timer's hours. ${Week.weekday(l[p.better].date)} looks better. If you need the range, plug in anyway.`;
+      if (evening > now) add('eve', evening, 'Leave the car unplugged tomorrow', body);
+      else if (morning > now) add('morn', morning, 'Leave the car unplugged today', body);
+      else if (ahead === 0 && looking) m.told[p.date] = 'skip'; // they've just seen it on screen
+      else if (ahead === 0 && now >= six && now < start) add('now', now + 5e3, 'Leave the car unplugged today', body);
     });
     return { out, mem: m };
   }
-  function changed(W, S, now, mem = {}) { // the person changed their set-up: keep days we've already told them about, but with the new hours
-    const told = {}; Week.plans(W, S, now).forEach(p => { if ((mem.told || {})[p.date] && p.win) told[p.date] = { from: p.win.from, to: p.win.to }; }); return { told, warned: {}, queued: mem.queued || [] };
+  function changed(W, S, now, mem = {}) { // the person changed their set-up: remember days we've told them to skip, if that still stands
+    const told = {}; Week.plans(W, S, now).forEach(p => { if ((mem.told || {})[p.date] === 'skip' && p.skip) told[p.date] = 'skip'; }); return { told, warned: {}, queued: mem.queued || [] };
   }
   return { decide, changed };
 })();
@@ -230,7 +266,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "<meta charset=\"utf-8\">",
 "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,viewport-fit=cover\">",
 "<title>SunDER, when to charge your EV on solar</title>",
-"<meta name=\"description\" content=\"Find the hours when your solar panels have enough spare sun to charge your electric car, without connecting the car.\">",
+"<meta name=\"description\" content=\"Find the one charging timer that runs your electric car on your own solar, and the days to skip, without connecting the car.\">",
 "<style>",
 "/* One idea: the screen is the sky over your roof. The curve is your real spare sun, and only the hours worth charging light up.",
 "   System font on purpose, so the app, the widget and the notifications all match. */",
@@ -254,7 +290,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "#big{font-size:clamp(2.1rem,11.4vw,2.8rem);line-height:1.1;font-weight:700;letter-spacing:-.045em;margin:.2rem 0 .3rem;white-space:nowrap;font-variant-numeric:tabular-nums}#big small{font-size:.55em;letter-spacing:-.02em;font-weight:600;margin-left:.06em}#big i{font-style:normal;font-size:.62em;font-weight:600;letter-spacing:-.02em;margin:0 .3em}",
 "#when{font-size:1.125rem;max-width:32ch}",
 "#hill{display:block;width:100%;flex:1 0 150px;min-height:150px;margin-top:.4rem}",
-"#hill .lit{animation:rise .55s cubic-bezier(.2,.8,.3,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}",
+"#hill .lit{animation:rise .55s cubic-bezier(.2,.8,.3,1)}#hill .still{animation:none}@keyframes rise{from{transform:translateY(26px);opacity:0}}",
 "#low{padding:1rem 1.35rem calc(1.1rem + env(safe-area-inset-bottom));background:var(--ink)}",
 "#facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.5rem;margin:0}#facts div{display:flex;flex-direction:column-reverse}#facts dt{font-size:.875rem;color:#b9c4e2}#facts dd{margin:0;font-size:1.375rem;line-height:1.25;font-weight:700;letter-spacing:-.02em}",
 "#tip{color:#b9c4e2}#how,#nx{display:block;width:100%;min-height:50px;margin:.8rem 0 .3rem;border-radius:25px;font-weight:600;background:var(--sun);color:var(--ink)}#more{margin:0}#more div,#chk{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;min-height:38px;font-size:.9375rem;text-align:left}#more dt,#chk span{color:#b9c4e2}#more dd{margin:0;font-weight:600;white-space:nowrap}#chk{min-height:44px}#chk b{font-weight:600;color:var(--sun);white-space:nowrap}#more div+div,#more:not(:empty)+#chk{border-top:1px solid rgba(255,255,255,.12)}",
@@ -3718,29 +3754,71 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "</script>",
 "<script>// WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.",
 "const Week = (() => {",
-"  // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.",
-"  const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };",
-"  const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more",
+"  // How often it was right in our year-long test, in 10 tries, by how many of the three forecasts agreed. Right means more solar than grid on a day we said to charge, and the opposite on a dull one.",
+"  const HELD = { sunny: { 3: 9, 2: 7, 1: 5 }, dull: { 3: 9, 2: 7, 1: 6 } };",
 "  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Steady forecast' : p.agree === 2 ? 'Forecast may change' : 'Forecast unclear';",
-"  const why = p => p.of < 3 ? '' : `${p.agree === 3 ? 'All three weather services expect enough sun for these hours' : p.agree === 2 ? 'Two of three weather services expect enough sun for these hours' : 'The three weather services don\\'t agree about these hours'}. In our test, that worked out about ${HELD[p.agree]} times in 10. It's only about the weather, not your home.`; // only the weather was tested, not anyone's roof or house",
+"  const why = p => p.of < 3 ? '' : `${p.agree === 3 ? 'All three weather services expect' : p.agree === 2 ? 'Two of three weather services expect' : 'The weather services don\\'t agree, but on average they expect'} ${p.dull ? 'more grid than solar' : 'more solar than grid'} in these hours. In our test, that was right about ${HELD[p.dull ? 'dull' : 'sunny'][Math.max(1, p.agree)]} times in 10. It's only about the weather, not your home.`; // only the weather was tested, not anyone's roof or house",
 "  const me = (S, use) => ({ kw: S.kw * Check.share(S), home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });",
-"  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds",
-"    const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);",
-"    return W.days.map((d, i) => {",
-"      const M = me(S, Use.day(S, new Date(d.date).getUTCDay(), d.temp)), p = Plan.day(d.sun, M), away = S.away.includes(new Date(d.date).getUTCDay()), agree = p.best ? d.each.filter(e => Plan.holds(Plan.day(e, M).left, p.best, S.min)).length : 0;",
-"      const swap = S.has === 'yes' && S.first === 'battery' ? Plan.day(d.sun, { ...M, first: 'car' }) : null;",
-"      const thirsty = p.best && !away && !S.learn ? Plan.day(d.sun, { ...M, use: M.use.map(v => v + MORE) }).best : null, lost = p.best ? p.best.to - p.best.from - (thirsty ? thirsty.to - thirsty.from : 0) : 0;",
-"      return { ...p, more: p.best && !away && !S.learn && lost >= 2 ? { win: thirsty } : null, date: d.date, now: at, away, win: away ? null : p.best, agree, of: d.each.length, held: d.each.length === 3 ? HELD[agree] : null,",
-"        swap: swap && swap.best && swap.battery >= .97 && swap.best.sun > (p.best ? p.best.sun : 0) + 1.5 ? swap.best : null,",
-"        past: i < at || (i === at && !!p.best && half >= p.best.to - 1), on: i === at && !!p.best && half >= p.best.from && half < p.best.to - 1 };",
+"  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds. Each day is either a charging day (win) or one to skip",
+"    const T = S.timer, t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);",
+"    const l = W.days.map((d, i) => {",
+"      const day = new Date(d.date).getUTCDay(), M = me(S, Use.day(S, day, d.temp)), p = Plan.day(d.sun, M), away = S.away.includes(day), base = { made: p.made, left: p.left, total: p.total, date: d.date, now: at, away, of: d.each.length };",
+"      if (!T || away) return { ...base, win: null, worth: null, agree: 0, past: i < at || (i === at && !!T && half >= T.to - 1) };",
+"      const worth = Timer.worth(p.left, T), dull = worth < Timer.DULL;",
+"      return { ...base, win: Plan.score(p.left, T.from, T.to, T.kw), worth, dull, agree: d.each.filter(e => Timer.worth(Plan.day(e, M).left, T) < Timer.DULL === dull).length, past: i < at || (i === at && half >= T.to - 1), on: i === at && half >= T.from && half < T.to - 1 };",
 "    });",
+"    return l.map((p, i) => { const later = l.slice(i + 1).map(x => x.worth), skip = Timer.skip(p.worth, later); return skip ? { ...p, skip, on: false, lost: p.win, win: null, better: i + 1 + later.findIndex(w => w !== null && w > Timer.BRIGHT) } : p; });",
 "  }",
+"  const next = l => { const first = Math.max(0, l[0].now), i = l.findIndex(p => !p.past && !p.away); return { first, i: i < 0 ? first : i }; }; // the day to show first",
 "  const clock = i => { const h = Math.floor(i / 2) % 24, m = i % 2 ? ':30' : ''; return `${h % 12 || 12}${m}${h < 12 ? 'am' : 'pm'}`; };",
 "  const weekday = d => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][new Date(d).getUTCDay()];",
 "  const name = (p, i) => p.now === i ? 'Today' : p.now >= 0 && p.now + 1 === i ? 'Tomorrow' : weekday(p.date);",
 "  const n1 = x => x < 9.95 ? x.toFixed(1).replace('.0', '') : String(Math.round(x));",
 "  const real = (W, date, half) => date + half * 18e5 - W.off * 1000; // a time on the wall at your roof, as a real moment",
-"  return { me, plans, sure, why, MORE, clock, weekday, name, n1, real, HELD };",
+"  return { me, plans, next, sure, why, clock, weekday, name, n1, real, HELD };",
+"})();",
+"</script>",
+"<script>// TIMER: finds the one charging timer that suits your home, and the days it's worth skipping.",
+"// We take last year's sunshine on your roof and pretend to drive and charge through it with every possible timer. The one that runs most of your driving on solar wins.",
+"// In our test this did as well as new hours every day, or better, and you only set it once. build/backtest.js has the test.",
+"const Timer = (() => {",
+"  const FULL = 48, LEAST = 18, START = 33; // kWh in the car. We picture a 60 kWh battery, charged to 80% and never let below 30%",
+"  const EXTRA = 1.15;     // plan for a bit more driving than you said. Guessing low costs a lot more solar than guessing high",
+"  const DULL = -1, BRIGHT = 1; // kWh: solar minus grid in your timer's hours. Skip a day below the first if one above the second is close behind",
+"  const AHEAD = 2;        // how many days ahead we'll wait for that better day",
+"  const FIRST = 12, LAST = 40, SHORT = 4; // timers run between 6am and 8pm, for two hours or more",
+"  const AMPS = [6, 8, 10, 13, 16, 20, 24];",
+"  const speeds = rate => rate < 3 ? [rate] : [...AMPS.map(a => a * (rate >= 11 ? .69 : .23)).filter(k => k < rate * .97), rate]; // the kW a charger can be turned down to",
+"  function year(lefts, out, need, t) { // lefts: spare kW for each half hour of each day. out: true on days the car's away. Gives the kWh from solar and from the grid",
+"    let car = START, sun = 0, grid = 0; const step = t.kw / 2;",
+"    for (let d = 0; d < lefts.length; d++) {",
+"      car -= need; const left = lefts[d];",
+"      if (!out[d]) for (let i = t.from; i < t.to && car < FULL; i++) { const take = Math.min(step, FULL - car), s = Math.min(t.kw, left[i]) / 2 * (take / step); sun += s; grid += take - s; car += take; }",
+"      if (car < LEAST) { grid += LEAST - car; car = LEAST; } // topped up overnight from the grid",
+"    }",
+"    return { sun, grid, share: sun + grid ? sun / (sun + grid) : 0 };",
+"  }",
+"  const day = d => new Date(d.date).getUTCDay(), spare = (d, S) => Plan.day(d.sun, Week.me(S, Use.day(S, day(d), d.temp))).left;",
+"  const need = S => (S.km || 250) / 7 / Plan.KM;",
+"  function pick(days, S) { // days: from live.js, the more the better",
+"    const lefts = days.map(d => spare(d, S)), out = days.map(d => S.away.includes(day(d))), n = need(S) * EXTRA; let best = null, top = -1;",
+"    for (const kw of speeds(S.rate)) for (let from = FIRST; from <= LAST - SHORT; from++) for (let to = from + SHORT; to <= LAST; to++) { const t = { from, to, kw }, { share } = year(lefts, out, n, t); if (share > top + 1e-9) { top = share; best = t; } }",
+"    return { ...best, share: year(lefts, out, need(S), best).share, days: days.length };",
+"  }",
+"  const worth = (left, t) => { const w = Plan.score(left, t.from, t.to, t.kw); return 2 * w.sun - w.all; }; // solar minus grid",
+"  // today and later: what each day is worth, from worth(). null for a day the car is out",
+"  const skip = (today, later) => today !== null && today < DULL && later.slice(0, AHEAD).some(w => w !== null && w > BRIGHT);",
+"  // ---------- Last year's sunshine ----------",
+"  const DAY = 864e5, on = t => new Date(t).toISOString().slice(0, 10);",
+"  const url = (S, face, now) => Live.url(S, face).replace('api.open-meteo.com', 'historical-forecast-api.open-meteo.com').replace('forecast_days=7', `start_date=${on(now - 368 * DAY)}&end_date=${on(now - 4 * DAY)}`);",
+"  async function past(S, now = Date.now()) {",
+"    const W = Live.read(Live.blend(await Promise.all(Live.sides(S).map(async ([face]) => { const r = await fetch(url(S, face, now)), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return j; })), S)); if (W.days.length < 300) throw Error('Not enough of last year'); return W.days;",
+"  }",
+"  // The answers a timer depends on. If these change, it needs working out again",
+"  const key = S => { const t = JSON.stringify(['la', 'lo', 'kw', 'tilt', 'face', 'two', 'face2', 'part2', 'home', 'flat', 'who', 'ac', 'pool', 'poolAt', 'water', 'waterAt', 'has', 'size', 'full', 'first', 'rate', 'away', 'km', 'learn'].map(k => S[k])) + Check.share(S); let h = 7; for (let i = 0; i < t.length; i++) h = h * 31 + t.charCodeAt(i) | 0; return String(h); };",
+"  const same = (a, b) => !!a && !!b && a.from === b.from && a.to === b.to && a.kw === b.kw;",
+"  const win = (t, rate) => ({ from: t.from, to: t.to, low: t.kw, share: t.kw / rate }); // for working out what speed to set",
+"  return { win, DULL, BRIGHT, pick, year, worth, skip, speeds, past, url, key, same, need };",
 "})();",
 "</script>",
 "<script>// LIVE: fetches the week's sunshine for your roof from three weather models. Free, no key, and only your rough location is sent.",
@@ -3915,7 +3993,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "<script>// SCREENS: the questions, the main view and the settings list. The website and the iPhone app both use this file.",
 "// Inside Scriptable, BOOT holds what was saved last time, and tell() passes news back to the phone.",
 "const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunDER';",
-"const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, two: 'no', face2: 90, part2: 50, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null, checks: [] }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});",
+"const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, two: 'no', face2: 90, part2: 50, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, km: 250, timer: null, moved: false, away: [], alerts: true, level: 2, hour: 19, nudge: false, car: '', learn: null, checks: [] }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});",
 "if (S.ready && !S.who) S.flat = true; // set up before we asked what runs at home, so keep their number",
 "let W = START.W || null, day = -1, stale = !!W, turn = 0;",
 "// Passing news to the phone: we \"visit\" a made-up web address with the message in it. phone/scriptable.js reads the address and blocks the visit, so the page stays put.",
@@ -3927,7 +4005,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "// ---------- Questions ----------",
 "const FACES = [[180, 'North', 'N'], [-135, 'North-east', 'NE'], [-90, 'East', 'E'], [-45, 'South-east', 'SE'], [0, 'South', 'S'], [45, 'South-west', 'SW'], [90, 'West', 'W'], [135, 'North-west', 'NW']];",
 "const PLUGS = [[2.3, 'Power point', 'About 2.3 kW'], [7.4, 'Wall charger', '7 kW'], [11, 'Three-phase wall charger', '11 kW']], WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WEEK = [1, 2, 3, 4, 5, 6, 0];",
-"const UNIT = { kw: ' kW', tilt: '°', part2: '%', size: ' kWh', full: '%', home: ' kW', min: ' kW' }, midday = l => (l[23] + l[24] + l[25] + l[26]) / 4, said = id => /^(hour|poolAt|waterAt)$/.test(id) ? hourName(S[id]) : S[id] + UNIT[id];",
+"const UNIT = { kw: ' kW', tilt: '°', part2: '%', size: ' kWh', full: '%', home: ' kW', km: ' km' }, midday = l => (l[23] + l[24] + l[25] + l[26]) / 4, said = id => /^(hour|poolAt|waterAt)$/.test(id) ? hourName(S[id]) : S[id] + UNIT[id];",
 "const fill = (id, label, a, b, st) => `<div class=\"fill\" style=\"--v:${(S[id] - a) / (b - a)}\"><input type=\"range\" id=\"${id}\" min=\"${a}\" max=\"${b}\" step=\"${st}\" value=\"${S[id]}\" aria-label=\"${label}\" aria-valuetext=\"${said(id)}\"><span aria-hidden=\"true\">${label}</span><output id=\"${id}O\">${said(id)}</output><i></i></div>`;",
 "const opts = (id, l, two) => `<div class=\"opts ${two === 3 ? 'three' : two ? 'two' : ''}\">${l.map(([v, t, s]) => `<label><input type=\"radio\" name=\"${id}\" value=\"${v}\" ${String(S[id]) === String(v) ? 'checked' : ''}><span>${t}${s ? `<small>${s}</small>` : ''}</span></label>`).join('')}</div>`;",
 "const faceName = v => FACES.find(f => f[0] === v)[1], twoWays = () => S.two === 'yes' && S.face2 !== S.face;",
@@ -3943,9 +4021,9 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "    <div id=\"one\" ${S.flat ? '' : 'hidden'}>${fill('home', 'House uses', .1, 4, .1)}<p class=\"why\">What it uses around midday. A fridge and standby is about 0.3 kW.</p></div>",
 "    <label class=\"tog\"><input type=\"checkbox\" name=\"flat\" ${S.flat ? 'checked' : ''}><span>I know the number<small>Enter it in kW instead</small></span><i></i></label>`, ok: () => S.flat || !!S.who, rows: () => [['House uses', S.flat ? S.home + ' kW' : `About ${n1(midday(Use.usual(S)))} kW${S.ac !== 'none' && S.who !== 'out' ? ' plus air con' : ''}`]] },",
 "  { id: 'has', group: 'Your home', cap: 'A battery takes sun the car could use', q: 'Do you have a home battery?', why: '', html: () => opts('has', [['no', 'No'], ['yes', 'Yes']], true) + `<div id=\"batt\" class=\"more\" ${S.has === 'yes' ? '' : 'hidden'}>${fill('size', 'Size you can use', 3, 50, .5)}${fill('full', 'Usually this full in the morning', 0, 100, 5)}<p class=\"sub\">What gets the sun first?</p>${opts('first', [['battery', 'Battery'], ['car', 'Car']], true)}</div>`, ok: () => !!S.has, rows: () => [['Home battery', S.has === 'yes' ? `${S.size} kWh, ${S.first === 'car' ? 'after the car' : 'fills first'}` : 'None']] },",
-"  { id: 'rate', group: 'Your car', cap: 'We light up the hours above your line', q: 'How do you charge the car?', why: '', html: () => opts('rate', PLUGS) + `<div id=\"minBox\" class=\"more\" ${S.rate ? '' : 'hidden'}><p class=\"sub\">How much spare sun is worth plugging in for?</p>${fill('min', 'At least', 1.4, 10, .1)}<p id=\"minN\" class=\"why\">${cover()}</p></div>`, ok: () => !!S.rate, rows: () => [['Charger', (PLUGS.find(p => p[0] === S.rate) || ['', ''])[1]], ['Worth plugging in for', S.min + ' kW']] },",
-"  { id: 'days', group: 'Your car', cap: 'We\\'ll skip the days it\\'s out', q: 'When\\'s the car home around midday?', why: '', html: () => `<div class=\"wk\">${WEEK.map(d => `<label><input type=\"checkbox\" name=\"in\" value=\"${d}\" aria-label=\"${WK[d]}\" ${S.away.includes(d) ? '' : 'checked'}><span>${WK[d]}</span></label>`).join('')}</div>`, ok: () => S.away.length < 7, rows: () => [['Car\\'s home', S.away.length ? WEEK.filter(d => !S.away.includes(d)).map(d => WK[d]).join(', ') : 'Every day']] },",
-"  { id: 'alerts', group: 'Notifications', cap: 'What you\\'ll get', q: 'When should we tell you?', why: 'The evening before, so you can set the car. If the forecasts only settle overnight, we\\'ll tell you at 7am.', html: () => fill('hour', 'Tell me at', 16, 22, 1) + `<p class=\"sub\">How sure should we be?</p>` + opts('level', [[3, 'Only steady forecasts', 'The weather works out about 9 times in 10'], [2, 'Also ones that may change', 'More days, but some only work out 6 times in 10'], [0, 'Don\\'t notify me']]) + `<label class=\"tog\" id=\"nud\" ${S.alerts ? '' : 'hidden'}><input type=\"checkbox\" name=\"nudge\" ${S.nudge ? 'checked' : ''}><span>Remind me when it starts<small>15 minutes before</small></span><i></i></label>`, rows: () => [['Tell me', S.alerts ? `${hourName(S.hour)}, ${S.level === 3 ? 'steady days' : 'more days'}` : 'Off']] }",
+"  { id: 'rate', group: 'Your car', cap: 'What\\'s left over is for the car', q: 'How do you charge the car?', why: '', html: () => opts('rate', PLUGS) + `<div id=\"kmBox\" class=\"more\" ${S.rate ? '' : 'hidden'}><p class=\"sub\">How far do you drive in a week?</p>${fill('km', 'About', 50, 800, 10)}<p class=\"why\">If you\\'re not sure, guess high. More driving needs longer hours.</p></div>`, ok: () => !!S.rate, rows: () => [['Charger', (PLUGS.find(p => p[0] === S.rate) || ['', ''])[1]], ['You drive', `${S.km} km a week`]] },",
+"  { id: 'days', group: 'Your car', cap: 'We\\'ll plan around the days it\\'s out', q: 'When\\'s the car home around midday?', why: '', html: () => `<div class=\"wk\">${WEEK.map(d => `<label><input type=\"checkbox\" name=\"in\" value=\"${d}\" aria-label=\"${WK[d]}\" ${S.away.includes(d) ? '' : 'checked'}><span>${WK[d]}</span></label>`).join('')}</div>`, ok: () => S.away.length < 7, rows: () => [['Car\\'s home', S.away.length ? WEEK.filter(d => !S.away.includes(d)).map(d => WK[d]).join(', ') : 'Every day']] },",
+"  { id: 'alerts', group: 'Notifications', cap: 'What you\\'ll get', q: 'When should we tell you?', why: 'Your car\\'s timer does the work. We only tell you when a day\\'s worth skipping, the evening before or at 7am.', html: () => fill('hour', 'Tell me at', 16, 22, 1) + `<p class=\"sub\">How sure should we be?</p>` + opts('level', [[2, 'When two of three services agree', 'Catches more dull days'], [3, 'Only when all three agree', 'Fewer messages, right about 9 times in 10'], [0, 'Don\\'t notify me']]) + `<label class=\"tog\" id=\"nud\" ${S.alerts ? '' : 'hidden'}><input type=\"checkbox\" name=\"nudge\" ${S.nudge ? 'checked' : ''}><span>Remind me to plug in<small>15 minutes before your hours start</small></span><i></i></label>`, rows: () => [['Tell me', S.alerts ? `${hourName(S.hour)}, ${S.level === 3 ? 'if all three agree' : 'if two agree'}` : 'Off']] }",
 "];",
 "if (!inApp) Q.pop(); // a web page can't send notifications later, so the website offers a calendar file instead",
 "const STEPS = Q.length; // set-up stops here. The next one is only in the settings, for people who want better numbers",
@@ -3982,9 +4060,8 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  } catch (e) { bad = true; heard = e.message || 'We couldn\\'t read that file.'; }",
 "  if (Q[at].id === 'meter') { $('mBox').innerHTML = meter(); preview(); }",
 "}",
-"const HOME = { sample: true, ready: true, pc: '3056', la: -37.77, lo: 144.96, kw: 6.6, tilt: 20, face: 180, two: 'no', home: .5, flat: false, who: 'home', ac: 'room', pool: 'no', water: 'no', has: 'yes', size: 13.5, full: 20, first: 'battery', rate: 2.3, min: 2.3, away: [] }; // made-up home, real forecast",
+"const HOME = { sample: true, ready: true, pc: '3056', la: -37.77, lo: 144.96, kw: 6.6, tilt: 20, face: 180, two: 'no', home: .5, flat: false, who: 'home', ac: 'room', pool: 'no', water: 'no', has: 'yes', size: 13.5, full: 20, first: 'battery', rate: 2.3, min: 2.3, km: 250, away: [] }; // made-up home, real forecast",
 "const place = () => { const p = POSTCODES[S.pc]; return p ? `<strong>${p.name}, ${p.state}</strong>` : S.pc.length === 4 ? '<span class=\"err\">We don\\'t have that one. Try a postcode next door.</span>' : ''; };",
-"const cover = () => { const s = Math.min(1, S.min / (S.rate || 2.3)); return s >= .99 ? 'Solar should cover everything the car uses.' : `Solar would cover at least ${Math.round(s * 100)}% of the charge. The rest comes from the grid.`; };",
 "function rose(side) { return `<svg class=\"rose\" viewBox=\"-126 -126 252 252\" role=\"radiogroup\" aria-label=\"${side === 'face' ? 'Direction panels face' : 'Direction the other side faces'}\">${FACES.map(([v, t, s], i) => { const a = i * Math.PI / 4, on = S[side] === v, x = 98 * Math.sin(a), y = -98 * Math.cos(a); return `<g tabindex=\"0\" role=\"radio\" aria-checked=\"${on}\" aria-label=\"${t}\" data-face=\"${v}\" data-side=\"${side}\"><circle cx=\"${x}\" cy=\"${y}\" r=\"27\" fill=\"${on ? '#1d56f0' : '#f3f6fc'}\"/><text x=\"${x}\" y=\"${y}\" fill=\"${on ? '#fff' : '#0a1738'}\">${s}</text></g>`; }).join('')}<g transform=\"rotate(${FACES.findIndex(f => f[0] === S[side]) * 45})\" pointer-events=\"none\"><rect x=\"-38\" y=\"-38\" width=\"76\" height=\"76\" rx=\"12\" fill=\"#dde4f1\"/><path d=\"M-38 0V-26a12 12 0 0 1 12-12H26a12 12 0 0 1 12 12V0Z\" fill=\"#0a1738\"/><rect x=\"-26\" y=\"-29\" width=\"52\" height=\"21\" rx=\"4\" fill=\"#ffc933\"/><path d=\"M-9-29v21M9-29v21M-26-18.500H26\" stroke=\"#0a1738\" stroke-width=\"2\"/></g></svg>`; }",
 "",
 "// ---------- The sunny-day picture above each question ----------",
@@ -3998,17 +4075,17 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "const PARTS = { meter: 1, check: 0, where: 0, kw: 0, roof: 0, home: 1, has: 2, rate: 3 };",
 "function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.cap;",
 "  if (q.id === 'days') { box.innerHTML = `<div class=\"wkp\">${WEEK.map(d => `<span><span class=\"col\"><i style=\"height:${S.away.includes(d) ? 0 : [82, 70, 88, 64, 78, 92, 74][d]}%\"></i></span>${WK[d]}</span>`).join('')}</div>`; return; }",
-"  if (q.id === 'alerts') { box.innerHTML = S.alerts ? `<div class=\"note\"><svg viewBox=\"0 0 38 38\"><rect width=\"38\" height=\"38\" rx=\"10\" fill=\"#1d56f0\"/><path d=\"M4 28C12 28 13 11 19 11s7 17 15 17Z\" fill=\"#ffc933\"/></svg><span><b>Plug in tomorrow, 9:30am to 4pm</b>About 14 kWh of spare sun. ${S.level === 3 ? 'The forecast is steady.' : 'The forecast may change.'}</span></div>` : '<div class=\"note\"><span><b>No notifications</b>Your times will still be here and on the widget.</span></div>'; return; }",
+"  if (q.id === 'alerts') { box.innerHTML = S.alerts ? `<div class=\"note\"><svg viewBox=\"0 0 38 38\"><rect width=\"38\" height=\"38\" rx=\"10\" fill=\"#1d56f0\"/><path d=\"M4 28C12 28 13 11 19 11s7 17 15 17Z\" fill=\"#ffc933\"/></svg><span><b>Leave the car unplugged tomorrow</b>There won\\'t be much sun in your timer\\'s hours. Sunday looks better.</span></div>` : '<div class=\"note\"><span><b>No notifications</b>Days to skip will still show here and on the widget.</span></div>'; return; }",
 "  const k = PARTS[q.id], hot = q.id === 'home' && !S.flat && S.ac !== 'none' && ['home', 'weekends'].includes(S.who); if (hot) $('cap').textContent = 'A hot day, with the air con on from 11am';",
-"  const me = Week.me({ ...S, learn: q.id === 'meter' ? S.learn : null, rate: S.rate || 2.3, has: k >= 2 ? S.has : 'no', min: k === 3 ? S.min : 99 }, k >= 1 ? hot ? Use.day(S, 6, Array.from({ length: 24 }, (_, h) => h >= 11 && h < 19 ? 32 : 22)) : Use.usual(S) : Array(48).fill(0)), p = Plan.day(clearDay(), me); box.innerHTML = '<svg></svg>';",
-"  hill(box.firstChild, p, { top: Math.max(6, S.kw * .92), line: k === 3 ? S.min : 0, lit: k === 3 ? p.best : { from: 0, to: 48 }, foot: 34, ghost: k > 0 });",
+"  const me = Week.me({ ...S, learn: q.id === 'meter' ? S.learn : null, rate: S.rate || 2.3, has: k >= 2 ? S.has : 'no', min: 99 }, k >= 1 ? hot ? Use.day(S, 6, Array.from({ length: 24 }, (_, h) => h >= 11 && h < 19 ? 32 : 22)) : Use.usual(S) : Array(48).fill(0)), p = Plan.day(clearDay(), me); box.innerHTML = '<svg></svg>';",
+"  hill(box.firstChild, p, { top: Math.max(6, S.kw * .92), line: k === 3 ? S.rate : 0, lit: { from: 0, to: 48 }, foot: 34, ghost: k > 0 });",
 "}",
 "",
 "let at = 0, single = false, before = '';",
 "function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; cSaid = ''; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;",
 "  $('steps').innerHTML = one ? '' : Q.slice(0, STEPS).map((_, k) => `<i class=\"${k <= i ? 'on' : ''}\"></i>`).join('');",
 "  $('q').innerHTML = `<h2 tabindex=\"-1\">${q.q}</h2>${q.why ? `<p class=\"why\">${q.why}</p>` : ''}<div class=\"box\">${q.html()}</div>`; $('q').scrollTop = 0; preview();",
-"  $('back').hidden = !one && i === 0; $('next').textContent = one ? 'Save' : i === STEPS - 1 ? 'Show my times' : 'Next'; check(); $('q').querySelector('h2').focus({ preventScroll: true }); }",
+"  $('back').hidden = !one && i === 0; $('next').textContent = one ? 'Save' : i === STEPS - 1 ? 'Find my timer' : 'Next'; check(); $('q').querySelector('h2').focus({ preventScroll: true }); }",
 "const check = () => { $('next').disabled = !!Q[at].ok && !Q[at].ok(); };",
 "const show = t => { const w = t.closest('.fill'); w.style.setProperty('--v', (t.value - t.min) / (t.max - t.min)); $(t.id + 'O').textContent = said(t.id); t.setAttribute('aria-valuetext', said(t.id)); };",
 "$('q').addEventListener('click', e => { if (e.target.id !== 'look') return; Object.assign(S, HOME); $('ask').hidden = true; save(true); home(); });",
@@ -4018,12 +4095,12 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "$('q').addEventListener('submit', e => { e.preventDefault(); if (!$('next').disabled) $('next').click(); });",
 "$('q').addEventListener('input', e => { const t = e.target;",
 "  if (t.id === 'pc') { S.pc = t.value.replace(/\\D/g, ''); t.value = S.pc; const p = POSTCODES[S.pc]; if (p) { S.la = p.la; S.lo = p.lo; } $('pcN').innerHTML = place(); }",
-"  else if (t.type === 'range') { S[t.id] = +t.value; show(t); if (t.id === 'min') $('minN').textContent = cover(); }",
+"  else if (t.type === 'range') { S[t.id] = +t.value; show(t); }",
 "  else if (t.name === 'cDay') cDay = +t.value;",
 "  else if (t.name === 'in') S.away = [...document.querySelectorAll('[name=in]')].filter(c => !c.checked).map(c => +c.value);",
 "  else if (t.name === 'nudge') S.nudge = t.checked;",
 "  else if (t.name === 'flat') { S.flat = t.checked; $('parts').hidden = S.flat; $('one').hidden = !S.flat; }",
-"  else if (t.name === 'rate') { S.rate = +t.value; S.min = S.rate < 3 ? 2.3 : 3; $('minBox').hidden = false; $('min').value = S.min; show($('min')); $('minN').textContent = cover(); }",
+"  else if (t.name === 'rate') { S.rate = +t.value; S.min = S.rate < 3 ? 2.3 : 3; $('kmBox').hidden = false; }",
 "  else if (t.name === 'level') { S.alerts = t.value !== '0'; if (S.alerts) S.level = +t.value; $('nud').hidden = !S.alerts; }",
 "  else if (t.name) { S[t.name] = t.value; if (t.name === 'two') { $('side2').hidden = S.two !== 'yes'; if (S.face2 === S.face) { S.face2 = S.face === 90 ? -90 : 90; $('roseBox2').innerHTML = rose('face2'); } } if (t.name === 'has') $('batt').hidden = S.has !== 'yes'; if (t.name === 'pool') $('poolBox').hidden = S.pool !== 'yes'; if (t.name === 'water') $('waterBox').hidden = S.water === 'no'; }",
 "  check(); preview(); });",
@@ -4049,59 +4126,70 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "$('change').onclick = list; $('done').onclick = () => { $('list').hidden = true; day = -1; home(); };",
 "",
 "// ---------- The curve ----------",
-"// Pale: what the panels make. White: what's left for the car. Yellow: the hours worth charging. Dashes: the least you said was worth it.",
+"// Pale: what the panels make. White: what's left for the car. Yellow: your timer's hours. Dashes: what the car takes.",
 "function hill(svg, p, { top, line = 0, lit = null, foot = 26, ghost = true, now = null, ticks = false }) {",
 "  const w = svg.clientWidth || 390, h = svg.clientHeight || 190, A = 11, B = 41, base = h - foot, X = i => (i - A) / (B - A) * w, Y = v => base - Math.min(1, v / top) * (base - 16);",
 "  const pts = v => { const o = []; for (let i = A - 1; i <= B; i++) o.push([X(i + .5), Y(v[i] || 0)]); return o; };",
 "  const curve = v => { const q = pts(v); let d = `M${q[0][0].toFixed(1)} ${base}L${q[0].map(n => n.toFixed(1)).join(' ')}`; for (let i = 0; i < q.length - 1; i++) { const a = q[Math.max(0, i - 1)], b = q[i], c = q[i + 1], e = q[Math.min(q.length - 1, i + 2)], lim = y => Math.min(base, y); d += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${lim(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${lim(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`; } return d + `L${q[q.length - 1][0].toFixed(1)} ${base}Z`; };",
+"  const show = `${p.date} ${lit && lit.from} ${lit && lit.to}`, again = svg.dataset.show === show; svg.dataset.show = show; // only fade in when the day or hours change, not on every redraw",
 "  const id = svg.id || 'pv', x0 = lit ? X(Math.max(A, lit.from)) : 0, x1 = lit ? X(Math.min(B, lit.to)) : 0;",
 "  svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'none');",
 "  svg.innerHTML = `<defs><linearGradient id=\"${id}g\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#ffe07a\"/><stop offset=\".55\" stop-color=\"#ffc933\"/><stop offset=\"1\" stop-color=\"#ff9d2e\"/></linearGradient>${lit ? `<clipPath id=\"${id}c\"><rect x=\"${x0}\" y=\"0\" width=\"${Math.max(0, x1 - x0)}\" height=\"${h}\"/></clipPath>` : ''}</defs>",
-"    ${ghost ? `<path d=\"${curve(p.made)}\" fill=\"#fff\" fill-opacity=\".16\"/>` : ''}<path d=\"${curve(p.left)}\" fill=\"#fff\" fill-opacity=\".3\"/>${lit ? `<g clip-path=\"url(#${id}c)\"><path class=\"lit\" d=\"${curve(p.left)}\" fill=\"url(#${id}g)\"/></g>` : ''}",
-"    ${line && line < top ? `<path d=\"M0 ${Y(line)}H${w}\" stroke=\"#fff\" stroke-opacity=\".85\" stroke-width=\"1.500\" stroke-dasharray=\"2 6\" stroke-linecap=\"round\"/><text x=\"${w - 22}\" y=\"${Y(line) - 8}\" text-anchor=\"end\" fill=\"#fff\" font-size=\"14\" font-weight=\"600\">${line} kW</text>` : ''}",
+"    ${ghost ? `<path d=\"${curve(p.made)}\" fill=\"#fff\" fill-opacity=\".16\"/>` : ''}<path d=\"${curve(p.left)}\" fill=\"#fff\" fill-opacity=\".3\"/>${lit ? `<g clip-path=\"url(#${id}c)\"><path class=\"lit${again ? ' still' : ''}\" d=\"${curve(p.left)}\" fill=\"url(#${id}g)\"/></g>` : ''}",
+"    ${line && line < top ? `<path d=\"M0 ${Y(line)}H${w}\" stroke=\"#fff\" stroke-opacity=\".85\" stroke-width=\"1.500\" stroke-dasharray=\"2 6\" stroke-linecap=\"round\"/><text x=\"${w - 22}\" y=\"${Y(line) - 8}\" text-anchor=\"end\" fill=\"#fff\" font-size=\"14\" font-weight=\"600\">${n1(line)} kW</text>` : ''}",
 "    <rect x=\"0\" y=\"${base}\" width=\"${w}\" height=\"${foot + 1}\" fill=\"${ticks ? '#0a1738' : 'none'}\"/>${ticks ? [[12, '6am'], [24, 'Noon'], [36, '6pm']].map(([i, t]) => `<text x=\"${X(i) + (i === 12 ? 6 : 0)}\" y=\"${base + 19}\" text-anchor=\"middle\" fill=\"#b9c4e2\" font-size=\"14\" font-weight=\"500\">${t}</text>`).join('') : ''}",
 "    ${now !== null && now > A && now < B ? `<path d=\"M${X(now)} 10V${base}\" stroke=\"#fff\" stroke-width=\"2\"/><circle cx=\"${X(now)}\" cy=\"10\" r=\"5\" fill=\"#fff\"/>` : ''}`;",
 "}",
 "",
 "// ---------- The main screen ----------",
-"async function save(roof) { if (roof || !W) await fetchIt(); else { tell({ type: 'save', S }); draw(); } }",
+"async function save(roof) { if (roof || !W) return fetchIt(); tell({ type: 'save', S }); draw(); await findTimer(); tell({ type: 'save', S }); draw(); }",
 "async function fetchIt() { const t = ++turn; if (!$('home').hidden) draw();",
 "  try { const w = await Live.get(S); if (t !== turn) return; W = w; W.at = Date.now(); stale = false; } catch (e) { if (t !== turn) return; if (!W && !inApp) W = Live.example(); stale = true; }",
-"  tell({ type: 'save', S }); day = -1; draw(); if (!$('guide').hidden) { if (Week.plans(W, S, Date.now())[day].win) guide(true); else $('guide').hidden = true; } }",
+"  tell({ type: 'save', S }); day = -1; draw(); await findTimer(); if (t !== turn) return;",
+"  tell({ type: 'save', S }); draw(); if (!$('guide').hidden) { if (found()) guide(true); else $('guide').hidden = true; } }",
+"let past = null; // last year's sunshine for this roof, kept while the page is open",
+"const found = () => !!S.timer && (S.timer.rough || S.timer.key === Timer.key(S));",
+"async function findTimer() { // only when an answer it depends on has changed",
+"  const key = Timer.key(S); if (!W || (S.timer && S.timer.key === key)) return; const roof = Live.urls(S).join(), was = S.timer; let t;",
+"  try { if (!past || past.roof !== roof) past = { roof, days: await Timer.past(S) }; if (Timer.key(S) !== key) return findTimer(); await new Promise(r => setTimeout(r, 30)); t = { ...Timer.pick(past.days, S), key }; } // the pause lets the screen draw first",
+"  catch (e) { if (Timer.key(S) !== key) return findTimer(); t = { ...Timer.pick(W.days, S), key: '', rough: true }; } // no history, so use this week and try again next time",
+"  S.moved = !S.sample && !!was && !was.sample && (S.moved || !Timer.same(was, t)); S.timer = { ...t, sample: !!S.sample };",
+"}",
 "function home() { $('home').hidden = false; draw(); }",
 "let whyDay = -1; // the day whose \"how sure\" explanation is open",
 "function draw() {",
 "  if (!S.ready) return; const late = $('late'); late.hidden = !W || !(stale || W.saved); if (W) late.textContent = W.saved ? 'Example only. The live forecast didn\\'t load, so this is a roof in Melbourne on 28 December 2026.' : 'We couldn\\'t get a new forecast. This is the last one we had.';",
 "  $('spot').textContent = W && W.saved ? 'Melbourne example' : S.sample ? 'Example home, Brunswick' : POSTCODES[S.pc] ? POSTCODES[S.pc].name : '';",
-"  if (!W) { $('nm').textContent = ''; $('big').className = 'txt'; $('big').textContent = stale ? 'No forecast' : 'Checking the sun'; $('when').textContent = stale ? 'We can\\'t reach the forecast. Check your connection.' : ''; $('hill').innerHTML = $('facts').innerHTML = $('tip').innerHTML = $('more').innerHTML = $('days').innerHTML = ''; $('how').hidden = $('nx').hidden = $('chk').hidden = $('why').hidden = $('sure').hidden = true; return; }",
-"  let speed = '', next = -1; const now = Date.now(), l = Week.plans(W, S, now), first = Math.max(0, l[0].now); if (day < first) { day = l.findIndex(p => p.win && !p.past && p.agree >= 2); if (day < 0) day = l.findIndex(p => p.win && !p.past); if (day < 0) day = first; }",
-"  const p = l[day], w = p.win, hour = new Date(now + W.off * 1000).getUTCHours(), top = Math.max(S.min * 1.25, ...l.map(x => Math.max(...x.made))) * 1.03, half = (now + W.off * 1000 - p.date) / 18e5;",
-"  $('home').dataset.sky = !w ? 'grey' : !W.saved && (hour < 6 || hour >= 20) ? 'night' : 'day'; $('nm').textContent = Week.name(p, day); $('big').className = w ? '' : 'txt';",
-"  if (w) { const start = Week.real(W, p.date, w.from) - now, end = Week.real(W, p.date, w.to) - now, dur = ms => { const h = ms / 36e5; return h < 1 ? `${Math.max(1, Math.round(h * 60))} minutes` : h < 1.75 ? 'about an hour' : h < 36 ? `${Math.round(h)} hours` : `${Math.round(h / 24)} days`; }, amount = `${n1(w.sun)} kWh of spare sun, about ${Math.max(5, Math.round(w.km / 5) * 5)} km`;",
-"    $('big').innerHTML = `${big(w.from)}<i>to</i>${big(w.to)}`; $('when').textContent = W.saved ? '' : end < 0 ? 'That one\\'s finished' : start <= 0 ? `Plug in now, ${dur(end)} left` : `Starts in ${dur(start)}`;",
-"    speed = w.share < .93 ? CarSpeed(CARS.find(c => c.id === S.car) || CARS[CARS.length - 1], w, S.rate).say : ''; if (speed === 'Full speed') speed = '';",
-"    $('facts').innerHTML = [[`${n1(w.sun)} kWh`, 'of spare sun'], [`${Math.max(5, Math.round(w.km / 5) * 5)} km`, 'of driving'], [`${Math.round(Math.min(1, w.share) * 100)}%`, w.share < .93 ? 'solar at full speed' : 'from solar']].map(([v, t]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');",
-"    $('tip').textContent = ''; $('more').innerHTML = [p.swap && w.share >= .93 && ['Battery should still fill if you', `start at ${clock(p.swap.from)}`], p.more && [`Using ${Week.MORE} kW more at home?`, p.more.win ? `${clock(p.more.win.from)} to ${clock(p.more.win.to)}` : 'No window']].filter(Boolean).map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');",
-"  } else { const nx = l.findIndex((x, i) => i > day && x.win); next = nx; $('big').textContent = p.away ? 'Car\\'s out' : 'No window'; $('when').textContent = p.away ? 'You said it\\'s not home around midday.' : `Spare sun peaks at ${n1(Math.max(...p.left))} kW, and you asked for ${S.min}.`; $('facts').innerHTML = $('more').innerHTML = '';",
-"    $('tip').textContent = (nx > 0 ? '' : 'Nothing else in this forecast. ') + (p.away ? '' : 'Need to charge before then? Use your cheapest hours.'); if (nx > 0) $('nx').textContent = `Next is ${Week.weekday(l[nx].date)}, ${clock(l[nx].win.from)} to ${clock(l[nx].win.to)}`; }",
-"  $('nx').hidden = next < 0; $('why').hidden = !w || p.of !== 3; if ($('why').hidden || whyDay !== day) whyDay = -1;",
+"  if (!W || !found()) { $('nm').textContent = ''; $('big').className = 'txt'; $('big').textContent = W ? 'Finding your timer' : stale ? 'No forecast' : 'Checking the sun'; $('when').textContent = W ? 'We\\'re trying every timer on last year\\'s sun.' : stale ? 'We can\\'t reach the forecast. Check your connection.' : ''; $('hill').innerHTML = $('facts').innerHTML = $('tip').innerHTML = $('more').innerHTML = $('days').innerHTML = ''; $('how').hidden = $('nx').hidden = $('chk').hidden = $('why').hidden = $('sure').hidden = true; return; }",
+"  const now = Date.now(), T = S.timer, l = Week.plans(W, S, now), { first, i: start1 } = Week.next(l); if (day < first) day = start1; let next = -1;",
+"  const p = l[day], w = p.win, hour = new Date(now + W.off * 1000).getUTCHours(), top = Math.max(T.kw * 1.25, ...l.map(x => Math.max(...x.made))) * 1.03, half = (now + W.off * 1000 - p.date) / 18e5, km = x => Math.round(x.km / 5) * 5, name = i => Week.weekday(l[i].date);",
+"  $('home').dataset.sky = !w ? 'grey' : !W.saved && (hour < 6 || hour >= 20) ? 'night' : 'day'; $('nm').textContent = Week.name(p, day); $('big').className = w ? '' : 'txt'; $('facts').innerHTML = $('more').innerHTML = $('tip').textContent = '';",
+"  const speed = CarSpeed(CARS.find(c => c.id === S.car) || CARS[CARS.length - 1], Timer.win(T, S.rate), S.rate).say;",
+"  if (w) { const from = Week.real(W, p.date, w.from) - now, end = Week.real(W, p.date, w.to) - now, dur = ms => { const h = ms / 36e5; return h < 1 ? `${Math.max(1, Math.round(h * 60))} minutes` : h < 1.75 ? 'about an hour' : `${Math.round(h)} hours`; };",
+"    $('big').innerHTML = `${big(w.from)}<i>to</i>${big(w.to)}`; $('when').textContent = !W.saved && end < 0 ? 'Finished for today' : p.dull ? 'Not much sun, but no better day soon' : !W.saved && from <= 0 ? `On now, ${dur(end)} left` : 'Your timer, same every day';",
+"    $('facts').innerHTML = [[`${n1(w.sun)} kWh`, 'of spare sun'], [`${km(w)} km`, 'of driving'], [`${Math.round(Math.min(1, w.share) * 100)}%`, 'from solar']].map(([v, t]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');",
+"  } else if (p.skip) { next = p.better; $('big').textContent = 'Skip it'; $('when').textContent = `Leave the car unplugged. ${name(next)} looks better.`; $('tip').textContent = 'If you need the range, plug in anyway.'; }",
+"  else { next = l.findIndex((x, i) => i > day && x.win); $('big').textContent = 'Car\\'s out'; $('when').textContent = 'You said it\\'s not home around midday.'; }",
+"  if (next > 0) $('nx').textContent = `${p.skip ? 'See' : 'Next is'} ${name(next)}`;",
+"  if (w) { $('tip').textContent = S.moved ? 'Your timer changed. Set your car again.' : T.rough ? 'This is a rough timer from this week\\'s forecast. We\\'ll check it against last year\\'s sun next time.' : ''; if (!T.rough) $('more').innerHTML = `<div><dt>Your driving on solar over a year</dt><dd>About ${Math.round(T.share * 20) * 5}%</dd></div>`; }",
+"  $('nx').hidden = next < 0; $('why').hidden = p.away || p.of !== 3; if ($('why').hidden || whyDay !== day) whyDay = -1;",
 "  $('home').classList.toggle('told', whyDay === day); $('why').innerHTML = whyDay === day ? 'Got it' : `${Week.sure(p)}<i aria-hidden=\"true\">?</i>`; $('why').setAttribute('aria-expanded', String(whyDay === day)); $('sure').hidden = whyDay !== day; $('sure').textContent = whyDay === day ? Week.why(p) : '';",
 "  const most = Math.max(1, ...l.map(x => x.win ? x.win.sun : 0));",
-"  $('days').innerHTML = l.map((x, i) => i < first ? '' : `<li><button type=\"button\" data-d=\"${i}\" aria-pressed=\"${i === day}\" aria-label=\"${Week.name(x, i)}, ${x.win ? `${clock(x.win.from)} to ${clock(x.win.to)}, ${n1(x.win.sun)} kWh` : x.away ? 'car is out' : 'no window'}\"><span class=\"col\"><i style=\"height:${x.win ? Math.max(16, x.win.sun / most * 100) : 0}%\"></i></span>${Week.weekday(x.date).slice(0, 3)}<em>${x.win ? clock(x.win.from) : x.away ? 'Out' : 'None'}</em></button></li>`).join('');",
-"  $('how').hidden = !w; $('how').textContent = S.car && S.car !== 'other' ? `Set my ${CARS.find(c => c.id === S.car).name}` : 'Set my car'; if (speed) $('how').textContent += / max$/.test(speed) ? `, ${speed}` : ` to ${speed}`; $('chk').hidden = !w || S.sample || W.saved || S.checks.length >= Check.NEED || !!(S.learn && S.learn.gain);",
-"  hill($('hill'), p, { top, line: S.min, lit: w, now: W.saved ? null : half, ticks: true }); $('hill').setAttribute('aria-label', w ? `Spare sun through the day. It's above ${S.min} kW from ${clock(w.from)} to ${clock(w.to)}.` : `Spare sun through the day. It peaks at ${n1(Math.max(...p.left))} kW.`); // last, once the text has settled and we know how much room is left",
+"  $('days').innerHTML = l.map((x, i) => i < first ? '' : `<li><button type=\"button\" data-d=\"${i}\" aria-pressed=\"${i === day}\" aria-label=\"${Week.name(x, i)}, ${x.win ? `${n1(x.win.sun)} kWh of spare sun` : x.away ? 'car is out' : 'skip'}\"><span class=\"col\"><i style=\"height:${x.win ? Math.max(6, x.win.sun / most * 100) : 0}%\"></i></span>${Week.weekday(x.date).slice(0, 3)}<em>${x.win ? `${n1(x.win.sun)} kWh` : x.away ? 'Out' : 'Skip'}</em></button></li>`).join('');",
+"  $('how').hidden = !w; $('how').textContent = S.car && S.car !== 'other' ? `Set my ${CARS.find(c => c.id === S.car).name}` : 'Set my car'; if (speed !== 'Full speed') $('how').textContent += / max$/.test(speed) ? `, ${speed}` : ` to ${speed}`; $('chk').hidden = !w || S.sample || W.saved || S.checks.length >= Check.NEED || !!(S.learn && S.learn.gain);",
+"  hill($('hill'), p, { top, line: T.kw, lit: w, now: W.saved ? null : half, ticks: true }); $('hill').setAttribute('aria-label', w ? `Spare sun through the day. Your timer runs from ${clock(w.from)} to ${clock(w.to)}.` : `Spare sun through the day. It peaks at ${n1(Math.max(...p.left))} kW.`); // last, once the text has settled and we know how much room is left",
 "}",
-"const openGuide = () => { if (!Week.plans(W, S, Date.now())[day].win) return; $('guide').hidden = false; guide(); $('guide').querySelector('h2').focus({ preventScroll: true }); };",
+"const openGuide = () => { if (!found()) return; if (S.moved) { S.moved = false; tell({ type: 'save', S }); draw(); } $('guide').hidden = false; guide(); $('guide').querySelector('h2').focus({ preventScroll: true }); };",
 "$('how').onclick = openGuide;",
 "$('chk').onclick = () => { before = JSON.stringify(S); ask(Q.findIndex(q => q.id === 'check'), true); };",
-"$('run').onclick = () => { const p = Week.plans(W, S, Date.now())[day], text = handOver(p, CarSpeed(CARS.find(c => c.id === S.car) || CARS[CARS.length - 1], p.win, S.rate).say); if (inApp) tell({ type: 'shortcut', text }); else location.href = shortcutLink(text); };",
+"$('run').onclick = () => { const win = Timer.win(S.timer, S.rate), text = handOver({ date: Week.plans(W, S, Date.now())[day].date, win }, CarSpeed(CARS.find(c => c.id === S.car) || CARS[CARS.length - 1], win, S.rate).say); if (inApp) tell({ type: 'shortcut', text }); else location.href = shortcutLink(text); };",
 "$('gDone').onclick = () => { $('guide').hidden = true; $('how').focus({ preventScroll: true }); };",
 "$('makes').addEventListener('change', e => { S.car = e.target.value; tell({ type: 'save', S }); guide(true); draw(); });",
-"function guide(keep) { // how to set this car for the day on screen",
-"  const p = Week.plans(W, S, Date.now())[day], car = CARS.find(c => c.id === S.car), li = l => `<ol>${l.map(t => `<li>${t.replace(/ > /g, ' <span aria-label=\"then\">›</span> ')}</li>`).join('')}</ol>`; if (!p.win) return;",
+"function guide(keep) { // how to set this car's timer",
+"  const win = Timer.win(S.timer, S.rate), car = CARS.find(c => c.id === S.car), li = l => `<ol>${l.map(t => `<li>${t.replace(/ > /g, ' <span aria-label=\"then\">›</span> ')}</li>`).join('')}</ol>`;",
 "  if (!keep) $('makes').innerHTML = CARS.map(c => `<label><input type=\"radio\" name=\"car\" value=\"${c.id}\" ${c.id === S.car ? 'checked' : ''}><span>${c.name}</span></label>`).join('');",
-"  const v = CarSpeed(car || CARS[CARS.length - 1], p.win, S.rate); $('gRun').hidden = W.saved || !(inApp || /iPhone|iPad/.test(navigator.userAgent));",
-"  $('gDay').textContent = `${W.saved ? 'Example day' : Week.name(p, day)}. The hours move from day to day, so check before you reuse them.`; $('gSet').innerHTML = [['Start', clock(p.win.from)], ['Stop', clock(p.win.to)], ['Speed', v.say]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');",
+"  const v = CarSpeed(car || CARS[CARS.length - 1], win, S.rate); $('gRun').hidden = W.saved || !(inApp || /iPhone|iPad/.test(navigator.userAgent));",
+"  $('gDay').textContent = `${S.sample || W.saved ? 'This is for the example home. ' : ''}Set it once and leave it on. On days we say to skip, just don\\'t plug in.`; $('gSet').innerHTML = [['Start', clock(win.from)], ['Stop', clock(win.to)], ['Speed', v.say]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');",
 "  $('gSteps').innerHTML = `<p class=\"why\">${v.why}</p>` + (!car ? '' : `<h3>Set the time</h3>${li(car.time)}<h3>Set the speed</h3>${li(car.speed)}${car.note ? `<p class=\"heads\">${car.note}</p>` : ''}",
 "    <p class=\"why\">Use the car's timer or the charger's timer, not both. If they disagree, the car may not charge.</p>",
 "    ${car.source ? `<p class=\"why src\">${car.from === 'maker' ? 'From' : 'Less certain. From'} ${inApp ? car.source : `<a href=\"${car.url}\">${car.source}</a>`}. Menus change with updates, and we haven't tried this in the car.</p>` : ''}`);",
@@ -4111,7 +4199,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "$('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.d; draw(); $('days').querySelector(`[data-d=\"${day}\"]`).focus({ preventScroll: true }); };",
 "const room = () => { const bars = getComputedStyle($('foot0')), left = $('app').clientHeight - parseFloat(bars.paddingTop) - parseFloat(bars.paddingBottom); document.documentElement.classList.toggle('tight', left < 740); }; room(); // foot0 is an invisible ruler that measures the phone's bars",
 "addEventListener('resize', () => { room(); draw(); if (!$('ask').hidden) preview(); }); setInterval(() => { if (!$('home').hidden && $('list').hidden && $('ask').hidden) draw(); }, 6e4);",
-"if (S.ready) { home(); if (START.open === 'guide' && W) openGuide(); fetchIt(); } // a widget or notification can open straight on the car's settings",
+"if (S.ready) { home(); if (START.open === 'guide' && W && found()) openGuide(); fetchIt(); } // a widget or notification can open straight on the car's settings",
 "else ask(0, false);",
 "</script>",
 "</body>",
@@ -4138,7 +4226,7 @@ async function refresh() { // asks for a new forecast at most every half hour, o
 
 // ---------- The app ----------
 async function hear(m) { // news from the screens
-  if (m.type === 'test') return ping({ id: 'plug-test', at: Date.now() + 5e3, title: 'Plug in tomorrow, 9:30am to 5:30pm', body: 'This is a test. Real ones look like this.' });
+  if (m.type === 'test') return ping({ id: 'plug-test', at: Date.now() + 5e3, title: 'Leave the car unplugged tomorrow', body: 'This is only a test, so ignore it. Real ones look like this.' });
   if (m.type === 'shortcut') return Safari.open(shortcutLink(String(m.text)));
   if (m.type !== 'save') return; const changed = JSON.stringify(m.S) !== JSON.stringify(box.S); box.S = m.S; save(box); if (!box.S.ready) return;
   await refresh(); if (!box.W) return; if (changed && box.mem) box.mem = Notify.changed(box.W, box.S, Date.now(), box.mem); await queue(true);
@@ -4152,9 +4240,9 @@ async function app() { // load, show, then only listen. Calling evaluateJavaScri
 // ---------- The widget ----------
 const c = (hex, a = 1) => new Color(hex, a), WHITE = c('#ffffff'), PALE = c('#ffffff', .82);
 const put = (to, t, size, weight = 'bold', col = WHITE) => { const x = to.addText(t); x.font = Font[weight + 'SystemFont'](size); x.textColor = col; x.lineLimit = 1; x.minimumScaleFactor = .6; return x; };
-function next() { const l = Week.plans(box.W, box.S, Date.now()), first = Math.max(0, l[0].now); let i = l.findIndex(p => p.win && !p.past && p.agree >= 2); if (i < 0) i = l.findIndex(p => p.win && !p.past); return { l, first, i, p: l[i] }; }
-const short = w => `${Week.clock(w.from)} – ${Week.clock(w.to)}`, how = Week.sure;
-const speed = p => { const v = CarSpeed(CARS.find(x => x.id === box.S.car) || CARS[CARS.length - 1], p.win, box.S.rate).say; return v === 'Full speed' ? `About ${Math.max(5, Math.round(p.win.km / 5) * 5)} km` : `Set to ${v}`; }; // what to set the car to. If it can go flat out, how far that gets you is more use
+function next() { const l = Week.plans(box.W, box.S, Date.now()), { first, i } = Week.next(l); return { l, first, i, p: l[i] }; }
+const short = w => `${Week.clock(w.from)} – ${Week.clock(w.to)}`, how = p => p.away ? '' : Week.sure(p);
+const speed = p => { if (p.dull) return 'Not much sun'; const v = CarSpeed(CARS.find(x => x.id === box.S.car) || CARS[CARS.length - 1], Timer.win(box.S.timer, box.S.rate), box.S.rate).say; return v === 'Full speed' ? `About ${Math.round(p.win.km / 5) * 5} km` : `Set to ${v}`; }; // what to set the car to. If it can go flat out, how far that gets you is more use
 const mix = (a, b, t) => '#' + [1, 3, 5].map(k => Math.round(parseInt(a.slice(k, k + 2), 16) * (1 - t) + parseInt(b.slice(k, k + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 const paper = (W, H) => { const d = new DrawContext(); d.size = new Size(W, H); d.opaque = false; d.respectScreenScale = true; return d; };
 function back(W, H, [a, b]) { const d = paper(W, H); for (let y = 0; y < H; y += 2) { d.setFillColor(c(mix(a, b, y / H))); d.fillRect(new Rect(0, y, W, 2)); } return d.getImage(); }
@@ -4163,35 +4251,32 @@ function bar(W, H, win, dark, now = null) { // the day from 5am to 7pm, so noon 
   pill(0, 3, W, H, dark ? c('#0a1738', .16) : c('#ffffff', .22)); if (win) pill(X(win.from), 3, X(win.to) - X(win.from), H, c(dark ? '#0a1738' : '#ffc933'));
   if (now !== null && now > 10 && now < 38) { const x = Math.max(1.5, Math.min(W - 1.5, X(now))); pill(x - 2.5, 0, 5, tall, c(dark ? '#ffc040' : '#2f68e6')); pill(x - 1.25, 0, 2.5, tall, c(dark ? '#0a1738' : '#ffffff')); } return d.getImage();
 }
-const LOOK = { now: ['#ffd863', '#ffb52e'], next: ['#1746d8', '#4c86f5'], none: ['#44526f', '#6c7b9a'] }; // the colour alone tells you: yellow means plug in now
+const level = (W, H, share, dark) => { const d = paper(W, H), pill = (w, col) => { const q = new Path(); q.addRoundedRect(new Rect(0, 0, w, H), H / 2, H / 2); d.addPath(q); d.setFillColor(col); d.fillPath(); }; pill(W, dark ? c('#0a1738', .16) : c('#ffffff', .22)); if (share > 0) pill(Math.max(H, W * Math.min(1, share)), c(dark ? '#0a1738' : '#ffc933')); return d.getImage(); }; // how sunny your hours are, next to the sunniest day shown
+const LOOK = { now: ['#ffd863', '#ffb52e'], next: ['#1746d8', '#4c86f5'], none: ['#44526f', '#6c7b9a'] }; // the colour alone tells you: yellow means it's charging time, blue means later and grey means skip it
 function widget(kind) {
   const w = new ListWidget(), lock = /^accessory/.test(kind); w.url = GUIDE; w.refreshAfterDate = new Date(Date.now() + 45 * 6e4);
-  if (!box.S || !box.S.ready || !box.W) { const t = box.S && box.S.ready ? 'Checking the sun' : 'Tap to set up'; if (lock) { w.addText(t); return w; } w.backgroundColor = c('#1d56f0'); put(w, 'SunDER', 15); w.addSpacer(4); put(w, t, 13, 'regular', PALE); return w; }
-  const n = next(), p = n.p; if (!p) w.url = RUN; const half = (Date.now() + box.W.off * 1000 - n.l[n.first].date) / 18e5, today = n.i === n.first, day = p && (today ? 'Today' : Week.weekday(p.date).slice(0, 3));
-  if (kind === 'accessoryInline') { w.addText(p ? `Plug in ${today ? '' : day + ' '}${short(p.win)}` : 'No solar window'); return w; }
-  if (kind === 'accessoryCircular') { w.addAccessoryWidgetBackground = true; for (const draw of [r => { const i = r.addImage(SFSymbol.named('sun.max.fill').image); i.imageSize = new Size(19, 19); i.tintColor = WHITE; }, r => put(r, p ? (today ? Week.clock(p.win.from) : day) : 'None', 12, 'semibold')]) { const r = w.addStack(); r.addSpacer(); draw(r); r.addSpacer(); } return w; }
-  if (kind === 'accessoryRectangular') { put(w, p ? Week.name(p, n.i) : 'No solar window', 13, 'semibold'); if (p) { put(w, short(p.win), 17); put(w, speed(p), 13, 'regular', PALE); } return w; }
-  // Home Screen: when to plug in, what to set, and the days after that
-  const wide = kind !== 'small', big = kind === 'large' || kind === 'extraLarge', on = !!(p && p.on), ink = on ? c('#0a1738') : WHITE, soft = on ? c('#0a1738', .85) : PALE;
-  if (p) { const turn = Week.real(box.W, p.date, on ? p.win.to : p.win.from) + 3e4; if (turn > Date.now()) w.refreshAfterDate = new Date(Math.min(turn, Date.now() + 45 * 6e4)); } // so it changes colour as close to the hour as iOS allows
-  w.backgroundImage = back(wide ? 340 : 160, big ? 356 : 160, LOOK[on ? 'now' : p ? 'next' : 'none']); w.setPadding(big ? 15 : 12, 16, big ? 14 : 12, 16);
-  const main = to => { put(to, on ? 'Plug in now' : p ? Week.name(p, n.i) : 'This week', 14, 'semibold', soft); to.addSpacer(1); if (p) { put(to, on ? 'until' : Week.clock(p.win.from), 25, 'bold', ink); put(to, (on ? '' : 'to ') + Week.clock(p.win.to), 25, 'bold', ink); } else put(to, 'No window', 22, 'bold', ink); if (big && p) { to.addSpacer(3); picture(to, 166, 9, p, n.i); } to.addSpacer(big ? 5 : null); if (p) { put(to, speed(p), 14, 'semibold', ink); if (how(p)) put(to, how(p), 13, 'regular', soft); } else put(to, 'Use cheap hours', 13, 'regular', soft); };
-  const days = n.l.map((d, i) => ({ d, i })).filter(({ i }) => i >= n.first && i !== n.i && !n.l[i].past), says = d => d.win ? short(d.win) : d.away ? 'Car\'s out' : 'No window', title = (d, i) => i === n.first ? 'Today' : Week.weekday(d.date).slice(0, 3);
-  const picture = (to, W, H, d, i) => { const m = to.addImage(bar(W, H, d.win, on, i === n.first ? half : null)); m.imageSize = new Size(W, H + 6); };
-  if (!wide) { // small: one answer, and where it sits in the day. Tapping it opens what to set the car to
-    put(w, on ? 'Plug in now' : p ? Week.name(p, n.i) : 'This week', 14, 'semibold', soft); if (!p) { put(w, 'No window', 22, 'bold', ink); w.addSpacer(); put(w, 'Use cheap hours', 13, 'regular', soft); return w; }
-    put(w, on ? 'until' : Week.clock(p.win.from), 23, 'bold', ink); put(w, (on ? '' : 'to ') + Week.clock(p.win.to), 23, 'bold', ink); w.addSpacer(3); picture(w, 116, 9, p, n.i); w.addSpacer(); put(w, speed(p), 13, 'semibold', ink); if (how(p)) put(w, how(p), 12, 'regular', soft); return w;
-  }
-  if (big) { main(w); w.addSpacer(); for (const { d, i } of days.slice(0, 6)) { const r = w.addStack(); r.centerAlignContent(); const a = r.addStack(); a.size = new Size(48, 24); a.centerAlignContent(); put(a, title(d, i), 14, 'semibold', ink); a.addSpacer(); const m = r.addImage(bar(118, 9, d.win, on, i === n.first ? half : null)); m.imageSize = new Size(118, 15); r.addSpacer(8); put(r, says(d), 13, 'regular', ink); w.addSpacer(2); } return w; }
-  // Medium: the next window and a button on the left, and the next four days lined up by the clock on the right
-  const row = w.addStack(), left = row.addStack(); row.layoutHorizontally(); left.layoutVertically(); left.size = new Size(124, 0);
-  put(left, on ? 'Plug in now' : p ? Week.name(p, n.i) : 'This week', 14, 'semibold', soft); if (p) { put(left, on ? 'until' : Week.clock(p.win.from), 23, 'bold', ink); put(left, (on ? '' : 'to ') + Week.clock(p.win.to), 23, 'bold', ink); put(left, speed(p), 13, 'semibold', ink); } else { put(left, 'No window', 22, 'bold', ink); put(left, 'Use cheap hours', 13, 'regular', soft); } left.addSpacer(7);
-  if (p) { const go = left.addStack(); go.url = GUIDE; go.backgroundColor = c(on ? '#0a1738' : '#ffc933'); go.cornerRadius = 14; go.setPadding(5, 14, 5, 14); put(go, 'Set my car', 13, 'semibold', c(on ? '#ffffff' : '#0a1738')); }
-  row.addSpacer(); const list = row.addStack(); list.layoutVertically();
-  const axis = list.addStack(); axis.size = new Size(166, 13); axis.addSpacer(38); put(axis, '5am', 10, 'regular', soft); axis.addSpacer(); put(axis, 'noon', 10, 'regular', soft); axis.addSpacer(); put(axis, '7pm', 10, 'regular', soft); axis.addSpacer(52);
-  const shown = n.l.map((d, i) => ({ d, i })).filter(({ d, i }) => i >= n.first && !(d.past && i === n.first)).slice(0, 4);
-  for (const { d, i } of shown) { const r = list.addStack(); r.size = new Size(166, 22); r.centerAlignContent(); const a = r.addStack(); a.size = new Size(38, 20); a.centerAlignContent(); put(a, i === n.first ? 'Today' : Week.weekday(d.date).slice(0, 3), 12, 'semibold', ink); a.addSpacer(); picture(r, 76, 8, d, i); r.addSpacer(); put(r, d.win ? Week.clock(d.win.from) : d.away ? 'Out' : 'None', 12, 'regular', d.win ? ink : soft); }
-  if (p && how(p)) { list.addSpacer(); const s = list.addStack(); s.size = new Size(166, 14); s.addSpacer(38); put(s, how(p), 11, 'regular', soft); s.addSpacer(); }
+  if (!box.S || !box.S.ready || !box.W || !box.S.timer) { const t = !box.S || !box.S.ready ? 'Tap to set up' : box.W ? 'Tap to find your timer' : 'Checking the sun'; if (lock) { w.addText(t); return w; } w.backgroundColor = c('#1d56f0'); put(w, 'SunDER', 15); w.addSpacer(4); put(w, t, 13, 'regular', PALE); return w; }
+  const n = next(), p = n.p, go = p.win, no = p.skip ? 'Skip it' : 'Car\'s out', then = p.skip ? `${Week.weekday(n.l[p.better].date).slice(0, 3)} looks better` : 'Not home at midday'; if (!go) w.url = RUN; const half = (Date.now() + box.W.off * 1000 - n.l[n.first].date) / 18e5, today = n.i === n.first, day = (today ? 'Today' : Week.weekday(p.date).slice(0, 3));
+  if (kind === 'accessoryInline') { w.addText(go ? `Plug in ${today ? '' : day + ' '}${short(go)}` : `${day}: ${no.toLowerCase()}`); return w; }
+  if (kind === 'accessoryCircular') { w.addAccessoryWidgetBackground = true; for (const draw of [r => { const i = r.addImage(SFSymbol.named('sun.max.fill').image); i.imageSize = new Size(19, 19); i.tintColor = WHITE; }, r => put(r, go ? (today ? Week.clock(go.from) : day) : p.skip ? 'Skip' : 'Out', 12, 'semibold')]) { const r = w.addStack(); r.addSpacer(); draw(r); r.addSpacer(); } return w; }
+  if (kind === 'accessoryRectangular') { put(w, Week.name(p, n.i), 13, 'semibold'); put(w, go ? short(go) : no, 17); put(w, go ? speed(p) : then, 13, 'regular', PALE); return w; }
+  // Home Screen: your timer, whether to skip, and how sunny the next days are
+  const wide = kind !== 'small', big = kind === 'large' || kind === 'extraLarge', on = !!p.on, ink = on ? c('#0a1738') : WHITE, soft = on ? c('#0a1738', .85) : PALE, size = big ? 25 : 23;
+  if (go) { const turn = Week.real(box.W, p.date, on ? go.to : go.from) + 3e4; if (turn > Date.now()) w.refreshAfterDate = new Date(Math.min(turn, Date.now() + 45 * 6e4)); } // so it changes colour as close to the hour as iOS allows
+  w.backgroundImage = back(wide ? 340 : 160, big ? 356 : 160, LOOK[on ? 'now' : go ? 'next' : 'none']); w.setPadding(big ? 15 : 12, 16, big ? 14 : 12, 16);
+  const head = to => { put(to, on ? 'Plug in now' : Week.name(p, n.i), 14, 'semibold', soft); if (!go) return put(to, no, size, 'bold', ink); put(to, on ? 'until' : Week.clock(go.from), size, 'bold', ink); put(to, (on ? '' : 'to ') + Week.clock(go.to), size, 'bold', ink); };
+  const foot = (to, sure) => { put(to, go ? speed(p) : then, 13, 'semibold', ink); if (sure && how(p)) put(to, how(p), 12, 'regular', soft); };
+  const picture = (to, W) => { if (!go) return; to.addSpacer(3); const m = to.addImage(bar(W, 9, go, on, today ? half : null)); m.imageSize = new Size(W, 15); };
+  if (!wide) { head(w); picture(w, 116); w.addSpacer(); foot(w, true); return w; } // small: one answer, and where it sits in the day
+  const shown = n.l.map((d, i) => ({ d, i })).filter(({ d, i }) => i >= n.first && !(d.past && i === n.first)), most = Math.max(1, ...shown.map(({ d }) => d.win ? d.win.sun : 0));
+  const row = (to, { d, i }, A, B, H, f) => { const r = to.addStack(); r.centerAlignContent(); const a = r.addStack(); a.size = new Size(A, H); a.centerAlignContent(); put(a, i === n.first ? 'Today' : Week.weekday(d.date).slice(0, 3), f, 'semibold', ink); a.addSpacer(); const m = r.addImage(level(B, 8, d.win ? d.win.sun / most : 0, on)); m.imageSize = new Size(B, 8); r.addSpacer(8); put(r, d.win ? `${Week.n1(d.win.sun)} kWh` : d.away ? 'Out' : 'Skip', f, 'regular', ink); r.addSpacer(); };
+  if (big) { head(w); picture(w, 166); w.addSpacer(5); foot(w, true); w.addSpacer(); put(w, 'Spare sun in your hours', 12, 'regular', soft); w.addSpacer(3); for (const x of shown.slice(0, 6)) { row(w, x, 48, 150, 24, 14); w.addSpacer(2); } return w; }
+  // Medium: the answer and a button on the left, and the next four days on the right
+  const both = w.addStack(), left = both.addStack(); both.layoutHorizontally(); left.layoutVertically(); left.size = new Size(124, 0); head(left); foot(left); left.addSpacer(7);
+  if (go) { const b = left.addStack(); b.url = GUIDE; b.backgroundColor = c(on ? '#0a1738' : '#ffc933'); b.cornerRadius = 14; b.setPadding(5, 14, 5, 14); put(b, 'Set my car', 13, 'semibold', c(on ? '#ffffff' : '#0a1738')); }
+  both.addSpacer(); const list = both.addStack(); list.layoutVertically(); list.size = new Size(166, 0); put(list, 'Spare sun in your hours', 11, 'regular', soft); list.addSpacer(3);
+  for (const x of shown.slice(0, 4)) row(list, x, 42, 66, 22, 12);
+  if (how(p)) { list.addSpacer(4); put(list, how(p), 11, 'regular', soft); }
   return w;
 }
 if (config.runsInWidget) { if (box.S && box.S.ready) { await refresh(); if (box.W) await queue(false); } Script.setWidget(widget(config.widgetFamily)); }

@@ -20,7 +20,7 @@ h1,h2,h3,p,ol{margin:0}ol{list-style:none;padding:0}button,input{font:inherit;co
 #big{font-size:clamp(2.1rem,11.4vw,2.8rem);line-height:1.1;font-weight:700;letter-spacing:-.045em;margin:.2rem 0 .3rem;white-space:nowrap;font-variant-numeric:tabular-nums}#big small{font-size:.55em;letter-spacing:-.02em;font-weight:600;margin-left:.06em}#big i{font-style:normal;font-size:.62em;font-weight:600;letter-spacing:-.02em;margin:0 .3em}
 #when{font-size:1.125rem;max-width:32ch}
 #hill{display:block;width:100%;flex:1 0 150px;min-height:150px;margin-top:.4rem}
-#hill .lit{animation:rise .55s cubic-bezier(.2,.8,.3,1)}@keyframes rise{from{transform:translateY(26px);opacity:0}}
+#hill .lit{animation:rise .55s cubic-bezier(.2,.8,.3,1)}#hill .still{animation:none}@keyframes rise{from{transform:translateY(26px);opacity:0}}
 #low{padding:1rem 1.35rem calc(1.1rem + env(safe-area-inset-bottom));background:var(--ink)}
 #facts{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:.5rem;margin:0}#facts div{display:flex;flex-direction:column-reverse}#facts dt{font-size:.875rem;color:#b9c4e2}#facts dd{margin:0;font-size:1.375rem;line-height:1.25;font-weight:700;letter-spacing:-.02em}
 #tip{color:#b9c4e2}#how,#nx{display:block;width:100%;min-height:50px;margin:.8rem 0 .3rem;border-radius:25px;font-weight:600;background:var(--sun);color:var(--ink)}#more{margin:0}#more div,#chk{display:flex;justify-content:space-between;align-items:center;gap:1rem;width:100%;min-height:38px;font-size:.9375rem;text-align:left}#more dt,#chk span{color:#b9c4e2}#more dd{margin:0;font-weight:600;white-space:nowrap}#chk{min-height:44px}#chk b{font-weight:600;color:var(--sun);white-space:nowrap}#more div+div,#more:not(:empty)+#chk{border-top:1px solid rgba(255,255,255,.12)}
