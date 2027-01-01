@@ -127,6 +127,8 @@ It never suggests more amps than the spare sun can run, because the extra would 
 - It's only been tried on one iPhone, and hasn't been compared with a real inverter.
 - Without a meter file, it doesn't know your inverter's limit, so it reads high if your panels are much bigger than your inverter.
 - The inverter check has only been tried on made-up roofs.
+- The newest widget layout has been drawn in a browser stand-in, not on an iPhone. The same goes for opening the car settings from a tap, and running a Shortcut.
+- The meter file reader prefers satellite readings and uses old forecasts for any gap. Recent weeks can be all forecasts.
 - The meter file reader hasn't been tried on a real solar home.
 - iOS decides how often a widget can look for a new forecast, so a notification may be a few hours behind.
 - Some remote postcodes cover huge areas, and a few islands are placed on the mainland. The Torres Strait (4875) is the worst.

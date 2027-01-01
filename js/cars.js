@@ -40,3 +40,7 @@ const CarSpeed = (car, win, rate) => {
   const fits = car.amps && car.amps.filter(a => a <= amps).pop();
   return { say: `${fits && amps < 16 ? fits : amps} amps`, why: fits && fits !== amps && amps < 16 ? `The spare sun would run ${amps} amps, and this is the nearest setting we know of below it.` : car.amps && amps > 16 ? 'If your car doesn\'t offer this, pick the nearest one below.' : 'Any faster and some will come from the grid.' };
 };
+
+// For people who've made their own Shortcut in Apple's Shortcuts app, called SunDER. It gets these details as text and does whatever they built.
+const handOver = (p, say) => { const at = i => `${String(Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`, amps = /^(\d+) amps$/.exec(say); return JSON.stringify({ date: new Date(p.date).toISOString().slice(0, 10), start: at(p.win.from), stop: at(p.win.to), speed: say, ...(amps ? { amps: +amps[1] } : {}) }); };
+const shortcutLink = text => `shortcuts://run-shortcut?name=SunDER&input=text&text=${encodeURIComponent(text)}`;

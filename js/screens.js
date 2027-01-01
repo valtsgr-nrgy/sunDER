@@ -153,12 +153,12 @@ function hill(svg, p, { top, line = 0, lit = null, foot = 26, ghost = true, now 
 async function save(roof) { if (roof || !W) await fetchIt(); else { tell({ type: 'save', S }); draw(); } }
 async function fetchIt() { const t = ++turn; if (!$('home').hidden) draw();
   try { const w = await Live.get(S); if (t !== turn) return; W = w; W.at = Date.now(); stale = false; } catch (e) { if (t !== turn) return; if (!W && !inApp) W = Live.example(); stale = true; }
-  tell({ type: 'save', S }); day = -1; draw(); }
+  tell({ type: 'save', S }); day = -1; draw(); if (!$('guide').hidden) { if (Week.plans(W, S, Date.now())[day].win) guide(true); else $('guide').hidden = true; } }
 function home() { $('home').hidden = false; draw(); }
 function draw() {
   if (!S.ready) return; const late = $('late'); late.hidden = !W || !(stale || W.saved); if (W) late.textContent = W.saved ? 'Example only. The live forecast didn\'t load, so this is a roof in Melbourne on 28 December 2026.' : 'We couldn\'t get a new forecast. This is the last one we had.';
   $('spot').textContent = W && W.saved ? 'Melbourne example' : S.sample ? 'Example home, Brunswick' : POSTCODES[S.pc] ? POSTCODES[S.pc].name : '';
-  if (!W) { $('nm').textContent = ''; $('big').className = 'txt'; $('big').textContent = stale ? 'No forecast' : 'Checking the sun'; $('when').textContent = stale ? 'We can\'t reach the forecast. Check your connection.' : ''; $('hill').innerHTML = $('sure').innerHTML = $('tip').innerHTML = $('days').innerHTML = ''; $('how').hidden = true; return; }
+  if (!W) { $('nm').textContent = ''; $('big').className = 'txt'; $('big').textContent = stale ? 'No forecast' : 'Checking the sun'; $('when').textContent = stale ? 'We can\'t reach the forecast. Check your connection.' : ''; $('hill').innerHTML = $('sure').innerHTML = $('tip').innerHTML = $('days').innerHTML = ''; $('how').hidden = $('chk').hidden = true; return; }
   const now = Date.now(), l = Week.plans(W, S, now), first = Math.max(0, l[0].now); if (day < first) { day = l.findIndex(p => p.win && !p.past && p.agree >= 2); if (day < 0) day = l.findIndex(p => p.win && !p.past); if (day < 0) day = first; }
   const p = l[day], w = p.win, hour = new Date(now + W.off * 1000).getUTCHours(), top = Math.max(S.min * 1.25, ...l.map(x => Math.max(...x.made))) * 1.03, half = (now + W.off * 1000 - p.date) / 18e5;
   $('home').dataset.sky = !w ? 'grey' : !W.saved && (hour < 6 || hour >= 20) ? 'night' : 'day'; $('nm').textContent = Week.name(p, day); $('big').className = w ? '' : 'txt';
@@ -166,25 +166,30 @@ function draw() {
     $('big').innerHTML = `${big(w.from)}<br>to ${big(w.to)}`; $('when').textContent = W.saved ? amount : end < 0 ? 'That one\'s finished' : start <= 0 ? `Plug in now, ${dur(end)} left` : `Starts in ${dur(start)}`;
     $('sure').innerHTML = p.of === 3 ? `<span>${p.agree === 3 ? 'All 3 forecasts agree' : p.agree === 2 ? '2 of 3 forecasts agree' : 'The forecasts disagree'}</span><b>${Week.sure(p)}</b>` : '';
     $('tip').innerHTML = (W.saved ? '' : amount + '. ') + (w.share < .93 ? w.amps >= 6 && S.rate < 11 ? `<strong>Set the car to ${Math.min(32, w.amps)} amps</strong> if you can, or ${Math.round((1 - w.share) * 100)}% will come from the grid.` : `At full speed, ${Math.round((1 - w.share) * 100)}% would come from the grid.` : p.swap ? `<strong>You could start at ${clock(p.swap.from)}</strong> and the battery should still fill.` : '') + (p.more ? ` Using ${Week.MORE} kW more at home? ${p.more.win ? `Make it ${clock(p.more.win.from)} to ${clock(p.more.win.to)}` : 'There\'s no window'}.` : '');
-  } else { const nx = l.findIndex((x, i) => i > day && x.win); $('big').textContent = p.away ? 'Car\'s out' : 'No window'; $('when').textContent = p.away ? 'You said it\'s not home around midday.' : `Spare sun peaks at ${n1(Math.max(...p.left))} kW, and you asked for ${S.min}.`; $('sure').innerHTML = nx > 0 ? `<span>Next is ${Week.weekday(l[nx].date)}, ${clock(l[nx].win.from)} to ${clock(l[nx].win.to)}</span>` : '<span>Nothing else in this forecast</span>'; $('tip').innerHTML = p.away ? '' : 'Need to charge before then? Use your cheapest hours.'; }
+  } else { const nx = l.findIndex((x, i) => i > day && x.win); $('big').textContent = p.away ? 'Car\'s out' : 'No window'; $('when').textContent = p.away ? 'You said it\'s not home around midday.' : `Spare sun peaks at ${n1(Math.max(...p.left))} kW, and you asked for ${S.min}.`; $('sure').innerHTML = nx > 0 ? `<button type="button" data-d="${nx}">Next is ${Week.weekday(l[nx].date)}, ${clock(l[nx].win.from)} to ${clock(l[nx].win.to)} ›</button>` : '<span>Nothing else in this forecast</span>'; $('tip').innerHTML = p.away ? '' : 'Need to charge before then? Use your cheapest hours.'; }
   const most = Math.max(1, ...l.map(x => x.win ? x.win.sun : 0));
-  $('days').innerHTML = l.map((x, i) => i < first ? '' : `<li><button type="button" data-d="${i}" aria-pressed="${i === day}" aria-label="${Week.name(x, i)}, ${x.win ? `${clock(x.win.from)} to ${clock(x.win.to)}, ${n1(x.win.sun)} kWh` : x.away ? 'car is out' : 'no window'}"><span class="col"><i style="height:${x.win ? Math.max(16, x.win.sun / most * 100) : 0}%"></i></span>${Week.weekday(x.date).slice(0, 3)}</button></li>`).join('');
-  $('how').hidden = !w; $('how').textContent = S.car && S.car !== 'other' ? `How to set your ${CARS.find(c => c.id === S.car).name}` : 'How to set your car';
+  $('days').innerHTML = l.map((x, i) => i < first ? '' : `<li><button type="button" data-d="${i}" aria-pressed="${i === day}" aria-label="${Week.name(x, i)}, ${x.win ? `${clock(x.win.from)} to ${clock(x.win.to)}, ${n1(x.win.sun)} kWh` : x.away ? 'car is out' : 'no window'}"><span class="col"><i style="height:${x.win ? Math.max(16, x.win.sun / most * 100) : 0}%"></i></span>${Week.weekday(x.date).slice(0, 3)}<em>${x.win ? clock(x.win.from) : x.away ? 'Out' : 'None'}</em></button></li>`).join('');
+  $('how').hidden = !w; $('how').textContent = S.car && S.car !== 'other' ? `Set my ${CARS.find(c => c.id === S.car).name}` : 'Set my car'; $('chk').hidden = S.sample || W.saved || S.checks.length >= Check.NEED || !!(S.learn && S.learn.gain);
   hill($('hill'), p, { top, line: S.min, lit: w, now: W.saved ? null : half, ticks: true }); $('hill').setAttribute('aria-label', w ? `Spare sun through the day. It's above ${S.min} kW from ${clock(w.from)} to ${clock(w.to)}.` : `Spare sun through the day. It peaks at ${n1(Math.max(...p.left))} kW.`); // last, once the text has settled and we know how much room is left
 }
-$('how').onclick = () => { $('guide').hidden = false; guide(); $('guide').querySelector('h2').focus({ preventScroll: true }); };
+const openGuide = () => { if (!Week.plans(W, S, Date.now())[day].win) return; $('guide').hidden = false; guide(); $('guide').querySelector('h2').focus({ preventScroll: true }); };
+$('how').onclick = openGuide;
+$('chk').onclick = () => { before = JSON.stringify(S); ask(Q.findIndex(q => q.id === 'check'), true); };
+$('run').onclick = () => { const p = Week.plans(W, S, Date.now())[day], text = handOver(p, CarSpeed(CARS.find(c => c.id === S.car) || CARS[CARS.length - 1], p.win, S.rate).say); if (inApp) tell({ type: 'shortcut', text }); else location.href = shortcutLink(text); };
 $('gDone').onclick = () => { $('guide').hidden = true; $('how').focus({ preventScroll: true }); };
 $('makes').addEventListener('change', e => { S.car = e.target.value; tell({ type: 'save', S }); guide(true); draw(); });
 function guide(keep) { // how to set this car for the day on screen
   const p = Week.plans(W, S, Date.now())[day], car = CARS.find(c => c.id === S.car), li = l => `<ol>${l.map(t => `<li>${t.replace(/ > /g, ' <span aria-label="then">›</span> ')}</li>`).join('')}</ol>`; if (!p.win) return;
   if (!keep) $('makes').innerHTML = CARS.map(c => `<label><input type="radio" name="car" value="${c.id}" ${c.id === S.car ? 'checked' : ''}><span>${c.name}</span></label>`).join('');
-  const v = CarSpeed(car || CARS[CARS.length - 1], p.win, S.rate);
+  const v = CarSpeed(car || CARS[CARS.length - 1], p.win, S.rate); $('gRun').hidden = W.saved || !(inApp || /iPhone|iPad/.test(navigator.userAgent));
   $('gDay').textContent = `${W.saved ? 'Example day' : Week.name(p, day)}. The hours move from day to day, so check before you reuse them.`; $('gSet').innerHTML = [['Start', clock(p.win.from)], ['Stop', clock(p.win.to)], ['Speed', v.say]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
   $('gSteps').innerHTML = `<p class="why">${v.why}</p>` + (!car ? '' : `<h3>Set the time</h3>${li(car.time)}<h3>Set the speed</h3>${li(car.speed)}${car.note ? `<p class="heads">${car.note}</p>` : ''}
     <p class="why">Use the car's timer or the charger's timer, not both. If they disagree, the car may not charge.</p>
     ${car.source ? `<p class="why src">${car.from === 'maker' ? 'From' : 'Less certain. From'} ${inApp ? car.source : `<a href="${car.url}">${car.source}</a>`}. Menus change with updates, and we haven't tried this in the car.</p>` : ''}`);
 }
-$('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.d; draw(); document.querySelector(`[data-d="${day}"]`).focus({ preventScroll: true }); };
+$('sure').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; day = +b.dataset.d; draw(); $('days').querySelector(`[data-d="${day}"]`).focus({ preventScroll: true }); };
+$('days').onclick = e => { const b = e.target.closest('button'); if (!b) return; day = +b.dataset.d; draw(); $('days').querySelector(`[data-d="${day}"]`).focus({ preventScroll: true }); };
 const room = () => { const bars = getComputedStyle($('foot0')), left = $('app').clientHeight - parseFloat(bars.paddingTop) - parseFloat(bars.paddingBottom); document.documentElement.classList.toggle('tight', left < 740); }; room(); // foot0 is an invisible ruler that measures the phone's bars
 addEventListener('resize', () => { room(); draw(); if (!$('ask').hidden) preview(); }); setInterval(() => { if (!$('home').hidden && $('list').hidden && $('ask').hidden) draw(); }, 6e4);
-if (S.ready) { home(); fetchIt(); } else ask(0, false);
+if (S.ready) { home(); if (START.open === 'guide' && W) openGuide(); fetchIt(); } // a widget or notification can open straight on the car's settings
+else ask(0, false);

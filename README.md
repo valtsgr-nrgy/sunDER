@@ -34,14 +34,16 @@ It runs inside [Scriptable](https://scriptable.app), a free app, so you don't ne
 2. Copy [`phone/SunDER.js`](phone/SunDER.js) into the Scriptable folder in iCloud Drive. Or paste its contents into a new script and call it "SunDER".
 3. Open it in Scriptable, answer the questions and allow notifications.
 4. Tap the button at the top right, then "Send me a test".
-5. Add a Scriptable widget to your Home Screen. Small shows your next window, medium and large add the days after it. It turns yellow when it's time to plug in. Hold it, tap Edit Widget and pick "SunDER".
+5. Add a Scriptable widget to your Home Screen. Small shows your next window on a bar of the day, with a line for now. Medium and large add the days after it. It turns yellow when it's time to plug in, and tapping it opens what to set your car to. Hold it, tap Edit Widget and pick "SunDER".
 
 Keep the widget on your Home Screen. It lets iOS check for a new forecast in the background, which keeps the notifications up to date.
 
 ## Setting your car
-Tap "How to set your car" under the hours. Pick your car and it gives you the start time, stop time and speed to enter, with steps for Tesla, BYD, Geely, Zeekr, Jaecoo, MG, Kia and Hyundai.
+Tap "Set my car" under the hours. Pick your car and it gives you the start time, stop time and speed to enter, with steps for Tesla, BYD, Geely, Zeekr, Jaecoo, MG, Kia and Hyundai.
 
 The steps come from carmakers' manuals where we could find them, and from owners where we couldn't. Each one says which. **We haven't tried them in the cars**, and menus move with updates. If yours is wrong or missing, please open an issue or edit [`js/cars.js`](js/cars.js). `cars.html` shows every car's steps on one page.
+
+On an iPhone there's also "Run my iPhone Shortcut". If your car or charger works with Apple's Shortcuts app, make a Shortcut called "SunDER" and we'll hand it the date, start, stop and speed as text. What it does with them is up to you. SunDER never connects to the car itself. **We haven't tried this with a real car.**
 
 ## Check it against your inverter
 In the settings, "Inverter check" asks what your panels made on a few sunny days. After three days it can correct the guess for your roof, so the hours fit better. It only does that if the days agree with each other and the gap is big enough to matter. It works with a home battery too.

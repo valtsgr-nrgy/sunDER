@@ -2,8 +2,8 @@
 const test = require('node:test'), ok = require('node:assert'), fs = require('fs'), vm = require('vm'), path = require('path');
 process.chdir(path.join(__dirname, '..'));
 const T = vm.createContext({ console, Intl }), read = f => fs.readFileSync(f, 'utf8');
-vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/use.js', 'js/check.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use, Check };', T);
-const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use, Check } = T.all;
+vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/use.js', 'js/check.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use, Check, handOver, shortcutLink };', T);
+const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use, Check, handOver, shortcutLink } = T.all;
 
 const HOUR = 36e5, DAY = 24 * HOUR, MELB = 11 * HOUR, D0 = Date.UTC(2026, 11, 28);
 const at = (day, hour) => D0 + day * DAY + hour * HOUR - MELB; // a time on the wall in Melbourne
@@ -120,6 +120,11 @@ test('it never suggests more amps than the spare sun can run', () => {
     const share = Math.min(1, low / rate), { say } = CarSpeed(car, { low, share }, rate), amps = +(/^(\d+) amps$/.exec(say) || [])[1];
     if (amps > 6) ok.ok(amps * (rate >= 11 ? .69 : .23) <= low + .05, `${car.name} ${rate} ${low.toFixed(1)} ${say}`);
   }
+});
+
+test('a person\'s own Shortcut gets the day, the times and the speed', () => {
+  const t = handOver({ date: D0, win: { from: 19, to: 34 } }, '10 amps'), u = shortcutLink(t); ok.equal(t, '{"date":"2026-12-28","start":"09:30","stop":"17:00","speed":"10 amps","amps":10}');
+  ok.match(u, /^shortcuts:\/\/run-shortcut\?name=SunDER&input=text&text=%7B/); ok.equal(decodeURIComponent(u.split('text=')[2] || u.split('&text=')[1]), t); ok.ok(!/"amps"/.test(handOver({ date: D0, win: { from: 19, to: 34 } }, 'Full speed')));
 });
 
 test('every car has steps, and says where they came from', () => { for (const c of CARS) { ok.ok(c.time.length && c.speed.length); if (c.id !== 'other') ok.ok(c.source && /^https:/.test(c.url)); } });
