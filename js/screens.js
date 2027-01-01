@@ -92,7 +92,7 @@ function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.c
 let at = 0, single = false, before = '';
 function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; cSaid = ''; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;
   $('steps').innerHTML = one ? '' : Q.slice(0, STEPS).map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
-  $('q').innerHTML = `<h2 tabindex="-1">${q.q}</h2>${q.why ? `<p class="why">${q.why}</p>` : ''}<div class="box">${q.html()}</div>`; $('q').scrollTop = 0; preview();
+  $('q').innerHTML = `${!inApp && !one && i === 0 ? '<p class="hello"><b>SunDER</b> finds the best time to charge your EV on your own solar.</p>' : ''}<h2 tabindex="-1">${q.q}</h2>${q.why ? `<p class="why">${q.why}</p>` : ''}<div class="box">${q.html()}</div>`; $('q').scrollTop = 0; preview();
   $('back').hidden = !one && i === 0; $('next').textContent = one ? 'Save' : i === STEPS - 1 ? 'Find my timer' : 'Next'; check(); $('q').querySelector('h2').focus({ preventScroll: true }); }
 const check = () => { $('next').disabled = !!Q[at].ok && !Q[at].ok(); };
 const show = t => { const w = t.closest('.fill'); w.style.setProperty('--v', (t.value - t.min) / (t.max - t.min)); $(t.id + 'O').textContent = said(t.id); t.setAttribute('aria-valuetext', said(t.id)); };

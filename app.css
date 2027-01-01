@@ -30,11 +30,9 @@ h1,h2,h3,p,ol{margin:0}ol{list-style:none;padding:0}button,input{font:inherit;co
 #late{background:var(--sun);color:var(--ink);padding:.6rem .9rem;border-radius:14px;margin:.7rem 1.35rem 0;font-size:.9375rem}
 
 /* ---------- Only on the web ---------- */
-#foot0{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.page{height:100%}#side{display:none}#note{position:absolute;left:1.1rem;right:1.1rem;bottom:calc(1.1rem + env(safe-area-inset-bottom));z-index:9;background:#fff;color:var(--ink);border-radius:18px;padding:.8rem 1rem;font-size:.9375rem;box-shadow:0 8px 30px rgba(10,23,56,.35)}
+#foot0{position:absolute;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}.page{height:100%}#note{position:absolute;left:1.1rem;right:1.1rem;bottom:calc(1.1rem + env(safe-area-inset-bottom));z-index:9;background:#fff;color:var(--ink);border-radius:18px;padding:.8rem 1rem;font-size:.9375rem;box-shadow:0 8px 30px rgba(10,23,56,.35)}
 .head div{display:flex;gap:.5rem}.plain{color:var(--blue);font-weight:600;text-align:left}#rows a{display:flex;align-items:center;min-height:54px;padding:.55rem 1.1rem .55rem 0;color:var(--blue);font-weight:600;text-decoration:none}#rows li:first-child a{padding-left:1.1rem}
-@media(min-width:900px){body{overflow:auto;background:#dfe8fa;color:var(--ink)}.page{height:auto;min-height:100%;display:grid;grid-template-columns:minmax(0,25rem) 402px;gap:clamp(3rem,8vw,7rem);justify-content:center;align-items:center;padding:2rem}
- #side{display:block}#side h1{font-size:3.25rem;line-height:1;letter-spacing:-.045em;font-weight:700;text-wrap:balance}#side p{margin-top:1rem;font-size:1.125rem;color:#3b4766}#side a{color:var(--blue);font-weight:600}#side .key{display:grid;gap:.5rem;margin-top:1.6rem;font-size:1rem}#side .key span{display:flex;align-items:center;gap:.7rem}#side .key i{width:26px;height:16px;border-radius:5px;flex:none}
- #app{color:#fff;width:402px;height:min(840px,calc(100vh - 4rem));border-radius:44px;margin:0;box-shadow:0 0 0 10px var(--ink),0 30px 70px rgba(10,23,56,.35)}}
+/* The wide layout is in web.css */
 
 /* ---------- Questions and settings ---------- */
 .sheet{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column}

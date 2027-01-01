@@ -26,6 +26,8 @@ That's how SunDER worked at first. Then we tested it on a year of driving. It sk
 | `js/week.js` | Seven days of plans, plus the words for times and days |
 | `js/live.js` | Gets the forecast |
 | `js/screens.js` | The questions, the main screen and the settings. The website and the iPhone share it |
+| `app.css` | How the screens look, on the website and the iPhone |
+| `web.css` | The wide layout for laptops. The iPhone version leaves it out |
 | `js/learn.js` | Reads a meter file and works out what the roof really spares |
 | `js/cars.js` | How to set the time and speed on each make of car, and what speed to suggest |
 | `cars.html` | Every car's steps on one page, for checking them |
