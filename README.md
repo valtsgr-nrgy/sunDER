@@ -4,9 +4,9 @@
 
 Tells you which hours your solar panels will have enough spare sun to charge your electric car. You never connect the car, the inverter or an account.
 
-![Three screens: the roof question, today's charging window, and the settings](docs/images/screens.png)
+![Three screens: what runs at home in the day, today's charging window, and the settings](docs/images/screens.png)
 
-*The example home in Melbourne, with a real forecast from 28 December 2026.*
+*The example home in Melbourne, with a real forecast from 1 January 2027.*
 
 **Status:** the website works. The iPhone version runs on a real iPhone, with working notifications and widget, but it's only been tried on one. **The times haven't been compared with a real roof yet.** If you try either, please open an issue and say what happened.
 
