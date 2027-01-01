@@ -3,7 +3,8 @@ const Week = (() => {
   // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.
   const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };
   const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more
-  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house
+  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Steady forecast' : p.agree === 2 ? 'Forecast may change' : 'Forecast unclear';
+  const why = p => p.of < 3 ? '' : `${p.agree === 3 ? 'All three weather services expect enough sun for these hours' : p.agree === 2 ? 'Two of three weather services expect enough sun for these hours' : 'The three weather services don\'t agree about these hours'}. In our test, that worked out about ${HELD[p.agree]} times in 10. It's only about the weather, not your home.`; // only the weather was tested, not anyone's roof or house
   const me = (S, use) => ({ kw: S.kw * Check.share(S), home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
   function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds
     const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
@@ -21,5 +22,5 @@ const Week = (() => {
   const name = (p, i) => p.now === i ? 'Today' : p.now >= 0 && p.now + 1 === i ? 'Tomorrow' : weekday(p.date);
   const n1 = x => x < 9.95 ? x.toFixed(1).replace('.0', '') : String(Math.round(x));
   const real = (W, date, half) => date + half * 18e5 - W.off * 1000; // a time on the wall at your roof, as a real moment
-  return { me, plans, sure, MORE, clock, weekday, name, n1, real, HELD };
+  return { me, plans, sure, why, MORE, clock, weekday, name, n1, real, HELD };
 })();

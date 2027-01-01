@@ -74,7 +74,7 @@ We took forecasts made the day before and compared them with satellite readings 
 
 The test uses a house that takes a steady 0.5 kW, so it doesn't cover the air con, pool and hot water questions.
 
-It asks three weather services. When all three agreed, about 9 windows in 10 held. When two agreed, about 6 in 10 did. **That's how sure the weather is, not how sure we are about your home.** It counts on your answers being right.
+It asks three weather services. When all three expect enough sun, SunDER says "Steady forecast", and about 9 windows in 10 held. When two do, it says "Forecast may change", and about 6 in 10 held. Otherwise it says "Forecast unclear". **That's how sure the weather is, not how sure we are about your home.** It counts on your answers being right.
 
 So we ran it again with wrong answers. The person says their house uses 0.5 kW, but something else is true. This is how many windows held when all three forecasts agreed:
 

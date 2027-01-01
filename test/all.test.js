@@ -38,7 +38,7 @@ test('it says when a thirstier house would change the hours', () => {
   const learn = { use: Array(48).fill(.5), gain: null, cap: null }; ok.equal(Week.plans(week(0, ['s']), { ...S, has: 'yes', learn }, at0)[0].more, null); // a meter file already knows what the house uses
 });
 
-test('how sure it is only ever describes the weather', () => { for (const agree of [0, 1, 2, 3]) ok.match(Week.sure({ of: 3, agree }), /^Weather/); ok.equal(Week.sure({ of: 2, agree: 2 }), ''); });
+test('how sure it is only ever describes the weather', () => { for (const agree of [0, 1, 2, 3]) { ok.match(Week.sure({ of: 3, agree }), /forecast/i); ok.match(Week.why({ of: 3, agree }), /only about the weather/); } ok.match(Week.why({ of: 3, agree: 3 }), /9 times in 10/); ok.match(Week.why({ of: 3, agree: 2 }), /6 times in 10/); ok.equal(Week.sure({ of: 2, agree: 2 }), ''); });
 
 const lived = { ...S, flat: false, who: 'home', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10 }, sum = l => l.reduce((a, x) => a + x, 0) / 2, warm = t => Array(24).fill(t);
 test('one number for the house still works, for people who set up before the new questions', () => {

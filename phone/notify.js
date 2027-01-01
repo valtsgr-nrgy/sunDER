@@ -3,7 +3,7 @@
 const Notify = (() => {
   const MORNING = 14; // 7am, counted in half hours
   const span = w => `${Week.clock(w.from)} to ${Week.clock(w.to)}`;
-  const about = p => `About ${Week.n1(p.win.sun)} kWh of spare sun. ${p.agree === 3 ? 'All three forecasts agree.' : `${p.agree} of 3 forecasts agree, so have a look outside first.`}`;
+  const about = p => `About ${Week.n1(p.win.sun)} kWh of spare sun. ${p.agree === 3 ? 'The forecast is steady.' : 'The forecast may change, so have a look outside first.'}`;
   // mem: what we've queued and told before. looking: true when the person has the app open, so we don't ping them about what's on screen
   function decide(W, S, now, mem = {}, looking = false) {
     const m = { told: { ...mem.told }, warned: { ...mem.warned }, queued: [] }, out = [], l = Week.plans(W, S, now); if (W.saved || !S.alerts) return { out, mem: m };
