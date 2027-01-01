@@ -4,7 +4,7 @@ const Week = (() => {
   const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };
   const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more
   const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house
-  const me = (S, use) => ({ kw: S.kw, home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
+  const me = (S, use) => ({ kw: S.kw * Check.share(S), home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
   function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds
     const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
     return W.days.map((d, i) => {

@@ -16,6 +16,7 @@ Think of your roof as a tap.
 |---|---|
 | `js/plan.js` | The maths. Turns a day of sunshine into a charging window |
 | `js/use.js` | What the house uses in each half hour, from the answers about who's home, air con, pool and hot water |
+| `js/check.js` | Corrects the guess about your panels from what your inverter app says they made |
 | `js/week.js` | Seven days of plans, plus the words for times and days |
 | `js/live.js` | Gets the forecast |
 | `js/screens.js` | The questions, the main screen and the settings. The website and the iPhone share it |
@@ -99,6 +100,21 @@ It keeps every fifth day back and checks itself on those. A home battery breaks 
 
 If your network limits exports, some spare sun never reaches the meter, so this reads low.
 
+## What it learns from the inverter check
+For each day you enter, `js/check.js` works out what your answers would give for that day's sunshine, then compares it with your number.
+
+- The sunshine comes from the same three weather services, looked up afterwards. Satellite readings would be better, but they can run weeks behind.
+- On sunny days those lookups were usually within 8% of the satellite, over a year in five cities. They read about 6% low, so a little extra is ignored.
+- It takes the middle of at least three days, and checks itself by guessing each day from the others.
+
+| Made-up roof, three days entered | No home battery | Battery fills first |
+|---|---|---|
+| Panels as guessed | 83% to 82% | 83% to 82% |
+| Panels make 15% less | 73% to 78% | 64% to 73% |
+| Panels make 25% less | 58% to 79% | 27% to 74% |
+
+Those are the windows that held, before and after. It only knows daily totals, so it can't see shade at one time of day. If your inverter holds the panels back because the battery is full, it will read low.
+
 ## Add or fix a car
 Each car is one entry in `js/cars.js`, with plain sentences for the steps. Add `source` and `url` so people can check it. Set `from` to `maker` if it's from the carmaker's manual, or `owners` if it isn't. If you know which amps the car offers, list them in `amps`.
 
@@ -110,6 +126,7 @@ It never suggests more amps than the spare sun can run, because the extra would 
 - Nobody has checked the car steps in a real car. Geely, Zeekr and MG are the least certain, and we couldn't find a speed setting for Jaecoo.
 - It's only been tried on one iPhone, and hasn't been compared with a real inverter.
 - Without a meter file, it doesn't know your inverter's limit, so it reads high if your panels are much bigger than your inverter.
+- The inverter check has only been tried on made-up roofs.
 - The meter file reader hasn't been tried on a real solar home.
 - iOS decides how often a widget can look for a new forecast, so a notification may be a few hours behind.
 - Some remote postcodes cover huge areas, and a few islands are placed on the mainland. The Torres Strait (4875) is the worst.

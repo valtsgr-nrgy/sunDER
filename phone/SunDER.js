@@ -57,13 +57,39 @@ const Use = (() => {
   return { day, usual, flat, HOT, COLD };
 })();
 
+// CHECK: corrects the guess about your panels, using what your inverter app says they made.
+// We compare each day with the weather services' after-the-fact record of its sunshine, averaged over the same three we plan with.
+// Satellite readings would be better, but they can run weeks behind. On sunny days the record was usually within 8% of them, so we only take sunny days.
+const Check = (() => {
+  const NEED = 3, SUNNY = 4, LOW = .4, HIGH = 1.25; // days before we trust it, the kWh on each square metre that makes a day sunny enough, and the furthest we'll move the guess. 1.25 is panels with no losses at all
+  const LESS = .95, MORE = 1.15; // smaller gaps than these are left alone. The record reads about 6% low on sunny days, so a little more than we guessed usually isn't your roof
+  const middle = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }, keep = x => Math.max(LOW, Math.min(HIGH, x));
+  const miss = (l, f) => l.reduce((a, c, i) => a + Math.abs(f(c, i) * c.said - c.made), 0) / l.length;
+  // checks: [{ date, made, said }]. made: kWh from the inverter app. said: what your answers give for that day's sunshine
+  function fit(checks) {
+    const l = checks || [], ratio = c => c.made / c.said; if (l.length < NEED) return { days: l.length, share: 1, ok: false };
+    const before = miss(l, () => 1), after = miss(l, (_, i) => keep(middle(l.filter((_, k) => k !== i).map(ratio)))), mid = middle(l.map(ratio)), ok = after < before * .97 && (mid < LESS || mid > MORE); // guess each day from the others. Only use it if that beats your own answers
+    return { days: l.length, share: ok ? keep(mid) : 1, ok, before, after, far: mid > HIGH || mid < LOW };
+  }
+  const share = S => fit(S.checks).share;
+  const url = (S, face, day) => { const on = t => new Date(t).toISOString().slice(0, 10); return Live.url(S, face).replace('api.open-meteo.com', 'historical-forecast-api.open-meteo.com').replace('forecast_days=7', `start_date=${on(day)}&end_date=${on(day + 864e5)}`).replace(',temperature_2m', ''); };
+  const said = (sun, full) => sun.slice(1, 25).reduce((a, v) => a + v, 0) / 1000 * full; // kWh your answers give for a day of sunshine. full: kW after losses
+  async function add(S, day, made, loss) { // day: midnight on your wall. Gives one check, or throws a plain message
+    if (!(made > 0)) throw Error('Enter the kWh your app shows for that day.'); if (made > S.kw * 10) throw Error('That\'s more than your panels could make in a day. Check it\'s one day, and in kWh.');
+    let W; try { W = Live.read(Live.blend(await Promise.all(Live.sides(S).map(async ([face]) => { const r = await fetch(url(S, face, day)), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return j; })), S)); } catch (e) { throw Error('We couldn\'t get that day\'s sunshine. Check your connection and try again.'); }
+    const d = W.days[0]; if (!d || d.date !== day || d.each.length < 3) throw Error('We don\'t have all the sunshine for that day yet. Try an earlier one.'); const sun = said(d.sun, 1); if (sun < SUNNY) throw Error('That day was too cloudy to tell us much. Pick a sunnier one.');
+    return { date: day, made, said: +(sun * S.kw * loss).toFixed(2) };
+  }
+  return { fit, share, said, url, add, NEED };
+})();
+
 // WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.
 const Week = (() => {
   // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.
   const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };
   const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more
   const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house
-  const me = (S, use) => ({ kw: S.kw, home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
+  const me = (S, use) => ({ kw: S.kw * Check.share(S), home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });
   function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds
     const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);
     return W.days.map((d, i) => {
@@ -260,7 +286,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 ".wk{display:grid;grid-template-columns:repeat(7,1fr);gap:.35rem}.wk span{display:grid;place-items:center;height:58px;border-radius:18px;background:var(--paper);font-weight:600;font-size:.9375rem}.wk input:checked+span{background:var(--blue);color:#fff}",
 ".tog{display:flex;justify-content:space-between;align-items:center;gap:1rem;min-height:62px;position:relative;font-weight:600}.tog small{display:block;font-weight:400;color:var(--mute);font-size:.9375rem}.tog input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.tog i{width:54px;height:32px;border-radius:16px;background:#cbd4e6;flex:none;position:relative;transition:background .2s}.tog i::after{content:\"\";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s}.tog input:checked~i{background:var(--blue)}.tog input:checked~i::after{transform:translateX(22px)}.tog input:focus-visible~i{outline:3px solid var(--blue);outline-offset:3px}",
 ".file{position:relative;display:block}.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.file span{display:grid;place-items:center;min-height:62px;border-radius:20px;background:var(--blue);color:#fff;font-weight:600}.file input:focus-visible+span{outline:3px solid var(--blue);outline-offset:3px}",
-"#mBox{display:grid;gap:.9rem}.soft{min-height:56px;border-radius:20px;background:var(--paper);font-weight:600;color:var(--blue)}#mBox .heads{margin:0}.found{margin:0;border-radius:20px;background:var(--paper);padding:.3rem 1.1rem}.found div{display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:1rem}.found div+div{border-top:1px solid var(--line)}.found dd{margin:0;font-weight:700;font-size:1.125rem;white-space:nowrap}",
+"#mBox,#cBox{display:grid;gap:.9rem}.found small{display:block;color:var(--mute)}.found .x{width:44px;color:var(--mute);font-weight:400;font-size:1.4rem;margin-right:-.8rem}.soft{min-height:56px;border-radius:20px;background:var(--paper);font-weight:600;color:var(--blue)}#mBox .heads{margin:0}.found{margin:0;border-radius:20px;background:var(--paper);padding:.3rem 1.1rem}.found div{display:flex;justify-content:space-between;align-items:center;min-height:52px;gap:1rem}.found div+div{border-top:1px solid var(--line)}.found dd{margin:0;font-weight:700;font-size:1.125rem;white-space:nowrap}",
 ".rose{display:block;width:216px;margin:0 auto}.rose g{cursor:pointer;outline:0}.rose text{font:600 17px -apple-system,system-ui,Inter,sans-serif;text-anchor:middle;dominant-baseline:central}.rose g:focus-visible circle{stroke:var(--ink);stroke-width:3}",
 "#how{margin-top:.35rem;color:var(--sun);font-weight:600;text-align:left}",
 "#guide{background:#fff;color:var(--ink)}#guide .in{flex:1;overflow-y:auto;padding:calc(1.5rem + env(safe-area-inset-top)) 1.35rem 1rem}#guide h2{font-size:1.75rem;line-height:1.13;font-weight:700;letter-spacing:-.025em}#guide h3{font-size:1.0625rem;margin-top:1.3rem}",
@@ -3656,13 +3682,39 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "  return { day, usual, flat, HOT, COLD };",
 "})();",
 "</script>",
+"<script>// CHECK: corrects the guess about your panels, using what your inverter app says they made.",
+"// We compare each day with the weather services' after-the-fact record of its sunshine, averaged over the same three we plan with.",
+"// Satellite readings would be better, but they can run weeks behind. On sunny days the record was usually within 8% of them, so we only take sunny days.",
+"const Check = (() => {",
+"  const NEED = 3, SUNNY = 4, LOW = .4, HIGH = 1.25; // days before we trust it, the kWh on each square metre that makes a day sunny enough, and the furthest we'll move the guess. 1.25 is panels with no losses at all",
+"  const LESS = .95, MORE = 1.15; // smaller gaps than these are left alone. The record reads about 6% low on sunny days, so a little more than we guessed usually isn't your roof",
+"  const middle = l => { const s = [...l].sort((a, b) => a - b), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }, keep = x => Math.max(LOW, Math.min(HIGH, x));",
+"  const miss = (l, f) => l.reduce((a, c, i) => a + Math.abs(f(c, i) * c.said - c.made), 0) / l.length;",
+"  // checks: [{ date, made, said }]. made: kWh from the inverter app. said: what your answers give for that day's sunshine",
+"  function fit(checks) {",
+"    const l = checks || [], ratio = c => c.made / c.said; if (l.length < NEED) return { days: l.length, share: 1, ok: false };",
+"    const before = miss(l, () => 1), after = miss(l, (_, i) => keep(middle(l.filter((_, k) => k !== i).map(ratio)))), mid = middle(l.map(ratio)), ok = after < before * .97 && (mid < LESS || mid > MORE); // guess each day from the others. Only use it if that beats your own answers",
+"    return { days: l.length, share: ok ? keep(mid) : 1, ok, before, after, far: mid > HIGH || mid < LOW };",
+"  }",
+"  const share = S => fit(S.checks).share;",
+"  const url = (S, face, day) => { const on = t => new Date(t).toISOString().slice(0, 10); return Live.url(S, face).replace('api.open-meteo.com', 'historical-forecast-api.open-meteo.com').replace('forecast_days=7', `start_date=${on(day)}&end_date=${on(day + 864e5)}`).replace(',temperature_2m', ''); };",
+"  const said = (sun, full) => sun.slice(1, 25).reduce((a, v) => a + v, 0) / 1000 * full; // kWh your answers give for a day of sunshine. full: kW after losses",
+"  async function add(S, day, made, loss) { // day: midnight on your wall. Gives one check, or throws a plain message",
+"    if (!(made > 0)) throw Error('Enter the kWh your app shows for that day.'); if (made > S.kw * 10) throw Error('That\\'s more than your panels could make in a day. Check it\\'s one day, and in kWh.');",
+"    let W; try { W = Live.read(Live.blend(await Promise.all(Live.sides(S).map(async ([face]) => { const r = await fetch(url(S, face, day)), j = await r.json(); if (!r.ok) throw Error(j.reason || r.status); return j; })), S)); } catch (e) { throw Error('We couldn\\'t get that day\\'s sunshine. Check your connection and try again.'); }",
+"    const d = W.days[0]; if (!d || d.date !== day || d.each.length < 3) throw Error('We don\\'t have all the sunshine for that day yet. Try an earlier one.'); const sun = said(d.sun, 1); if (sun < SUNNY) throw Error('That day was too cloudy to tell us much. Pick a sunnier one.');",
+"    return { date: day, made, said: +(sun * S.kw * loss).toFixed(2) };",
+"  }",
+"  return { fit, share, said, url, add, NEED };",
+"})();",
+"</script>",
 "<script>// WEEK: seven days of plans from one forecast, plus the words for times and days. The website, phone app and widget all use this.",
 "const Week = (() => {",
 "  // How often a window held in our year-long test when the answers about the home were right, by how many of the three forecasts agreed. It barely changes from the same morning to three days ahead.",
 "  const HELD = { 3: 9, 2: 6, 1: 4, 0: 4 };",
 "  const MORE = .5; // kW. People guess what their house uses, so we also try half a kilowatt more",
 "  const sure = p => p.of < 3 ? '' : p.agree === 3 ? 'Weather 9 in 10' : p.agree === 2 ? 'Weather 6 in 10' : 'Weather unsettled'; // only the weather was tested, not anyone's roof or house",
-"  const me = (S, use) => ({ kw: S.kw, home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });",
+"  const me = (S, use) => ({ kw: S.kw * Check.share(S), home: S.home, use, battery: S.has === 'yes' ? S.size : 0, full: S.full / 100, first: S.first, rate: S.rate, min: S.min, ...(S.learn ? { use: S.learn.use, gain: S.learn.gain, cap: S.learn.cap } : {}) });",
 "  function plans(W, S, now) { // W: the forecast from live.js. now: milliseconds",
 "    const t = now + W.off * 1000, today = Math.floor(t / 864e5) * 864e5, half = (t - today) / 18e5, at = W.saved ? -9 : W.days.findIndex(d => d.date === today);",
 "    return W.days.map((d, i) => {",
@@ -3850,7 +3902,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "<script>// SCREENS: the questions, the main view and the settings list. The website and the iPhone app both use this file.",
 "// Inside Scriptable, BOOT holds what was saved last time, and tell() passes news back to the phone.",
 "const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunDER';",
-"const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, two: 'no', face2: 90, part2: 50, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});",
+"const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, two: 'no', face2: 90, part2: 50, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null, checks: [] }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});",
 "if (S.ready && !S.who) S.flat = true; // set up before we asked what runs at home, so keep their number",
 "let W = START.W || null, day = -1, stale = !!W, turn = 0;",
 "// Passing news to the phone: we \"visit\" a made-up web address with the message in it. phone/scriptable.js reads the address and blocks the visit, so the page stays put.",
@@ -3885,8 +3937,23 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "if (!inApp) Q.pop(); // a web page can't send notifications later, so the website offers a calendar file instead",
 "const STEPS = Q.length; // set-up stops here. The next one is only in the settings, for people who want better numbers",
 "Q.push({ id: 'meter', group: 'Your home', cap: 'A clear day on your roof', q: 'Use your real power use', why: 'Add your smart meter file and we\\'ll work out what your roof really has to spare, shade and all. The file\\'s read on this device and never sent.', html: () => `<div id=\"mBox\">${meter()}</div>`, rows: () => [['Your meter file', S.learn ? `${date(S.learn.from)} to ${date(S.learn.to)}` : 'Add']] });",
+"Q.push({ id: 'check', group: 'Your roof', cap: 'A clear day on your roof', q: 'Check it against your inverter', why: 'Tell us what your panels made on a few sunny days, and we\\'ll correct the guess for your roof.', html: () => `<div id=\"cBox\">${checking()}</div>`, rows: () => [['Inverter check', S.checks.length < Check.NEED ? S.checks.length ? `${S.checks.length} of ${Check.NEED} days` : 'Add' : `${S.checks.length} days`]] });",
 "const date = t => { const d = new Date(t); return `${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]}`; };",
 "let heard = '', bad = false, early = false; // what we last said about a file, whether it's a problem, and whether it's from before the home battery",
+"let cDay = 0, cSaid = '', cBad = false, busy = false; // the day picked, what we last said, whether it's a problem, and whether we're fetching",
+"function checking() {",
+"  const off = W ? W.off : -new Date().getTimezoneOffset() * 60, today = Math.floor((Date.now() + off * 1000) / 864e5) * 864e5, days = [7, 6, 5, 4, 3, 2, 1].map(n => today - n * 864e5), f = Check.fit(S.checks); if (!days.includes(cDay)) cDay = days[6];",
+"  if (S.learn && S.learn.gain) return '<p>Your meter file already tells us what your panels make, so you don\\'t need this.</p>';",
+"  const so = f.days < Check.NEED ? f.days ? `${Check.NEED - f.days} more sunny ${Check.NEED - f.days === 1 ? 'day' : 'days'} to go. Nothing changes until then.` : '' : f.ok ? `Your panels make about <strong>${Math.round(Math.abs(1 - f.share) * 100)}% ${f.share < 1 ? 'less' : 'more'}</strong> than we guessed, so your times now allow for it.${f.far ? ' That\\'s a big gap, so check your panel size too.' : ''}` : 'We\\'ve left your times alone. Either our guess already fits, or these days don\\'t agree with each other.';",
+"  return `<p class=\"sub\">Which day?</p><div class=\"wk\">${days.map(d => `<label><input type=\"radio\" name=\"cDay\" value=\"${d}\" aria-label=\"${Week.weekday(d)} ${date(d)}\" ${d === cDay ? 'checked' : ''}><span>${d === days[6] ? 'Yest.' : WK[new Date(d).getUTCDay()]}</span></label>`).join('')}</div>",
+"    <input type=\"text\" id=\"made\" inputmode=\"decimal\" autocomplete=\"off\" aria-label=\"kWh your panels made\" placeholder=\"kWh made\"><p class=\"why\">Use the total your panels made that day, not what you sold.</p>${cSaid ? `<p role=\"status\" class=\"${cBad ? 'err' : 'why'}\">${cSaid}</p>` : ''}<button type=\"button\" class=\"soft\" id=\"cAdd\">Add this day</button>",
+"    ${S.checks.length ? `<dl class=\"found\">${S.checks.map((c, i) => `<div><dt>${WK[new Date(c.date).getUTCDay()]} ${date(c.date)}<small>We'd have said ${n1(c.said)}</small></dt><dd>${n1(c.made)} kWh <button type=\"button\" class=\"x\" data-x=\"${i}\" aria-label=\"Remove ${date(c.date)}\">×</button></dd></div>`).join('')}</dl>` : ''}${so ? `<p>${so}</p>` : ''}`;",
+"}",
+"async function addCheck() {",
+"  if (busy) return; const made = parseFloat($('made').value.replace(',', '.')), typed = $('made').value, day1 = cDay; busy = true; $('cAdd').textContent = 'Checking that day\\'s sun';",
+"  try { const c = await Check.add(S, day1, made, Plan.LOSS); S.checks = [...S.checks.filter(x => x.date !== c.date), c].sort((a, b) => a.date - b.date).slice(-10); cBad = false; cSaid = `Added ${Week.weekday(c.date)}.`; } catch (e) { cBad = true; cSaid = e.message; }",
+"  busy = false; if (Q[at].id !== 'check' || $('ask').hidden) return; $('cBox').innerHTML = checking(); if (cBad) $('made').value = typed; preview();",
+"}",
 "const pickFile = t => `<label class=\"file\"><input type=\"file\" id=\"mFile\"><span>${t}</span></label>`;",
 "function meter() {",
 "  const L = S.learn, note = heard ? `<p role=\"status\" class=\"${bad ? 'err' : 'heads'}\">${heard}</p>` : ''; if (S.has === 'yes' && !L && !early) return `<p>A home battery hides what your house uses, so the file only works if it's <strong>all from before you got the battery</strong>.</p><button type=\"button\" class=\"soft\" id=\"mEarly\">It's all from before</button>`;",
@@ -3895,7 +3962,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "}",
 "async function readFile(f) {",
 "  heard = 'Reading your file'; bad = false; $('mBox').innerHTML = `<p role=\"status\">Reading it and checking it against past sunshine. This can take a minute.</p>`; await new Promise(r => setTimeout(r, 60));",
-"  try { const L = await Learn.from(await f.text(), { ...S, use: Use.usual(S) }, POSTCODES[S.pc].state, Plan.LOSS);",
+"  try { const L = await Learn.from(await f.text(), { ...S, kw: S.kw * Check.share(S), use: Use.usual(S) }, POSTCODES[S.pc].state, Plan.LOSS);",
 "    if (!L.sells) { S.learn = { ...L, gain: null, cap: null }; heard = 'There are no solar exports in this file, so we\\'ve only used it for what your house uses. If you already had panels then, your house uses more than this shows.'; }",
 "    else if (L.after < L.before * .97) { S.learn = L; heard = `Done. On days we held back to check, we were about ${n1(L.after)} kW out, down from ${n1(L.before)} kW with your own answers.`; }",
 "    else { S.learn = null; heard = `Your own answers already fit this file. They're about ${n1(L.before)} kW out on average, and the file didn't do better, so we've left things as they are.`; }",
@@ -3915,7 +3982,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "    const east = -Math.cos(dec) * Math.sin(w), north = Math.sin(dec) * Math.cos(la) - Math.cos(dec) * Math.sin(la) * Math.cos(w), beam = 1353 * .7 ** ((1 / (up + .05)) ** .678), face = up * Math.cos(tilt) + Math.sin(tilt) * (north * Math.cos(to) + east * Math.sin(to)); out.push(Math.min(1100, beam * Math.max(0, face) + (.1 * beam + 20) * (1 + Math.cos(tilt)) / 2)); }",
 "  return out;",
 "}",
-"const PARTS = { meter: 1, where: 0, kw: 0, roof: 0, home: 1, has: 2, rate: 3 };",
+"const PARTS = { meter: 1, check: 0, where: 0, kw: 0, roof: 0, home: 1, has: 2, rate: 3 };",
 "function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.cap;",
 "  if (q.id === 'days') { box.innerHTML = `<div class=\"wkp\">${WEEK.map(d => `<span><span class=\"col\"><i style=\"height:${S.away.includes(d) ? 0 : [82, 70, 88, 64, 78, 92, 74][d]}%\"></i></span>${WK[d]}</span>`).join('')}</div>`; return; }",
 "  if (q.id === 'alerts') { box.innerHTML = S.alerts ? `<div class=\"note\"><svg viewBox=\"0 0 38 38\"><rect width=\"38\" height=\"38\" rx=\"10\" fill=\"#1d56f0\"/><path d=\"M4 28C12 28 13 11 19 11s7 17 15 17Z\" fill=\"#ffc933\"/></svg><span><b>Plug in tomorrow, 9:30am to 4pm</b>About 14 kWh of spare sun. ${S.level === 3 ? 'All three forecasts agree.' : '2 of 3 forecasts agree.'}</span></div>` : '<div class=\"note\"><span><b>No notifications</b>Your times will still be here and on the widget.</span></div>'; return; }",
@@ -3925,7 +3992,7 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "}",
 "",
 "let at = 0, single = false, before = '';",
-"function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;",
+"function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; cSaid = ''; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;",
 "  $('steps').innerHTML = one ? '' : Q.slice(0, STEPS).map((_, k) => `<i class=\"${k <= i ? 'on' : ''}\"></i>`).join('');",
 "  $('q').innerHTML = `<h2 tabindex=\"-1\">${q.q}</h2>${q.why ? `<p class=\"why\">${q.why}</p>` : ''}<div class=\"box\">${q.html()}</div>`; $('q').scrollTop = 0; preview();",
 "  $('back').hidden = !one && i === 0; $('next').textContent = one ? 'Save' : i === STEPS - 1 ? 'Show my times' : 'Next'; check(); $('q').querySelector('h2').focus({ preventScroll: true }); }",
@@ -3934,10 +4001,12 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "$('q').addEventListener('click', e => { if (e.target.id !== 'look') return; Object.assign(S, HOME); $('ask').hidden = true; save(true); home(); });",
 "$('q').addEventListener('change', e => { if (e.target.id === 'mFile' && e.target.files[0]) readFile(e.target.files[0]); });",
 "$('q').addEventListener('click', e => { if (e.target.id === 'mEarly') early = true; else if (e.target.id === 'mClear') { S.learn = null; heard = ''; } else return; $('mBox').innerHTML = meter(); preview(); });",
+"$('q').addEventListener('click', e => { if (e.target.id === 'cAdd') addCheck(); else if (e.target.dataset.x) { S.checks = S.checks.filter((_, i) => i !== +e.target.dataset.x); cSaid = ''; $('cBox').innerHTML = checking(); preview(); } });",
 "$('q').addEventListener('submit', e => { e.preventDefault(); if (!$('next').disabled) $('next').click(); });",
 "$('q').addEventListener('input', e => { const t = e.target;",
 "  if (t.id === 'pc') { S.pc = t.value.replace(/\\D/g, ''); t.value = S.pc; const p = POSTCODES[S.pc]; if (p) { S.la = p.la; S.lo = p.lo; } $('pcN').innerHTML = place(); }",
 "  else if (t.type === 'range') { S[t.id] = +t.value; show(t); if (t.id === 'min') $('minN').textContent = cover(); }",
+"  else if (t.name === 'cDay') cDay = +t.value;",
 "  else if (t.name === 'in') S.away = [...document.querySelectorAll('[name=in]')].filter(c => !c.checked).map(c => +c.value);",
 "  else if (t.name === 'nudge') S.nudge = t.checked;",
 "  else if (t.name === 'flat') { S.flat = t.checked; $('parts').hidden = S.flat; $('one').hidden = !S.flat; }",
@@ -3955,7 +4024,8 @@ const PAGE = [ // the screens, one line at a time. One giant line can freeze Scr
 "$('q').addEventListener('click', e => turnTo(e.target.closest('[data-face]')));",
 "$('q').addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-face]'); if (g && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); turnTo(g); } });",
 "$('back').onclick = () => { if (single) { Object.assign(S, JSON.parse(before)); list(); } else ask(at - 1, false); };",
-"$('next').onclick = () => { S.sample = false; if (single) { const roof = ['where', 'roof'].includes(Q[at].id), was = JSON.parse(before); if (S.learn && ['pc', 'kw', 'tilt', 'face', 'two', 'face2', 'part2', 'has'].some(k => was[k] !== S[k])) S.learn = null; // what we learned belonged to the old set-up",
+"$('next').onclick = () => { if (Q[at].id === 'check' && $('made') && $('made').value.trim()) return addCheck(); S.sample = false; if (single) { const roof = ['where', 'roof'].includes(Q[at].id), was = JSON.parse(before); if (S.learn && ['pc', 'kw', 'tilt', 'face', 'two', 'face2', 'part2', 'has'].some(k => was[k] !== S[k])) S.learn = null; // what we learned belonged to the old set-up",
+"    if (['pc', 'kw', 'tilt', 'face', 'two', 'face2', 'part2'].some(k => was[k] !== S[k])) S.checks = [];",
 "    save(roof); list(); } else if (at < STEPS - 1) ask(at + 1, false); else { S.ready = true; $('ask').hidden = true; save(true); home(); } };",
 "function list() { before = JSON.stringify(S); $('ask').hidden = true; $('list').hidden = false; $('testNote').textContent = ''; const groups = [...new Set(Q.map(q => q.group))];",
 "  $('rows').innerHTML = groups.map(g => `<h3>${g}</h3><ol>${Q.map((q, i) => q.group !== g ? '' : q.rows().map(([n, v]) => `<li><button type=\"button\" data-q=\"${i}\"><span>${n}</span><b>${v}</b></button></li>`).join('')).join('')}${g === 'Notifications' && inApp ? '<li><button type=\"button\" class=\"act\" id=\"test\">Send me a test</button></li>' : ''}</ol>`).join('') + (inApp ? '<h3>About</h3><ol><li><button type=\"button\" disabled><span>Weather</span><b>Open-Meteo.com</b></button></li></ol>' : `<h3>More</h3><ol><li><button type=\"button\" class=\"act\" id=\"again\">Clear my answers and start again</button></li><li><a href=\"${CODE}\">How it works, and how to get it on your phone</a></li><li><a href=\"https://open-meteo.com/\">Weather data by Open-Meteo.com</a></li></ol>`);",

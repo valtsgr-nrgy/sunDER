@@ -2,8 +2,8 @@
 const test = require('node:test'), ok = require('node:assert'), fs = require('fs'), vm = require('vm'), path = require('path');
 process.chdir(path.join(__dirname, '..'));
 const T = vm.createContext({ console, Intl }), read = f => fs.readFileSync(f, 'utf8');
-vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/use.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use };', T);
-const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use } = T.all;
+vm.runInContext(['js/example.js', 'js/postcodes.js', 'js/plan.js', 'js/use.js', 'js/check.js', 'js/week.js', 'js/live.js', 'js/learn.js', 'js/calendar.js', 'js/cars.js', 'phone/notify.js'].map(read).join('\n') + '\nthis.all = { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use, Check };', T);
+const { EXAMPLE, POSTCODES, Plan, Week, Live, Calendar, Notify, CARS, CarSpeed, Learn, Use, Check } = T.all;
 
 const HOUR = 36e5, DAY = 24 * HOUR, MELB = 11 * HOUR, D0 = Date.UTC(2026, 11, 28);
 const at = (day, hour) => D0 + day * DAY + hour * HOUR - MELB; // a time on the wall in Melbourne
@@ -71,6 +71,19 @@ test('a roof facing two ways asks for both sides and adds them by share', () => 
 test('it reads the temperature with the forecast, and copes without it', () => {
   const n = 48, time = ['2026-12-28T00:00'], g = Array(n).fill(100), hourly = { time }; for (const [i, m] of ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'].entries()) { hourly['global_tilted_irradiance_' + m] = g; hourly['temperature_2m_' + m] = i ? Array(n).fill(20 + i * 5) : Array(n).fill(null); }
   ok.equal(Live.read({ hourly, utc_offset_seconds: 39600 }).days[0].temp[12], 27.5); ok.ok(Week.plans(Live.example(), { ...lived, ac: 'house' }, at(0, 5)).length);
+});
+
+const made = (...r) => r.map((x, i) => ({ date: D0 - i * DAY, said: 30 + i, made: (30 + i) * x }));
+test('three inverter days that agree correct the panels, and fewer change nothing', () => {
+  ok.equal(Check.share({}), 1); ok.equal(Check.share({ checks: made(.7, .7) }), 1); ok.ok(Math.abs(Check.share({ checks: made(.7, .72, .68) }) - .7) < .001);
+  const a = Week.plans(week(0, ['s']), S, at(0, 5))[0], b = Week.plans(week(0, ['s']), { ...S, checks: made(.7, .7, .7) }, at(0, 5))[0]; ok.ok(Math.abs(b.total / a.total - .7) < .001); ok.ok(b.win.to - b.win.from < a.win.to - a.win.from);
+});
+
+test('inverter days that disagree, or already fit, leave the times alone', () => { ok.equal(Check.share({ checks: made(.5, 1, 1.4) }), 1); ok.equal(Check.share({ checks: made(1.01, .99, 1) }), 1); ok.equal(Check.share({ checks: made(1.08, 1.09, 1.1) }), 1); ok.equal(Check.share({ checks: made(2, 2, 2) }), 1.25); ok.ok(Check.fit(made(2, 2, 2)).far); });
+
+test('it adds up the right 24 hours for a day, and asks the record for just that day', () => {
+  ok.ok(Math.abs(Check.said([9000, ...Array(24).fill(250), 9000], 5) - 30) < 1e-9);
+  const u = Check.url({ la: -37.76629, lo: 144.96011, tilt: 20 }, 90, D0); ok.match(u, /^https:\/\/historical-forecast-api\.open-meteo\.com/); ok.match(u, /latitude=-37\.77&longitude=144\.96&/); ok.match(u, /azimuth=90&/); ok.match(u, /start_date=2026-12-28&end_date=2026-12-29/); ok.ok(!/forecast_days|temperature/.test(u));
 });
 
 test('days the car is out have no window', () => ok.equal(Week.plans(week(0, ['s']), { ...S, away: [1] }, at(0, 5))[0].win, null));

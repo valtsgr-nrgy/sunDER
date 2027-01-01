@@ -43,6 +43,11 @@ Tap "How to set your car" under the hours. Pick your car and it gives you the st
 
 The steps come from carmakers' manuals where we could find them, and from owners where we couldn't. Each one says which. **We haven't tried them in the cars**, and menus move with updates. If yours is wrong or missing, please open an issue or edit [`js/cars.js`](js/cars.js). `cars.html` shows every car's steps on one page.
 
+## Check it against your inverter
+In the settings, "Inverter check" asks what your panels made on a few sunny days. After three days it can correct the guess for your roof, so the hours fit better. It only does that if the days agree with each other and the gap is big enough to matter. It works with a home battery too.
+
+We tried it on a year of weather with made-up roofs, **not on a real one yet**. With a battery and panels that make 25% less than guessed, windows that held went from 27% to 74%.
+
 ## Use your own meter file
 In the settings, "Your meter file" reads your smart meter data and swaps the guesses for what your roof really does. It works best with a file that includes solar exports. Then it can see shade, your inverter's limit and what the house uses at each time of day. It checks itself on days it hasn't used, and only switches over if it does better than your own answers.
 
@@ -89,7 +94,7 @@ That's why the main screen shows what the hours would be if your house used 0.5 
 - Your prices. Free midday power or cheap overnight hours might save you more
 
 ## Your data
-Your answers stay in your browser or on your phone. Your roof's angle and rough location go to Open-Meteo to get the forecast. If you add a meter file, it's read on your device and not kept. Open-Meteo only sees which dates you want past sunshine for. Nothing else is sent.
+Your answers stay in your browser or on your phone. Your roof's angle and rough location go to Open-Meteo to get the forecast. If you add a meter file, it's read on your device and not kept. Open-Meteo only sees which dates you want past sunshine for. If you use the inverter check, it also sees which days you picked, but not your numbers. Nothing else is sent.
 
 ## Credits and licences
 - The code is [MIT](LICENSE), so you can use it for anything.

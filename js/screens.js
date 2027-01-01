@@ -1,7 +1,7 @@
 // SCREENS: the questions, the main view and the settings list. The website and the iPhone app both use this file.
 // Inside Scriptable, BOOT holds what was saved last time, and tell() passes news back to the phone.
 const $ = id => document.getElementById(id), START = window.BOOT || {}, inApp = !!window.BOOT, CODE = 'https://github.com/valtsgr-nrgy/sunDER';
-const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, two: 'no', face2: 90, part2: 50, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});
+const S = Object.assign({ ready: false, pc: '', la: null, lo: null, kw: 6.6, tilt: 20, face: 180, two: 'no', face2: 90, part2: 50, home: .5, flat: false, who: '', ac: 'none', pool: 'no', poolAt: 9, water: 'no', waterAt: 10, has: '', size: 13.5, full: 20, first: 'battery', rate: 0, min: 2.3, away: [], alerts: true, level: 3, hour: 19, nudge: false, car: '', learn: null, checks: [] }, START.S || (() => { try { return JSON.parse(localStorage.getItem('sunder')); } catch (e) { return null; } })() || {});
 if (S.ready && !S.who) S.flat = true; // set up before we asked what runs at home, so keep their number
 let W = START.W || null, day = -1, stale = !!W, turn = 0;
 // Passing news to the phone: we "visit" a made-up web address with the message in it. phone/scriptable.js reads the address and blocks the visit, so the page stays put.
@@ -36,8 +36,23 @@ const Q = [
 if (!inApp) Q.pop(); // a web page can't send notifications later, so the website offers a calendar file instead
 const STEPS = Q.length; // set-up stops here. The next one is only in the settings, for people who want better numbers
 Q.push({ id: 'meter', group: 'Your home', cap: 'A clear day on your roof', q: 'Use your real power use', why: 'Add your smart meter file and we\'ll work out what your roof really has to spare, shade and all. The file\'s read on this device and never sent.', html: () => `<div id="mBox">${meter()}</div>`, rows: () => [['Your meter file', S.learn ? `${date(S.learn.from)} to ${date(S.learn.to)}` : 'Add']] });
+Q.push({ id: 'check', group: 'Your roof', cap: 'A clear day on your roof', q: 'Check it against your inverter', why: 'Tell us what your panels made on a few sunny days, and we\'ll correct the guess for your roof.', html: () => `<div id="cBox">${checking()}</div>`, rows: () => [['Inverter check', S.checks.length < Check.NEED ? S.checks.length ? `${S.checks.length} of ${Check.NEED} days` : 'Add' : `${S.checks.length} days`]] });
 const date = t => { const d = new Date(t); return `${d.getUTCDate()} ${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()]}`; };
 let heard = '', bad = false, early = false; // what we last said about a file, whether it's a problem, and whether it's from before the home battery
+let cDay = 0, cSaid = '', cBad = false, busy = false; // the day picked, what we last said, whether it's a problem, and whether we're fetching
+function checking() {
+  const off = W ? W.off : -new Date().getTimezoneOffset() * 60, today = Math.floor((Date.now() + off * 1000) / 864e5) * 864e5, days = [7, 6, 5, 4, 3, 2, 1].map(n => today - n * 864e5), f = Check.fit(S.checks); if (!days.includes(cDay)) cDay = days[6];
+  if (S.learn && S.learn.gain) return '<p>Your meter file already tells us what your panels make, so you don\'t need this.</p>';
+  const so = f.days < Check.NEED ? f.days ? `${Check.NEED - f.days} more sunny ${Check.NEED - f.days === 1 ? 'day' : 'days'} to go. Nothing changes until then.` : '' : f.ok ? `Your panels make about <strong>${Math.round(Math.abs(1 - f.share) * 100)}% ${f.share < 1 ? 'less' : 'more'}</strong> than we guessed, so your times now allow for it.${f.far ? ' That\'s a big gap, so check your panel size too.' : ''}` : 'We\'ve left your times alone. Either our guess already fits, or these days don\'t agree with each other.';
+  return `<p class="sub">Which day?</p><div class="wk">${days.map(d => `<label><input type="radio" name="cDay" value="${d}" aria-label="${Week.weekday(d)} ${date(d)}" ${d === cDay ? 'checked' : ''}><span>${d === days[6] ? 'Yest.' : WK[new Date(d).getUTCDay()]}</span></label>`).join('')}</div>
+    <input type="text" id="made" inputmode="decimal" autocomplete="off" aria-label="kWh your panels made" placeholder="kWh made"><p class="why">Use the total your panels made that day, not what you sold.</p>${cSaid ? `<p role="status" class="${cBad ? 'err' : 'why'}">${cSaid}</p>` : ''}<button type="button" class="soft" id="cAdd">Add this day</button>
+    ${S.checks.length ? `<dl class="found">${S.checks.map((c, i) => `<div><dt>${WK[new Date(c.date).getUTCDay()]} ${date(c.date)}<small>We'd have said ${n1(c.said)}</small></dt><dd>${n1(c.made)} kWh <button type="button" class="x" data-x="${i}" aria-label="Remove ${date(c.date)}">×</button></dd></div>`).join('')}</dl>` : ''}${so ? `<p>${so}</p>` : ''}`;
+}
+async function addCheck() {
+  if (busy) return; const made = parseFloat($('made').value.replace(',', '.')), typed = $('made').value, day1 = cDay; busy = true; $('cAdd').textContent = 'Checking that day\'s sun';
+  try { const c = await Check.add(S, day1, made, Plan.LOSS); S.checks = [...S.checks.filter(x => x.date !== c.date), c].sort((a, b) => a.date - b.date).slice(-10); cBad = false; cSaid = `Added ${Week.weekday(c.date)}.`; } catch (e) { cBad = true; cSaid = e.message; }
+  busy = false; if (Q[at].id !== 'check' || $('ask').hidden) return; $('cBox').innerHTML = checking(); if (cBad) $('made').value = typed; preview();
+}
 const pickFile = t => `<label class="file"><input type="file" id="mFile"><span>${t}</span></label>`;
 function meter() {
   const L = S.learn, note = heard ? `<p role="status" class="${bad ? 'err' : 'heads'}">${heard}</p>` : ''; if (S.has === 'yes' && !L && !early) return `<p>A home battery hides what your house uses, so the file only works if it's <strong>all from before you got the battery</strong>.</p><button type="button" class="soft" id="mEarly">It's all from before</button>`;
@@ -46,7 +61,7 @@ function meter() {
 }
 async function readFile(f) {
   heard = 'Reading your file'; bad = false; $('mBox').innerHTML = `<p role="status">Reading it and checking it against past sunshine. This can take a minute.</p>`; await new Promise(r => setTimeout(r, 60));
-  try { const L = await Learn.from(await f.text(), { ...S, use: Use.usual(S) }, POSTCODES[S.pc].state, Plan.LOSS);
+  try { const L = await Learn.from(await f.text(), { ...S, kw: S.kw * Check.share(S), use: Use.usual(S) }, POSTCODES[S.pc].state, Plan.LOSS);
     if (!L.sells) { S.learn = { ...L, gain: null, cap: null }; heard = 'There are no solar exports in this file, so we\'ve only used it for what your house uses. If you already had panels then, your house uses more than this shows.'; }
     else if (L.after < L.before * .97) { S.learn = L; heard = `Done. On days we held back to check, we were about ${n1(L.after)} kW out, down from ${n1(L.before)} kW with your own answers.`; }
     else { S.learn = null; heard = `Your own answers already fit this file. They're about ${n1(L.before)} kW out on average, and the file didn't do better, so we've left things as they are.`; }
@@ -66,7 +81,7 @@ function clearSide(facing) { // sunshine on this roof on a cloudless day like to
     const east = -Math.cos(dec) * Math.sin(w), north = Math.sin(dec) * Math.cos(la) - Math.cos(dec) * Math.sin(la) * Math.cos(w), beam = 1353 * .7 ** ((1 / (up + .05)) ** .678), face = up * Math.cos(tilt) + Math.sin(tilt) * (north * Math.cos(to) + east * Math.sin(to)); out.push(Math.min(1100, beam * Math.max(0, face) + (.1 * beam + 20) * (1 + Math.cos(tilt)) / 2)); }
   return out;
 }
-const PARTS = { meter: 1, where: 0, kw: 0, roof: 0, home: 1, has: 2, rate: 3 };
+const PARTS = { meter: 1, check: 0, where: 0, kw: 0, roof: 0, home: 1, has: 2, rate: 3 };
 function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.cap;
   if (q.id === 'days') { box.innerHTML = `<div class="wkp">${WEEK.map(d => `<span><span class="col"><i style="height:${S.away.includes(d) ? 0 : [82, 70, 88, 64, 78, 92, 74][d]}%"></i></span>${WK[d]}</span>`).join('')}</div>`; return; }
   if (q.id === 'alerts') { box.innerHTML = S.alerts ? `<div class="note"><svg viewBox="0 0 38 38"><rect width="38" height="38" rx="10" fill="#1d56f0"/><path d="M4 28C12 28 13 11 19 11s7 17 15 17Z" fill="#ffc933"/></svg><span><b>Plug in tomorrow, 9:30am to 4pm</b>About 14 kWh of spare sun. ${S.level === 3 ? 'All three forecasts agree.' : '2 of 3 forecasts agree.'}</span></div>` : '<div class="note"><span><b>No notifications</b>Your times will still be here and on the widget.</span></div>'; return; }
@@ -76,7 +91,7 @@ function preview() { const q = Q[at], box = $('pre'); $('cap').textContent = q.c
 }
 
 let at = 0, single = false, before = '';
-function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;
+function ask(i, one) { at = i; if (Q[i].id === 'meter') heard = '', early = false; cSaid = ''; single = one; const q = Q[i]; $('list').hidden = true; $('ask').hidden = false;
   $('steps').innerHTML = one ? '' : Q.slice(0, STEPS).map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('');
   $('q').innerHTML = `<h2 tabindex="-1">${q.q}</h2>${q.why ? `<p class="why">${q.why}</p>` : ''}<div class="box">${q.html()}</div>`; $('q').scrollTop = 0; preview();
   $('back').hidden = !one && i === 0; $('next').textContent = one ? 'Save' : i === STEPS - 1 ? 'Show my times' : 'Next'; check(); $('q').querySelector('h2').focus({ preventScroll: true }); }
@@ -85,10 +100,12 @@ const show = t => { const w = t.closest('.fill'); w.style.setProperty('--v', (t.
 $('q').addEventListener('click', e => { if (e.target.id !== 'look') return; Object.assign(S, HOME); $('ask').hidden = true; save(true); home(); });
 $('q').addEventListener('change', e => { if (e.target.id === 'mFile' && e.target.files[0]) readFile(e.target.files[0]); });
 $('q').addEventListener('click', e => { if (e.target.id === 'mEarly') early = true; else if (e.target.id === 'mClear') { S.learn = null; heard = ''; } else return; $('mBox').innerHTML = meter(); preview(); });
+$('q').addEventListener('click', e => { if (e.target.id === 'cAdd') addCheck(); else if (e.target.dataset.x) { S.checks = S.checks.filter((_, i) => i !== +e.target.dataset.x); cSaid = ''; $('cBox').innerHTML = checking(); preview(); } });
 $('q').addEventListener('submit', e => { e.preventDefault(); if (!$('next').disabled) $('next').click(); });
 $('q').addEventListener('input', e => { const t = e.target;
   if (t.id === 'pc') { S.pc = t.value.replace(/\D/g, ''); t.value = S.pc; const p = POSTCODES[S.pc]; if (p) { S.la = p.la; S.lo = p.lo; } $('pcN').innerHTML = place(); }
   else if (t.type === 'range') { S[t.id] = +t.value; show(t); if (t.id === 'min') $('minN').textContent = cover(); }
+  else if (t.name === 'cDay') cDay = +t.value;
   else if (t.name === 'in') S.away = [...document.querySelectorAll('[name=in]')].filter(c => !c.checked).map(c => +c.value);
   else if (t.name === 'nudge') S.nudge = t.checked;
   else if (t.name === 'flat') { S.flat = t.checked; $('parts').hidden = S.flat; $('one').hidden = !S.flat; }
@@ -106,7 +123,8 @@ const turnTo = g => { if (!g) return; const side = g.dataset.side, box = $(side 
 $('q').addEventListener('click', e => turnTo(e.target.closest('[data-face]')));
 $('q').addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('[data-face]'); if (g && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); turnTo(g); } });
 $('back').onclick = () => { if (single) { Object.assign(S, JSON.parse(before)); list(); } else ask(at - 1, false); };
-$('next').onclick = () => { S.sample = false; if (single) { const roof = ['where', 'roof'].includes(Q[at].id), was = JSON.parse(before); if (S.learn && ['pc', 'kw', 'tilt', 'face', 'two', 'face2', 'part2', 'has'].some(k => was[k] !== S[k])) S.learn = null; // what we learned belonged to the old set-up
+$('next').onclick = () => { if (Q[at].id === 'check' && $('made') && $('made').value.trim()) return addCheck(); S.sample = false; if (single) { const roof = ['where', 'roof'].includes(Q[at].id), was = JSON.parse(before); if (S.learn && ['pc', 'kw', 'tilt', 'face', 'two', 'face2', 'part2', 'has'].some(k => was[k] !== S[k])) S.learn = null; // what we learned belonged to the old set-up
+    if (['pc', 'kw', 'tilt', 'face', 'two', 'face2', 'part2'].some(k => was[k] !== S[k])) S.checks = [];
     save(roof); list(); } else if (at < STEPS - 1) ask(at + 1, false); else { S.ready = true; $('ask').hidden = true; save(true); home(); } };
 function list() { before = JSON.stringify(S); $('ask').hidden = true; $('list').hidden = false; $('testNote').textContent = ''; const groups = [...new Set(Q.map(q => q.group))];
   $('rows').innerHTML = groups.map(g => `<h3>${g}</h3><ol>${Q.map((q, i) => q.group !== g ? '' : q.rows().map(([n, v]) => `<li><button type="button" data-q="${i}"><span>${n}</span><b>${v}</b></button></li>`).join('')).join('')}${g === 'Notifications' && inApp ? '<li><button type="button" class="act" id="test">Send me a test</button></li>' : ''}</ol>`).join('') + (inApp ? '<h3>About</h3><ol><li><button type="button" disabled><span>Weather</span><b>Open-Meteo.com</b></button></li></ol>' : `<h3>More</h3><ol><li><button type="button" class="act" id="again">Clear my answers and start again</button></li><li><a href="${CODE}">How it works, and how to get it on your phone</a></li><li><a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a></li></ol>`);
